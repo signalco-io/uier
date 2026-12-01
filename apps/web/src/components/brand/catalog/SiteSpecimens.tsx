@@ -12,6 +12,7 @@ import { Pin } from '@uier/brand/Pin';
 import { ToolbarIllustration } from '../ToolbarIllustration';
 import { ReviewThreadDemo } from '../../marketing/ReviewThreadDemo';
 import { CheckList, Chip as LabelChip, InlineLink, NumberedList, Panel, StepsPanel, Tile } from '../../marketing/ContentPage';
+import { KnownPages } from '../../../knownPages';
 import { Specimen, State } from './Specimen';
 
 // The brand marks and the public site's kit: @uier/ui-primitives and the ContentPage blocks.
@@ -92,6 +93,7 @@ export function SiteKitSpecimens() {
                 <State label="Outlined"><Chip variant="outlined" size="sm">Open</Chip></State>
                 <State label="With a status dot"><Chip variant="outlined" size="sm" startDecorator={<span className="size-1.5 rounded-full bg-[hsl(var(--brand-success))]" />}>Resolved</Chip></State>
                 <State label="Soft"><Chip variant="soft" size="sm">Free</Chip></State>
+                <State label="Link"><Chip href={KnownPages.Guides} size="sm">Read the guides</Chip></State>
                 <State label="Sizes"><Chip variant="outlined" size="sm">Small</Chip><Chip variant="outlined" size="md">Medium</Chip><Chip variant="outlined" size="lg">Large</Chip></State>
                 <State label="Page label"><LabelChip>WordPress</LabelChip></State>
                 <State label="Unread count"><span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[hsl(var(--brand-accent))] px-1.5 text-[11px] font-semibold text-white">3</span></State>

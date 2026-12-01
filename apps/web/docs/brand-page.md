@@ -36,4 +36,5 @@ copies, no screenshots), so it changes when they do.
   cover the page and open from their buttons only.
 
 `e2e/brand.spec.ts` checks that every catalog entry is in the index and on the page, that the
-state anchors are unique, that Keep open survives an outside click, and that the page passes axe.
+state anchors are unique, that Keep open survives an outside click, that the neutral Chip link's
+background changes on hover, and that the page passes axe.

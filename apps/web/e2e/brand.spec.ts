@@ -55,6 +55,15 @@ test('components page keeps an overlay open while it is reviewed', async ({ page
     await expect(menu).toBeHidden();
 });
 
+test('a neutral chip link changes background on hover', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Requires a mouse pointer');
+    await page.goto('/brand/components');
+    const chip = page.locator('#site-chip').getByRole('link', { name: 'Read the guides' });
+    const restingBackground = await chip.evaluate(element => getComputedStyle(element).backgroundColor);
+    await chip.hover();
+    await expect(chip).not.toHaveCSS('background-color', restingBackground);
+});
+
 // The catalog shows the kit's destructive variants as they ship, and they are below 4.5:1 in light mode: the button
 // and the badge (red on their 10 % red tint, 4.1:1) and the alert's description (red at 90 %, 4.3:1). They stay on
 // the page to be reviewed and fixed there; drop each exclusion with its fix.
