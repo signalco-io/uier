@@ -39,9 +39,10 @@ modules the repository imports were copied, each whole. This guide covers all se
 - **Three surfaces render every component:** the website, the toolbar's shadow root on any reviewed
   page, and the extension popup. Keep a component's props, markup and class names unless changing them
   is the point, and check all three.
-- **Class names are written for Tailwind CSS v3.** `tailwind-v3-compat.css` (website and toolbar)
-  restores the v3 meaning of the names v4 changed, and `cx` merges classes with `tailwind-merge` 2,
-  which knows the v3 names. Move both together when the kit moves to v4 names.
+- **Use Tailwind CSS v4 utilities in `cx`.** It merges classes with `tailwind-merge` 3. Use
+  opacity modifiers on color utilities, such as `hover:bg-card-foreground/20`. A standalone
+  `bg-opacity-*` class can remove the color from the merged result. `tailwind-v3-compat.css`
+  (website and toolbar) preserves the kit's existing theme defaults and older utility styles.
 - **Client components** are marked in the component's `index.ts` (`Button`, `Checkbox`, `ListItem`,
   `Popper`). The others render in Server Components; keep them free of state and effects.
 - **The toolbar runs on any page.** No Next.js imports besides `Link`'s `next/link`, which the
