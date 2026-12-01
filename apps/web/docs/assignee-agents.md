@@ -82,7 +82,7 @@ timer (also for a group of expiry times) and no extra reads, even offline. `Agen
 the toolbar's `CommentAssignment` show the small spinner and accessible working text; reduced motion
 keeps the indicator still. The spinner has no badge or background and uses `text-foreground`, so it draws in ink on
 light and paper on dark directly over the avatar (uier #361). Coverage includes lease expiry/retry/ownership, realtime updates and draft preservation, and indicators
-on list, board, My work, thread, hover card and toolbar.
+on list, board, My work, thread, hover card and toolbar. The thread's list row and board card also get a travelling sky border while it works ([inbox motion](comments-inbox.md#motion)).
 
 ## Desktop session links
 

@@ -9,7 +9,8 @@ import { GitPullRequestIcon, LockIcon, ReplaceIcon } from 'lucide-react';
 import { commentKindIcon, commentKindLabel } from '@uier/toolbar/feedback-types';
 import { localizedKindLabel } from './kindLabel';
 import { FeedbackTypeIcon } from '../FeedbackTypeIcon';
-import { commentAssignees } from '@uier/toolbar/agents';
+import { assigneeAgents, commentAssignees } from '@uier/toolbar/agents';
+import { useAgentWorking } from '@uier/toolbar/agent-working';
 import { markdownPlainText } from '@uier/toolbar/markdown';
 import { cn } from '@/src/lib/utils';
 import type { ProjectCommentView } from '../../../lib/app/projectComments';
@@ -85,6 +86,8 @@ export function CommentRow({ comment, href, selected, onOpen, card = false, prev
     const rowScope = useContext(BoardRowScope);
     const { t } = useAppI18n();
     const people = commentAssignees(comment);
+    // An attached AI agent is working on the thread now: the same live state as the avatars' spinner
+    const working = useAgentWorking(people.flatMap(person => assigneeAgents(person).map(agent => agent.workingUntil)));
     const userId = comment.assignedUserId;
     const status = commentStatus(comment);
     const unread = Boolean(comment.activity?.unread);
@@ -109,6 +112,7 @@ export function CommentRow({ comment, href, selected, onOpen, card = false, prev
             'has-[[data-slot=checkbox][data-checked]]:bg-muted/60',
             // A long press selects a row that has a box on a touch screen: no text selection or link menu there
             'pointer-coarse:has-[[data-slot=checkbox]]:select-none pointer-coarse:has-[[data-slot=checkbox]]:[-webkit-touch-callout:none]')}>
+            {working && <WorkingBorder card={card} />}
             {/* The unread dot overlays the row's top right corner, above its age (uier #330, #360): it takes no room, so
                 reading the row moves nothing and the padding is the same on both sides (uier #354) */}
             {/* It fades and scales in and out as the thread is marked unread or read, rather than blinking (uier #371) */}
@@ -185,5 +189,24 @@ export function CommentRow({ comment, href, selected, onOpen, card = false, prev
                 </div>
             </div>
         </div>
+    );
+}
+
+/**
+ * While an AI agent works on the thread, a short In progress (sky) segment travels around the row's or card's edge
+ * over a faint full outline, so active work stands out in a long list or column (uier #514). It is a solid stroke
+ * moving along the edge, not a moving gradient (BRAND.md, "Motion"); with reduced motion the outline is a still,
+ * full border. The stroke runs from the outer edge 2px in (over a card's 1px border), so no scroller clips it: its
+ * centre line is the padding edge on a card and 1px in on a list row.
+ */
+function WorkingBorder({ card }: { card: boolean }) {
+    return (
+        <svg aria-hidden="true" focusable="false" data-agent-working-border=""
+            className={cn('pointer-events-none absolute overflow-visible fill-none stroke-[hsl(var(--brand-in-progress))]',
+                card ? 'inset-0 size-full' : 'inset-px size-[calc(100%-2px)]')}>
+            <rect width="100%" height="100%" rx="9" strokeWidth="1" className="opacity-30 motion-reduce:opacity-100 motion-reduce:[stroke-width:2px]" />
+            <rect width="100%" height="100%" rx="9" strokeWidth="2" pathLength="100" strokeDasharray="18 82" strokeLinecap="round"
+                className="animate-[agent-working-border_2.4s_linear_infinite] motion-reduce:hidden" />
+        </svg>
     );
 }
