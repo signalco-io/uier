@@ -154,6 +154,8 @@ Custom ranges take inclusive `dateFrom` and `dateTo` (`YYYY-MM-DD`) and a `dateZ
 The shared matcher runs on authorized candidates before board lanes, list windows and counts, including the archive
 count and the board's Archive all lookup. The cursor binds the normalized filter and keeps the original cutoff for
 relative dates.
+The Archive all server action validates the board window's rolling reference time and uses it to
+resolve the same cutoff for its column lookup. Custom dates are resolved from the calendar query.
 It returns a bounded set of app row summaries, per-column page metadata, exact category/column totals,
 per-status unread totals, page options and a scope revision. A single authorized source scan serves all initial columns or all requested refresh depths. Verification-disabled projects normalize Ready filters to Active and count old pending verifications in their ordinary category.
 Routing-only scans set `includeText: false`, omitting message bodies, quoted text, diagnostic device

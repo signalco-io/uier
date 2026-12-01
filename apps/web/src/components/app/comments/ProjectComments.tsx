@@ -406,7 +406,7 @@ function ProjectCommentsView({ labels = [], workflow = defaultStatusWorkflow, pr
                 </Empty>
             ) : board ? (
                 <LabelBoards grouped={groupIds !== false} labels={groupedLabels} renderBoard={group => <CommentBoard workflow={workflow} projectOf={() => ({ id: projectId, assignees })} columns={Object.fromEntries(Object.entries(columns).map(([status, cards]) => [status, cards.filter(comment => inLabelWindow(comment, group))])) as typeof columns} sorts={boardSorts} onSort={canSortBoard ? changeSort : undefined}
-                    archiveAll={canSortBoard && !dateResultsStale ? { projectId, group, params: serializeCommentsQuery(query) } : undefined}
+                    archiveAll={canSortBoard && !dateResultsStale ? { projectId, group, params: serializeCommentsQuery(query), dateAt: pager.data.paging.dateAt } : undefined}
                     collapseScope={projectId}
                     initialCollapsed={collapsedColumns}
                     allComments={scopeComments} userId={userId} openComment={openComment}

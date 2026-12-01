@@ -30,11 +30,15 @@ export type ProjectCommentPaging = {
     matchedTotal: number;
     unreadCount: number;
     dateBounds?: CommentDateBounds;
+    /** Server time used to resolve a rolling preset for this window. */
+    dateAt?: number;
     reviewGroups?: CommentReviewGroup[];
 };
 export type ProjectCommentPageInput = { lane?: CommentLane; cursor?: string; depths?: Partial<Record<CommentLane, number>>; archiveExpanded?: boolean; openId?: string; signal?: AbortSignal; revisionOnly?: boolean; budgetFallback?: boolean;
     /** Every id in `lane`, not one page of it (Archive all in a board column, uier #357); with `revisionOnly`, no rows are read */
-    allIds?: boolean };
+    allIds?: boolean;
+    /** Validated rolling preset reference time for Archive all. */
+    dateAt?: number };
 
 /** No open-thread id in the ordinary key: opening a card must not restart its column. */
 export function projectCommentPageKey(query: CommentsQuery, sorts: Record<BoardColumn, BoardSort>, workflow: StatusWorkflow = defaultStatusWorkflow, projectId = '', groupByLabel: false | string[] = false) {

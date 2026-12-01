@@ -121,6 +121,7 @@ Done threads without a completion timestamp use Last activity, which comes from 
 or the creation time when the updated time is missing.
 The chip names the field and period. Its clear button, Any time and Clear filters remove it.
 List, Board and Archive share the filter and their counts reflect it.
+On the board, Archive all uses the cutoff of the displayed results for a rolling preset.
 
 ## Label filter
 
