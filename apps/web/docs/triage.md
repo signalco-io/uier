@@ -20,6 +20,8 @@ coverage without replacing process-global stores.
 `TriageSelection` snapshots exact visible ids, operation, expected values and keys, clears selection
 on scope/view changes, rolls back failures through `CommentUpdates`, retains visible failures and
 retries uncertain requests with the same keys. Revalidate once per batch, without router.refresh.
+Changing or clearing a date filter resets selection. Select shown results, Mark all as read and
+the board's Archive all wait for the results of a changed date scope before they can act.
 Ordinary public-project enrollment grants no priority or bulk powers; `canTriageProject` is enforced
 in services and DTOs. Priority adds activity/integration intent only, with no email event. Read it via
 `commentPriority` everywhere. Tests: `triage{,.api}.spec.ts`, MCP, feedback-context and integration

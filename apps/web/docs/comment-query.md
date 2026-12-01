@@ -149,6 +149,11 @@ resolving each source project's own override. No workspace data is cached across
 
 `POST /api/projects/:projectId/comments/pages` accepts normalized legacy app filter params plus an
 optional effective status ID (`lane`), signed cursor and open thread ID. The `params.archive=only` list window composes with `params.status`; legacy `params.status=archived` selects the archive with All statuses. Refreshes instead accept a strict `depths` map keyed by visible effective status ID (or `list`), one to eight pages per lane; depths cannot be combined with a lane/cursor.
+The project Date filter uses `dateField=created|completed|updated` and `dateRange=last-7|last-30|last-90|older-30|older-90|custom`.
+Custom ranges take inclusive `dateFrom` and `dateTo` (`YYYY-MM-DD`) and a `dateZone` (IANA time zone, UTC by default).
+The shared matcher runs on authorized candidates before board lanes, list windows and counts, including the archive
+count and the board's Archive all lookup. The cursor binds the normalized filter and keeps the original cutoff for
+relative dates.
 It returns a bounded set of app row summaries, per-column page metadata, exact category/column totals,
 per-status unread totals, page options and a scope revision. A single authorized source scan serves all initial columns or all requested refresh depths. Verification-disabled projects normalize Ready filters to Active and count old pending verifications in their ordinary category.
 Routing-only scans set `includeText: false`, omitting message bodies, quoted text, diagnostic device

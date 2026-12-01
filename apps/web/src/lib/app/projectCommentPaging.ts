@@ -3,6 +3,7 @@ import { defaultStatusWorkflow } from './statusWorkflow';
 import type { BoardColumn, BoardSort } from './boardSort';
 import type { StatusFilter } from '../../components/app/comments/commentLabels';
 import type { CommentsQuery } from '../../components/app/comments/commentsQuery';
+import type { CommentDateBounds } from '../../components/app/comments/commentDateFilter';
 
 export const PROJECT_COMMENT_PAGE_SIZE = 25;
 export const PROJECT_COMMENT_MAX_DEPTH = 8;
@@ -28,6 +29,7 @@ export type ProjectCommentPaging = {
     scopeTotal: number;
     matchedTotal: number;
     unreadCount: number;
+    dateBounds?: CommentDateBounds;
     reviewGroups?: CommentReviewGroup[];
 };
 export type ProjectCommentPageInput = { lane?: CommentLane; cursor?: string; depths?: Partial<Record<CommentLane, number>>; archiveExpanded?: boolean; openId?: string; signal?: AbortSignal; revisionOnly?: boolean; budgetFallback?: boolean;
@@ -38,7 +40,7 @@ export type ProjectCommentPageInput = { lane?: CommentLane; cursor?: string; dep
 export function projectCommentPageKey(query: CommentsQuery, sorts: Record<BoardColumn, BoardSort>, workflow: StatusWorkflow = defaultStatusWorkflow, projectId = '', groupByLabel: false | string[] = false) {
     return JSON.stringify([projectId, query.environment ?? 'all', query.author ?? '', query.q ?? '', query.priority ?? '', query.label ?? '',
         Boolean(query.unread), query.people, query.page ?? '', query.status, query.view, query.archive, sorts, workflow, groupByLabel,
-        query.reviewSessionId, query.groupBy]);
+        query.reviewSessionId, query.groupBy, query.date]);
 }
 
 export function compareReviewGroups(a?: string, b?: string) {

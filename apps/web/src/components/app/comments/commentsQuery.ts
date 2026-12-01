@@ -1,5 +1,6 @@
 import { commentPriority, priorities, MAX_FEEDBACK_SEARCH, type CommentPriority } from '@uier/toolbar/triage';
 import type { CommentsView, PeopleFilter, StatusFilter } from './commentLabels';
+import { commentDateParams, parseCommentDateFilter, type CommentDateFilter } from './commentDateFilter';
 
 export type CommentsQuery = {
     q?: string;
@@ -17,6 +18,7 @@ export type CommentsQuery = {
     people: PeopleFilter;
     /** A page (relative URL), a section (`/blog/*`) or every page */
     page?: string;
+    date?: CommentDateFilter;
 };
 
 /** The comments query from the page's search params (unknown values fall back to the defaults) */
@@ -43,6 +45,13 @@ export function parseCommentsQuery(params: Record<string, string | string[] | un
         status: status === 'open' || status === 'in-progress' || status === 'ready' || status === 'done' || status === 'all' ? status : status === 'active' || !archive ? 'active' : 'all',
         archive,
         people: people === 'assigned' || people === 'unassigned' || people === 'mine' ? people : 'all',
-        page: page?.startsWith('/') ? page : undefined
+        page: page?.startsWith('/') ? page : undefined,
+        date: parseCommentDateFilter(params)
     };
+}
+
+/** The page endpoint and board actions use the same string parameters as the URL. */
+export function serializeCommentsQuery({ date, ...query }: CommentsQuery): Record<string, string> {
+    return Object.fromEntries(Object.entries({ ...query, ...commentDateParams(date) })
+        .flatMap(([key, value]) => value === undefined ? [] : [[key, String(value)]]));
 }

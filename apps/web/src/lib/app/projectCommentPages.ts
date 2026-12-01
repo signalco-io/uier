@@ -1,5 +1,6 @@
 import { selectedGroupLabels } from './projectCommentPaging';
 import { timingSafeEqual } from 'node:crypto';
+import { resolveDateRange } from '@uier/comments-query';
 import { agentIsWorking } from '@uier/toolbar/agents';
 import { commentPriority, matchesFeedbackSearch } from '@uier/toolbar/triage';
 import { feedbackStages, feedbackStage } from '@uier/toolbar/verification';
@@ -28,6 +29,7 @@ import { boardSortsOf } from './boardSort';
 import { boardSortOrders, compareCommentOrder } from '../../components/app/comments/commentOrder';
 import { pageMatches } from '../../components/app/comments/pageFilter';
 import { boardStatusFilter, statusMatches, type StatusFilter } from '../../components/app/comments/commentLabels';
+import { commentDatePresetDays, matchesCommentDate, type CommentDateBounds, type CommentDateFilter } from '../../components/app/comments/commentDateFilter';
 import type { CommentsQuery } from '../../components/app/comments/commentsQuery';
 import type { AppContext } from './context';
 import type { DbProject } from './model';
@@ -41,7 +43,7 @@ import { compareReviewGroups, labelLaneKey, PROJECT_COMMENT_MAX_DEPTH, PROJECT_C
 export type { ProjectCommentPageInput } from './projectCommentPaging';
 
 type Pivot = Pick<ProjectCommentView, 'id' | 'number' | 'createdAt' | 'updatedAt' | 'completedAt' | 'archivedAt'> & { priority?: ProjectCommentView['priority']; labelIds?: string[]; reviewSession?: { id: string } };
-type Cursor = { key: string; after: Pivot; expires: number };
+type Cursor = { key: string; after: Pivot; expires: number; dateAt?: number };
 const stages = feedbackStages;
 const filters: StatusFilter[] = ['active', ...stages, 'all'];
 
@@ -61,6 +63,15 @@ function readCursor(token: string, key: string): Cursor {
     } catch { throw apiErrors.invalidRequest('The query cursor expired or belongs to a different query.'); }
 }
 const edited = ' (edited)';
+
+function dateBounds(filter: CommentDateFilter, at: number): CommentDateBounds {
+    if (filter.range === 'custom') {
+        const now = new Date(at).toISOString();
+        return { field: filter.field, from: resolveDateRange(filter.from, filter.zone, now).from, until: resolveDateRange(filter.to, filter.zone, now).to };
+    }
+    const cutoff = at - commentDatePresetDays[filter.range] * 86_400_000;
+    return filter.range.startsWith('older-') ? { field: filter.field, until: cutoff } : { field: filter.field, from: cutoff };
+}
 
 /** Counts and sizes of what the summary leaves out, for the open thread's loading shell (`CommentOutline`) */
 function outline(view: ProjectCommentView): CommentOutline {
@@ -94,6 +105,15 @@ export async function loadProjectCommentPages(context: AppContext, project: DbPr
     const actor = appActor(context), domain = `project:${project.id}`, viewerId = `user:${context.user.id}`;
     const origin = query.environment && query.environment !== 'all' ? environmentFilter(project, query.environment) : undefined;
     const readAt = Date.now();
+    const titles = aiTitlesEnabled(context.workspace, project), labels = effectiveThreadLabels(context.workspace, project);
+    const sorts = boardSortsOf(project.boardSorts), workflow = effectiveStatusWorkflow(context.workspace, project);
+    const groupLabels = selectedGroupLabels(project, labels);
+    const key = projectCommentPageKey(query, sorts, workflow, `${project.id}:${context.user.id}`, groupLabels);
+    const bindingFor = (lane: CommentLane) => keyedHash('project-comment-page-binding', JSON.stringify([key, lane, viewerId, project.id, context.isAdmin, project.access, project.urls, query.unread ? input.openId : undefined]));
+    const cursor = input.cursor && input.lane ? readCursor(input.cursor, bindingFor(input.lane)) : undefined;
+    // Keep relative cutoffs consistent across continuations of a window.
+    const dateAt = cursor?.dateAt ?? readAt;
+    const bounds = query.date ? dateBounds(query.date, dateAt) : undefined;
     const [candidates, reads, members, subscriptions] = await Promise.all([
         getCommentsStore().queryCandidates(domain, { visibility: commentVisibilityFilter(domain, actor), origin,
             archive: 'all', authorId, includeText: Boolean(query.q), signal: input.signal }),
@@ -102,8 +122,8 @@ export async function loadProjectCommentPages(context: AppContext, project: DbPr
     ]);
     input.signal?.throwIfAborted();
     const scope = candidates.filter(comment => comment.thread.items.length && (!authorId || comment.authorId === authorId || comment.thread.items.some(item => !item.deletedAt && item.authorId === authorId)));
-    const titles = aiTitlesEnabled(context.workspace, project), labels = effectiveThreadLabels(context.workspace, project);
     const matches = (comment: CommentQueryCandidate) => {
+        if (bounds && !matchesCommentDate(comment, bounds)) return false;
         if (query.label && !labelsForComment(labels, comment).some(label => label.id === query.label)) return false;
         if (query.reviewSessionId && comment.reviewSession?.id !== query.reviewSessionId) return false;
         if (query.priority && commentPriority(comment.priority) !== query.priority) return false;
@@ -117,8 +137,7 @@ export async function loadProjectCommentPages(context: AppContext, project: DbPr
         return matchesFeedbackSearch({ path: commentPath(comment), number: comment.number,
             context: [threadTitle(comment, titles)?.text ?? ''], messages: comment.thread.items.map(item => ({ ...item, deleted: Boolean(item.deletedAt) })) }, query.q ?? '');
     };
-    const matching = scope.filter(matches), sorts = boardSortsOf(project.boardSorts);
-    const workflow = effectiveStatusWorkflow(context.workspace, project), definitions = orderedStatuses(workflow).filter(status => status.category !== 'archive');
+    const matching = scope.filter(matches), definitions = orderedStatuses(workflow).filter(status => status.category !== 'archive');
     const stage = (comment: CommentQueryCandidate) => feedbackStage({ ...comment, verificationEnabled: workflow.verificationEnabled === true });
     const archived = query.archive === 'only';
     const board = query.view === 'board' && !archived;
@@ -127,8 +146,6 @@ export async function loadProjectCommentPages(context: AppContext, project: DbPr
     const boardStatus = board ? boardStatusFilter(query.status) : undefined;
     const lanes: Partial<Record<CommentLane, CommentPage>> = {};
     const selected = new Set<string>();
-    const groupLabels = selectedGroupLabels(project, labels);
-    const key = projectCommentPageKey(query, sorts, workflow, `${project.id}:${context.user.id}`, groupLabels);
     const groups = groupLabels ? [...groupLabels, 'unlabeled'] : [''];
     const laneDefinitions = definitions.flatMap(status => groups.map(label => ({ status, label, id: label ? labelLaneKey(status.id, label) : status.id })));
     const rowsByLane = new Map(laneDefinitions.map(lane => [lane.id, [] as CommentQueryCandidate[]]));
@@ -157,8 +174,6 @@ export async function loadProjectCommentPages(context: AppContext, project: DbPr
         };
         const compare = (a: Pivot, b: Pivot) => groupOrder(a, b) || (sort ? boardSortOrders[sort](a, b) : compareCommentOrder(a, b)) || compareCommentOrder(a, b) || a.id.localeCompare(b.id);
         const rows = (board ? rowsByLane.get(lane)! : inScope.filter(comment => statusMatches(query.status, stage(comment)))).sort(compare);
-        const binding = keyedHash('project-comment-page-binding', JSON.stringify([key, lane, viewerId, project.id, context.isAdmin, project.access, project.urls, query.unread ? input.openId : undefined]));
-        const cursor = input.cursor ? readCursor(input.cursor, binding) : undefined;
         const remaining = cursor ? rows.filter(row => compare(row, cursor.after) > 0) : rows;
         const depth = input.depths?.[lane] ?? 1;
         if (!Number.isInteger(depth) || depth < 1 || depth > PROJECT_COMMENT_MAX_DEPTH) throw apiErrors.invalidRequest('Invalid column depth.');
@@ -168,7 +183,7 @@ export async function loadProjectCommentPages(context: AppContext, project: DbPr
             labelIds: last.labelIds, reviewSession: last.reviewSession && { id: last.reviewSession.id },
             updatedAt: last.updatedAt, completedAt: last.completedAt, archivedAt: last.archivedAt };
         lanes[lane] = { ids: page.map(row => row.id), total: rows.length,
-            nextCursor: remaining.length > size && after ? signCursor({ key: binding, after, expires: cursor?.expires ?? Date.now() + 15 * 60_000 }) : null };
+            nextCursor: remaining.length > size && after ? signCursor({ key: bindingFor(lane), after, expires: cursor?.expires ?? Date.now() + 15 * 60_000, dateAt: query.date ? dateAt : undefined }) : null };
         for (const row of page) selected.add(row.id);
     }
     const statusCounts = Object.fromEntries(filters.map(filter => [filter, inScope.filter(comment => statusMatches(filter, stage(comment))).length])) as Record<StatusFilter, number>;
@@ -210,6 +225,7 @@ export async function loadProjectCommentPages(context: AppContext, project: DbPr
     reviewGroups.sort((a, b) => (b.number ?? Infinity) - (a.number ?? Infinity) || a.id.localeCompare(b.id));
     const paging: ProjectCommentPaging = { key, lanes, statusCounts, statusUnread, archiveCount: archiveRows.length,
         archiveUnread: archiveRows.filter(comment => readActivity(comment, viewerId, reads.get(comment.id)).unread).length, scopeTotal: scope.length, matchedTotal: matching.length,
+        dateBounds: bounds,
         pages: [...paths].map(([path, count]) => ({ path, count })),
         ...(reviewGroups.length ? { reviewGroups } : {}),
         historySources: [...new Set(scope.map(comment => feedbackSource(project, comment.origin).environment).filter(id => id === 'removed' || id === 'unknown'))],
