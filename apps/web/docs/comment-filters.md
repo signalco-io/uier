@@ -110,6 +110,18 @@ priority, unread, author, label and environment still filter the archive. The Ar
 list has its own total and sort. The toolbar's Archive toggle uses the same separation
 and Open in app carries the archive and status choices in its link.
 
+## Date filter
+
+On a project, choose Created, Completed or Last activity under Date in the Filter popover.
+Choose the last 7, 30 or 90 days, older than 30 or 90 days, or a custom range and apply it.
+Presets use rolling 24-hour days. A custom range includes both calendar dates in the time zone
+shown in the form. It starts with the browser's zone and preserves that zone when shared or
+edited. Completed uses the most recent recorded completion, including after reopening. Legacy
+Done threads without a completion timestamp use Last activity, which comes from the updated time
+or the creation time when the updated time is missing.
+The chip names the field and period. Its clear button, Any time and Clear filters remove it.
+List, Board and Archive share the filter and their counts reflect it.
+
 ## Label filter
 
 The Filter popover offers one Label (`?label=<stable id>`) on project lists/boards and My work.

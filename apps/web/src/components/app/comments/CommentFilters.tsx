@@ -25,6 +25,8 @@ import type { EnvironmentOption } from '../../../lib/app/environments';
 import type { CommentReviewGroup } from '../../../lib/app/projectCommentPaging';
 import { activeStatusFilters, boardStatusFilter, boardStatusFilters, isActiveStatusFilter, peopleFilterLabels, statusFilterLabels, type AuthorFilter, type CommentsView, type PeopleFilter, type StatusFilter } from './commentLabels';
 import { LocationFilter, type PageCount } from './LocationFilter';
+import { CommentDateFields, commentDateChip } from './CommentDateFields';
+import { commentDateParams, type CommentDateFilter } from './commentDateFilter';
 import { pageFilterBase } from './pageFilter';
 import { PriorityFlag } from './PriorityFlag';
 import { StateDot } from './CommentStatus';
@@ -68,10 +70,12 @@ export type FilterProject = { id: string; name: string; url?: string };
  * Comments of several projects (My work) pass `projects` for a Project filter (`?project=`) and leave out what only
  * one project has (`environments`, `statusCounts`).
  */
-export function CommentFilters({ className, unread, unreadCount, view, onView, archive, status, statusCounts, statusUnread, people, page, pages = [], environment, environments, historySources, author, search, onSearch, priority, countLine, project, projects, labels, label, verificationEnabled = false, grouping, reviewGroups = [], reviewSessionId }: {
+export function CommentFilters({ className, unread, unreadCount, view, onView, archive, status, statusCounts, statusUnread, people, page, pages = [], environment, environments, historySources, author, search, onSearch, priority, countLine, project, projects, labels, label, verificationEnabled = false, grouping, reviewGroups = [], reviewSessionId, date }: {
     grouping?: React.ReactNode;
     reviewGroups?: CommentReviewGroup[];
     reviewSessionId?: string;
+    /** Pass null to offer the Date filter without an applied range. */
+    date?: CommentDateFilter | null;
     /** The header's width: the list's or the board's (ProjectComments) */
     verificationEnabled?: boolean;
     className?: string;
@@ -111,7 +115,7 @@ export function CommentFilters({ className, unread, unreadCount, view, onView, a
     /** The projects to filter by, where comments of several projects are listed together (My work) */
     projects?: FilterProject[];
 }) {
-    const { t } = useAppI18n();
+    const { language, t } = useAppI18n();
     const searchRef = useRef<HTMLInputElement>(null);
     // A hidden project page Next keeps after navigating away gives up the id, so clearing filters focuses this one. Only
     // a shown view sets it (`untilShown`): a page that finishes loading after it was left mounts hidden and never takes it
@@ -153,6 +157,7 @@ export function CommentFilters({ className, unread, unreadCount, view, onView, a
         projectLabel && { key: 'project', name: t('Project'), value: projectLabel, clear: () => go({ project: undefined }) },
         boardStatus && { key: 'status', name: t('Status'), value: t(statusFilterLabels[boardStatus]), clear: () => go({ status: undefined }) },
         priority && { key: 'priority', name: t('Priority'), value: t(priorityLabels[priority]), clear: () => go({ priority: undefined }) },
+        date && { key: 'date', ...commentDateChip(date, language, t), clear: () => go(commentDateParams()) },
         unread && { key: 'unread', value: t('Only unread'), clear: () => go({ unread: undefined }) },
         environmentLabel && { key: 'environment', name: t('Environment'), value: environmentLabel, clear: () => go({ environment: undefined, page: undefined }) },
         page && { key: 'page', name: t('Page'), value: pagePrefix !== undefined ? `${pagePrefix}/…` : page, clear: () => go({ page: undefined }) },
@@ -204,7 +209,7 @@ export function CommentFilters({ className, unread, unreadCount, view, onView, a
                     </TooltipTrigger>
                     <TooltipContent>{t("Filter")}</TooltipContent>
                     </Tooltip>
-                    <PopoverContent align="end" className="w-80 max-w-[calc(100vw-2rem)]">
+                    <PopoverContent align="end" className="max-h-(--available-height) w-80 max-w-[calc(100vw-2rem)] overflow-y-auto">
                         <PopoverHeader><PopoverTitle>{t("Filter comments")}</PopoverTitle></PopoverHeader>
                         <FieldGroup className="gap-4">
                             {projects && (
@@ -298,6 +303,10 @@ export function CommentFilters({ className, unread, unreadCount, view, onView, a
                                     </SelectGroup></SelectContent>
                                 </Select>
                             </Field>
+                            {date !== undefined && <CommentDateFields key={JSON.stringify(date)} initial={date ?? undefined} onApply={value => {
+                                go(commentDateParams(value));
+                                setFiltersOpen(false);
+                            }} />}
                             <Field orientation="horizontal" className="pointer-coarse:min-h-11">
                                 <Checkbox id="filter-unread" checked={unread} onCheckedChange={checked => go({ unread: checked ? 'true' : undefined })} className="pointer-coarse:after:-inset-3.5" />
                                 <FieldLabel htmlFor="filter-unread" className="font-normal">
@@ -319,7 +328,7 @@ export function CommentFilters({ className, unread, unreadCount, view, onView, a
                             )}
                             {active > 0 && (
                                 <Button variant="ghost" size="sm" className="self-start pointer-coarse:min-h-11"
-                                    onClick={() => { go({ priority: undefined, unread: undefined, environment: undefined, page: undefined, people: undefined, author: undefined, label: undefined, reviewSessionId: undefined, ...(boardStatus ? { status: undefined } : {}), ...(projects ? { project: undefined } : {}), ...(archive?.pressed ? leaveArchive : {}) }); setFiltersOpen(false); }}>
+                                    onClick={() => { go({ priority: undefined, unread: undefined, environment: undefined, page: undefined, people: undefined, author: undefined, label: undefined, reviewSessionId: undefined, ...(date !== undefined ? commentDateParams() : {}), ...(boardStatus ? { status: undefined } : {}), ...(projects ? { project: undefined } : {}), ...(archive?.pressed ? leaveArchive : {}) }); setFiltersOpen(false); }}>
                                     {t("Clear filters")}
                                 </Button>
                             )}
