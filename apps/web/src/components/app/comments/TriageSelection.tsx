@@ -135,6 +135,7 @@ export function TriageSelection({ projectId, scope, shown, assignees, barClassNa
     const selected = eligible.filter(comment => ids.has(comment.id));
     const availableAssignees = assignees.filter(person => selected.every(comment => comment.eligibleAssigneeIds.includes(person.userId)));
     const toggle = (id: string, event?: Event) => {
+        if (!visible.has(id)) return;
         const from = anchor.current;
         anchor.current = id;
         const order = eligible.map(comment => comment.id);

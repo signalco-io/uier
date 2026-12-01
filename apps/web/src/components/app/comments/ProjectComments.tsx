@@ -34,7 +34,8 @@ import { CommentInbox, useOpenComment } from './CommentInbox';
 import { CommentBoard } from './CommentBoard';
 import { boardStatusFilter, statusFilterLabels, statusMatches, type AuthorFilter, type StatusFilter } from './commentLabels';
 import { commentStatus, commentStatuses, type CommentStatus } from './CommentStatus';
-import { parseCommentsQuery, type CommentsQuery } from './commentsQuery';
+import { parseCommentsQuery, serializeCommentsQuery, type CommentsQuery } from './commentsQuery';
+import { commentDateParams, matchesCommentDate } from './commentDateFilter';
 import { rememberCommentsView, storedCommentsView } from './commentsView';
 import { parseCommentsView } from '@/src/lib/app/commentsViewPreference';
 import type { CommentsView } from './commentLabels';
@@ -162,7 +163,7 @@ function ProjectCommentsView({ labels = [], workflow = defaultStatusWorkflow, pr
     const commitSearch = () => { setUrlSearchParams({ q: search || undefined }); };
     const clearFilters = () => {
         setSearchDraft({ url: urlKey, value: '' });
-        setUrlSearchParams({ q: undefined, label: undefined, reviewSessionId: undefined, priority: undefined, status: undefined, archive: query.archive, people: undefined, page: undefined, unread: undefined }, { history: 'push' });
+        setUrlSearchParams({ q: undefined, label: undefined, reviewSessionId: undefined, priority: undefined, status: undefined, archive: query.archive, people: undefined, page: undefined, unread: undefined, ...commentDateParams() }, { history: 'push' });
         document.getElementById('feedback-search')?.focus();
     };
     const [{ groupIds: confirmedGroups, ...confirmedSorts }, confirmBoardSettings] = useConfirmedBoardSettings(
@@ -264,7 +265,12 @@ function ProjectCommentsView({ labels = [], workflow = defaultStatusWorkflow, pr
     const pages = pager.data.paging.pages;
     const historySources = query.environment === 'all' ? pager.data.paging.historySources : undefined;
     // Search is evaluated on the complete thread on the server; summaries omit replies.
-    const filtered = applyFilters(comments, { ...query, q: undefined }, userId, openId);
+    const locallyFiltered = applyFilters(comments, { ...query, q: undefined }, userId, openId);
+    // A local status change can change the date too. Reuse the server's bounds while awaiting reconciliation.
+    const dateBounds = pager.data.paging.dateBounds;
+    const dateResultsStale = !pager.matchesQuery && Boolean(query.date || dateBounds);
+    const filtered = dateBounds && !dateResultsStale
+        ? locallyFiltered.filter(comment => matchesCommentDate(comment, dateBounds)) : locallyFiltered;
     const delta = (matches: (comment: ProjectCommentView) => boolean) => filtered.filter(matches).length - pager.data.comments.filter(matches).length;
     const statusCounts = Object.fromEntries((Object.keys(statusFilterLabels) as StatusFilter[]).map(filter => [filter,
         Math.max(0, pager.data.paging.statusCounts[filter] + delta(comment => inArchive(comment) && statusMatches(filter, commentStatus(comment))))])) as Record<StatusFilter, number>;
@@ -327,8 +333,9 @@ function ProjectCommentsView({ labels = [], workflow = defaultStatusWorkflow, pr
         </Toggle>
     );
     const inOrder = board ? commentStatuses.flatMap(status => columns[status]) : shown;
-    const unreadActions = unreadShown > 0 && <MarkAllRead projectId={projectId} shownOnly={unreadShown > inOrder.filter(comment => comment.activity?.unread).length} threads={inOrder.flatMap(comment => comment.activity?.unread ? [{ id: comment.id, sequence: comment.activity.sequence }] : [])} />;
-    const selectionScope = JSON.stringify([projectId, userId, query.environment, query.author, query.unread, query.people, query.page, query.status, query.archive, query.q, query.priority, query.label, query.view, query.reviewSessionId, query.groupBy]);
+    const unreadActions = !dateResultsStale && unreadShown > 0 && <MarkAllRead projectId={projectId} shownOnly={unreadShown > inOrder.filter(comment => comment.activity?.unread).length} threads={inOrder.flatMap(comment => comment.activity?.unread ? [{ id: comment.id, sequence: comment.activity.sequence }] : [])} />;
+    const selectionScope = JSON.stringify([projectId, userId, query.environment, query.author, query.unread, query.people, query.page, query.status, query.archive, query.q, query.priority, query.label, query.view, query.reviewSessionId, query.groupBy, query.date]);
+    const noMatches = pager.data.paging.matchedTotal + delta(() => true) === 0 || (query.date && pager.matchesQuery && statusCounts.all === 0);
     const empty = archived && query.status === 'all'
         ? { title: 'Nothing archived', description: 'Archived comments stay here until you restore them.' }
         : archived ? emptyStatus.all : emptyStatus[query.status];
@@ -349,6 +356,7 @@ function ProjectCommentsView({ labels = [], workflow = defaultStatusWorkflow, pr
             {/* Group by only shows once the project has labels to group on (uier #429); without them it leaves no gap */}
             <CommentFilters className={filtersDivider} archive={{ pressed: archived, count: budgetExceeded ? undefined : archiveCount, unread: archiveUnread,
                 sort: archived && canSortBoard ? <BoardSortMenu label={t('Archive')} status="archive" sort={boardSorts.archive} onChange={sort => changeSort('archive', sort)} className="mx-0 after:hidden pointer-coarse:min-h-11 pointer-coarse:min-w-11" /> : undefined }}
+                date={query.date ?? null}
                 reviewGroups={reviewGroups} reviewSessionId={query.reviewSessionId}
                 grouping={(labels.length > 0 || reviewGroups.length > 0 || groupedByReview) && <CommentGrouping
                     labels={labels} selected={groupedByReview ? [] : groupIds || []} disabled={!canSortBoard || sorting}
@@ -367,7 +375,7 @@ function ProjectCommentsView({ labels = [], workflow = defaultStatusWorkflow, pr
                 <Button variant="ghost" onClick={pager.retry}>{t('Try again')}</Button>
             </p>}
             </div>
-            <TriageSelection projectId={projectId} scope={selectionScope} shown={inOrder} assignees={assignees}
+            <TriageSelection projectId={projectId} scope={selectionScope} shown={dateResultsStale ? [] : inOrder} assignees={assignees}
                 barClassName={cn(threadOnly && '@max-3xl/comments:hidden', !populated && 'hidden')}
                 // With room (uier #300) the count line is in the search row, left of Filter (`CommentFilters`): this row
                 // only shows, keeping its height through read/unread changes, where the header is narrower than that
@@ -375,7 +383,7 @@ function ProjectCommentsView({ labels = [], workflow = defaultStatusWorkflow, pr
                 reserveLine={populated}
                 summary={unreadSummary}
                 actions={unreadActions}>
-            {pager.data.paging.queryTooExpensive ? null : !populated && !archived ? emptyState : populated && pager.data.paging.matchedTotal + delta(() => true) === 0 ? (
+            {pager.data.paging.queryTooExpensive ? null : !populated && !archived ? emptyState : populated && noMatches ? (
                 <Empty className={cn('border', emptyWideClassName)}>
                     <EmptyHeader>
                         <EmptyMedia variant="icon">
@@ -398,7 +406,7 @@ function ProjectCommentsView({ labels = [], workflow = defaultStatusWorkflow, pr
                 </Empty>
             ) : board ? (
                 <LabelBoards grouped={groupIds !== false} labels={groupedLabels} renderBoard={group => <CommentBoard workflow={workflow} projectOf={() => ({ id: projectId, assignees })} columns={Object.fromEntries(Object.entries(columns).map(([status, cards]) => [status, cards.filter(comment => inLabelWindow(comment, group))])) as typeof columns} sorts={boardSorts} onSort={canSortBoard ? changeSort : undefined}
-                    archiveAll={canSortBoard ? { projectId, group, params: Object.fromEntries(Object.entries(query).flatMap(([key, value]) => value === undefined ? [] : [[key, String(value)]])) } : undefined}
+                    archiveAll={canSortBoard && !dateResultsStale ? { projectId, group, params: serializeCommentsQuery(query) } : undefined}
                     collapseScope={projectId}
                     initialCollapsed={collapsedColumns}
                     allComments={scopeComments} userId={userId} openComment={openComment}

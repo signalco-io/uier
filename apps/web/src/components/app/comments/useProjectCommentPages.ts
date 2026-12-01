@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { loadAppCommentsSnapshot } from '@/src/lib/app/appCommentsSnapshot';
 import type { SidebarCommentSummary } from '@/src/lib/app/sidebarProjects';
 import { PROJECT_COMMENT_MAX_DEPTH, projectCommentPageKey, type CommentLane } from '@/src/lib/app/projectCommentPaging';
-import type { CommentsQuery } from './commentsQuery';
+import { serializeCommentsQuery, type CommentsQuery } from './commentsQuery';
 import type { StatusWorkflow } from '@/src/lib/app/statusWorkflow';
 import type { BoardColumn, BoardSort } from '@/src/lib/app/boardSort';
 
@@ -48,11 +48,10 @@ export function useProjectCommentPages(initial: Snapshot, query: CommentsQuery, 
     const controllers = useRef(new Set<AbortController>());
     const depths = useRef<Partial<Record<CommentLane, number>>>({});
     const latestOpen = useRef(openId); latestOpen.current = openId;
-    const params = { ...query, view: query.view, status: query.status, people: query.people };
     const request = async (signal: AbortSignal, lane?: CommentLane, cursor?: string, depths?: Partial<Record<CommentLane, number>>): Promise<Snapshot> => {
         const response = await fetch(`/api/projects/${encodeURIComponent(initial.projectId)}/comments/pages`, {
             method: 'POST', credentials: 'same-origin', cache: 'no-store', signal, headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ params: Object.fromEntries(Object.entries(params).filter(([, value]) => value !== undefined).map(([key, value]) => [key, String(value)])),
+            body: JSON.stringify({ params: serializeCommentsQuery(query),
                 openId: latestOpen.current, lane, cursor, depths })
         });
         if (response.status === 401) { window.location.assign('/app/sign-in'); throw new Error('401'); }
@@ -121,5 +120,7 @@ export function useProjectCommentPages(initial: Snapshot, query: CommentsQuery, 
             if (version === generation.current) { busyLanes.current.delete(lane); setLoadingLanes(current => new Set([...current].filter(value => value !== lane))); }
         }
     };
-    return { announcing, refresh: () => setRetry(current => current + 1), data: data.projectId === initial.projectId && data.userId === initial.userId ? data : initial, loading: loading || !error && data.paging.key !== desiredKey, quietRefresh: loading && quiet && data.paging.key === desiredKey, error, loadMore, loadingLanes, failedLanes, retry: () => { announceRetry.current = true; setRetry(current => current + 1); } };
+    const snapshot = data.projectId === initial.projectId && data.userId === initial.userId ? data : initial;
+    const matchesQuery = snapshot.paging.key === desiredKey;
+    return { announcing, refresh: () => setRetry(current => current + 1), data: snapshot, matchesQuery, loading: loading || !error && !matchesQuery, quietRefresh: loading && quiet && matchesQuery, error, loadMore, loadingLanes, failedLanes, retry: () => { announceRetry.current = true; setRetry(current => current + 1); } };
 }
