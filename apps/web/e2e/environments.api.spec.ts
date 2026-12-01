@@ -2,7 +2,9 @@ import { persistProjectAccess } from './support/projectAccess';
 import { reattachReviewAnchor } from '../src/lib/review/anchorRoutes';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { environmentFilter, environmentOptions, environmentSelection, feedbackSource } from '../src/lib/app/environments';
+import { environmentFilter, environmentOptions, environmentOptionsWithBases, environmentSelection, feedbackSource, originPageBase } from '../src/lib/app/environments';
+import { projectCommentRouting } from '../src/lib/app/projectCommentRouting';
+import { locationPageBase, relativePageFilter, relativePagePath } from '../src/components/app/comments/pageFilter';
 import { getAppStore } from '../src/lib/app/store';
 import { memberId, projectRefPk, workspacePk, type DbMember, type DbProject, type DbProjectRef } from '../src/lib/app/model';
 import { memberReviewTarget } from '../src/lib/app/review';
@@ -120,4 +122,50 @@ test('same-origin reads and activity use the actual origin even when it is not t
     const list = await (await listReviewComments(read)).json() as import('../src/lib/review/dto').ReviewCommentDto[];
     expect(list).toHaveLength(1); expect(list[0]!.source?.origin).toBe(own);
     expect(await (await reviewActivitySummary(read)).json()).toMatchObject({ total: 1 });
+});
+
+
+test('page paths read relative to the base path of their address, only at a segment boundary', () => {
+    const p = project(); p.urls = [`${production}/cms`, `${staging}/cms`, alias, `${alias}/admin`];
+    expect(originPageBase(p, production)).toBe('/cms');
+    // A root and a sub-page address on one origin: a shortened path would not say which one it is under
+    expect(originPageBase(p, alias)).toBeUndefined();
+    expect(originPageBase(p, removed)).toBeUndefined();
+    expect(originPageBase(p, undefined)).toBeUndefined();
+    expect(environmentOptionsWithBases(p)).toEqual([
+        { id: `origin:${production}`, label: 'Production', base: '/cms' },
+        { id: `origin:${staging}`, label: 'Staging', base: '/cms' },
+        { id: `origin:${alias}`, label: 'Production alias' }]);
+    // A shared group has a base only when all its addresses do
+    p.environments![0]!.group = 'Live'; p.environments![1]!.group = 'Live';
+    expect(environmentOptionsWithBases(p)[0]).toEqual({ id: 'group:Live', label: 'Live (shared)', base: '/cms' });
+    p.environments![2]!.group = 'Live';
+    expect(environmentOptionsWithBases(p)[0]).toEqual({ id: 'group:Live', label: 'Live (shared)' });
+
+    const routed = (origin: string | undefined) => projectCommentRouting({ ...comment(p, origin), path: '/cms/articles' }, p, new Map(), undefined).source;
+    expect(routed(production)).toMatchObject({ available: true, base: '/cms' });
+    expect(routed(alias)).not.toHaveProperty('base');
+    expect(routed(removed)).not.toHaveProperty('base');
+    expect(routed(undefined)).not.toHaveProperty('base');
+
+    expect(relativePagePath('/cms/articles', '/cms')).toBe('/articles');
+    expect(relativePagePath('/cms', '/cms')).toBe('/');
+    expect(relativePagePath('/cms/', '/cms')).toBe('/');
+    expect(relativePagePath('/cms?tab=1#top', '/cms')).toBe('/?tab=1#top');
+    expect(relativePagePath('/cmsx/articles', '/cms')).toBe('/cmsx/articles');
+    expect(relativePagePath('/other', '/cms')).toBe('/other');
+    expect(relativePagePath('/cms/articles', undefined)).toBe('/cms/articles');
+    expect(relativePageFilter('/cms/blog/*', '/cms')).toBe('/blog/…');
+    expect(relativePageFilter('/cms/*', '/cms')).toBe('/…');
+    expect(relativePageFilter('/cms/blog/*', undefined)).toBe('/cms/blog/…');
+
+    const options = [{ id: 'a', base: '/cms' }, { id: 'b', base: '/cms' }, { id: 'c' }];
+    const pages = [{ path: '/cms' }, { path: '/cms/articles' }];
+    expect(locationPageBase(options, 'a', pages)).toBe('/cms');
+    expect(locationPageBase(options, 'c', pages)).toBeUndefined();
+    expect(locationPageBase(options, 'removed', pages)).toBeUndefined();
+    // All environments: only a base they all share, and only while every listed page is under it, so no two read alike
+    expect(locationPageBase(options, 'all', pages)).toBeUndefined();
+    expect(locationPageBase(options.slice(0, 2), 'all', pages)).toBe('/cms');
+    expect(locationPageBase(options.slice(0, 2), undefined, [...pages, { path: '/articles' }])).toBeUndefined();
 });

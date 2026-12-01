@@ -224,3 +224,35 @@ test('same-origin posting and default filters retain a secondary API origin', as
     const activity = await request.get(`/api/review/${projectId}/comments/activity`, { headers });
     expect(await activity.json()).toMatchObject({ total: 1 });
 });
+
+test('page paths read relative to the base path of the project address', async ({ page, request }) => {
+    await signIn(page, uniqueEmail('base-path'));
+    const production = site.origin('production');
+    const projectId = await createProject(page, { urls: [`${production}/cms`], name: 'Base path review' });
+    await setProjectAccess(page, projectId, 'Anyone with the link');
+    for (const [path, text] of [['/cms/articles', 'Articles feedback'], ['/cms', 'Home feedback']]) {
+        const headers = await verifiedReviewHeaders(request, projectId, production, randomBytes(32).toString('base64url'));
+        const response = await request.post(`/api/review/${projectId}/comments`, { headers, data: {
+            path, text, authorName: 'Reviewer', position: { type: 'point', selector: 'h1', xNormal: 0.5, yNormal: 0.5 }
+        } });
+        expect(response.status()).toBe(201);
+    }
+    await page.goto(`/app/projects/${projectId}`);
+    await expect(commentRows(page)).toHaveCount(2);
+    // `/cms/articles` reads `/articles`, `/cms` itself `/`
+    await expect(commentRows(page).filter({ hasText: 'Articles feedback' })).toContainText('Page /articles');
+    await expect(commentRows(page).filter({ hasText: 'Home feedback' })).toContainText(/Page \/(?!cms)/);
+    const thread = await openComment(page, 'Articles feedback');
+    const link = thread.getByRole('link', { name: 'Open on /articles', exact: true });
+    await expect(link).toHaveAttribute('title', `${production.replace(/^https?:\/\//, '')}/cms/articles`);
+    await expect(thread).toContainText(`${production.replace(/^https?:\/\//, '')}/cms`);
+    // The page filter lists and names the pages the same way; its value stays the full path
+    await (await openCommentFilters(page)).getByRole('button', { name: /, environment and page$/ }).click();
+    const option = page.getByRole('group', { name: 'Pages' }).getByRole('button', { name: /^\/articles/ });
+    await expect(option).toHaveAttribute('title', '/cms/articles');
+    await option.click();
+    await expect(page).toHaveURL(/[?&]page=%2Fcms%2Farticles(&|$)/);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: 'Page: /articles, clear filter', exact: true })).toHaveAttribute('title', '/cms/articles');
+    await expect(commentRows(page)).toHaveCount(1);
+});

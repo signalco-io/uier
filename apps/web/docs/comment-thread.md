@@ -36,7 +36,8 @@
   `#comments>…>dd.m-0>code.ml-2`, one line on a phone, and Show full selector / Shorten selector toggles it; only
   the middle is visually hidden, so assistive tech and a copied selection get the whole selector;
   `e2e/comment-selector.spec.ts` covers it), Page (the environment's name or why the original source is unavailable, then the review link,
-  "Open on ..."), Priority (`PriorityControl`: the flag and the name; for those who can triage a menu of the
+  "Open on ..."; under a [base path](environments.md) of the project's address the link reads the relative path,
+  "Open on /articles", after the environment's name or that address, with the full address as its `title`, [uier #516](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fz9tjlbn647k1&comment=comment_Ggva3iOBojx_byJhSHjGX)), Priority (`PriorityControl`: the flag and the name; for those who can triage a menu of the
   four, each with its flag, the current one checked) and Assignee (a 20px avatar, or a person icon while unassigned,
   and the name, together one menu button for those who can assign, with a chevron only while unassigned; then the AI agent working with the assignee, `AgentControl`: "with",
   the agent's logo, Claude, its model by name and reasoning level ("Opus 5.5 · xhigh"), or Add agent for the assignee; an attached agent's button has no chevron; clicking it shows the agent's details as on the

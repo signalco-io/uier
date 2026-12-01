@@ -5,7 +5,7 @@ import { englishAppTranslator } from '../i18n/translate';
 import type { AppTranslator } from '../i18n/types';
 import { appActor } from './projectComments';
 import { loadProjectCommentPages, type ProjectCommentPageInput } from './projectCommentPages';
-import { environmentOptions, isEnvironmentSelection } from './environments';
+import { environmentOptionsWithBases, isEnvironmentSelection } from './environments';
 import { resolveCommentAuthorFilter } from './commentAuthors';
 import { boardSortsOf } from './boardSort';
 import { canSortProjectBoard } from './projectBoard';
@@ -43,7 +43,7 @@ export async function loadAppCommentsSnapshot(context: AppContext, project: DbPr
         boardGroupLabelIds: project.boardGroupLabelIds,
         labels: effectiveThreadLabels(context.workspace, project),
         workflow,
-        environments: environmentOptions(project), projectId: project.id, access: project.access, isAdmin: context.isAdmin,
+        environments: environmentOptionsWithBases(project), projectId: project.id, access: project.access, isAdmin: context.isAdmin,
         ...data, query, authorFilter: author?.filter, userId: context.user.id,
         boardSorts: boardSortsOf(project.boardSorts), canSortBoard: canSortProjectBoard(project, appActor(context)),
         assignees: members.map(({ member, name, avatarUrl }) => ({ userId: member.userId, name, avatarUrl }))

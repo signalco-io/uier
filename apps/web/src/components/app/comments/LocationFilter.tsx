@@ -10,9 +10,11 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/src/components/ui/pop
 import { cn } from '@/src/lib/utils';
 import type { EnvironmentOption } from '../../../lib/app/environments';
 import { pageSections, type PageSection } from '@uier/toolbar/page-sections';
-import { pageFilterBase } from './pageFilter';
+import { locationPageBase, pageFilterBase, relativePageFilter, relativePagePath } from './pageFilter';
 
 export type PageCount = { path: string; count: number };
+/** A page as listed: `path` relative to the environment's base path (`/articles` for `/cms/articles`), `full` as stored */
+type ListedPage = PageCount & { full: string };
 
 const historyEnvironments = [
     { id: 'removed', label: 'Removed addresses' },
@@ -56,7 +58,9 @@ function GroupLabel({ children }: { children: ReactNode }) {
 /**
  * Where the comments were left, in one control: the environment (which site) on the left and its pages
  * on the right. Choosing an environment reloads the pages beside it. Pages can be searched; sections with
- * several pages (`/blog/*`) and a typed path match every page under it.
+ * several pages (`/blog/*`) and a typed path match every page under it. Where the environment's address has a base
+ * path (`https://example.com/cms`), pages, sections and the typed path read relative to it (`locationPageBase`); the
+ * filter's value stays the full path.
  */
 export function LocationFilter({ environment, environments, historySources, page, pages, onEnvironment, onPage, triggerClassName }: {
     environment?: string;
@@ -79,19 +83,25 @@ export function LocationFilter({ environment, environments, historySources, page
     const environmentLabel = [...environments, ...historyEnvironments].find(item => item.id === environment)?.label;
     const shownEnvironment = historyEnvironments.some(item => item.id === environment) && environmentLabel ? t(environmentLabel) : environmentLabel;
     const prefix = page ? pageFilterBase(page) : undefined;
-    const pageLabel = page && (prefix !== undefined ? `${prefix}/…` : page);
+    const base = locationPageBase(environments, environment, pages);
+    const pageLabel = page && relativePageFilter(page, base);
     const summary = [shownEnvironment, pageLabel].filter(Boolean).join(' · ') || t("All environments and pages");
 
     const { sections, shown, typedPrefix } = useMemo(() => {
-        const query = search.trim().toLowerCase();
+        const listed: ListedPage[] = pages.map(item => ({ ...item, path: relativePagePath(item.path, base), full: item.path }));
+        // A full path typed or pasted (`/cms/articles`) reads as the listed ones do (`/articles`)
+        const typedSearch = base ? relativePagePath(search.trim(), base) : search;
+        const query = typedSearch.trim().toLowerCase();
+        const fullQuery = search.trim().toLowerCase();
         // Sections: every parent path with at least two pages, shared with the toolbar's inbox
-        const { sections, typed } = pageSections(pages, search);
-        const shown = pages
-            .filter(item => !query || item.path.toLowerCase().includes(query))
+        const { sections, typed } = pageSections(listed, typedSearch);
+        const shown = listed
+            .filter(item => !query || item.path.toLowerCase().includes(query) || item.full.toLowerCase().includes(fullQuery))
             .sort((a, b) => b.count - a.count || a.path.localeCompare(b.path));
-        const asFilter = (section: PageSection<PageCount>) => ({ filter: `${section.base}/*`, base: section.base, matches: section.pages });
+        // The filter keeps the full path: `/cms/blog/*` for the listed section `/blog`
+        const asFilter = (section: PageSection<ListedPage>) => ({ filter: `${base ? `${base}${section.base}` : section.base}/*`, base: section.base, matches: section.pages });
         return { sections: sections.map(asFilter), shown, typedPrefix: typed && asFilter(typed) };
-    }, [pages, search]);
+    }, [pages, search, base]);
 
     const total = (items: PageCount[]) => items.reduce((sum, item) => sum + item.count, 0);
     const chooseEnvironment = (value: string | undefined) => startLoading(() => onEnvironment(value));
@@ -152,19 +162,19 @@ export function LocationFilter({ environment, environments, historySources, page
                         )}
                         {typedPrefix && (
                             <Option selected={page === typedPrefix.filter} icon={<FolderIcon aria-hidden="true" />}
-                                label={<>{t("Pages under ")}<span className="font-mono text-[13px]">{typedPrefix.base}</span></>} title={t("Pages under {value0}", { value0: typedPrefix.base })}
+                                label={<>{t("Pages under ")}<span className="font-mono text-[13px]">{typedPrefix.base}</span></>} title={t("Pages under {value0}", { value0: typedPrefix.filter.slice(0, -2) })}
                                 detail={total(typedPrefix.matches)} onSelect={() => choosePage(typedPrefix.filter)} />
                         )}
                         {sections.length > 0 && <GroupLabel>{t("Sections")}</GroupLabel>}
                         {sections.map(section => (
                             <Option key={section.filter} selected={page === section.filter} icon={<FolderIcon aria-hidden="true" />}
-                                label={<span className="font-mono text-[13px]">{section.base}/…</span>} title={`${section.base}/…`}
+                                label={<span className="font-mono text-[13px]">{section.base}/…</span>} title={`${section.filter.slice(0, -2)}/…`}
                                 detail={t("{pages} pages · {comments} comments", { pages: section.matches.length, comments: total(section.matches) })} onSelect={() => choosePage(section.filter)} />
                         ))}
                         {shown.length > 0 && sections.length > 0 && <GroupLabel>{t("Single pages")}</GroupLabel>}
                         {shown.slice(0, maxPages).map(item => (
-                            <Option key={item.path} selected={page === item.path} icon={<FileIcon aria-hidden="true" />}
-                                label={<span className="font-mono text-[13px]">{item.path}</span>} title={item.path} detail={item.count} onSelect={() => choosePage(item.path)} />
+                            <Option key={item.full} selected={page === item.full} icon={<FileIcon aria-hidden="true" />}
+                                label={<span className="font-mono text-[13px]">{item.path}</span>} title={item.full} detail={item.count} onSelect={() => choosePage(item.full)} />
                         ))}
                         {shown.length > maxPages && <p className="m-0 px-2 py-1.5 text-xs text-muted-foreground">{t("Type to find the other {count} pages.", { count: shown.length - maxPages })}</p>}
                         {search && !shown.length && !sections.length && !typedPrefix && (

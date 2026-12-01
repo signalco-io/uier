@@ -87,7 +87,10 @@
   known they show, and a chosen one always shows. The pages column has no environment label of its own: the
   environment column beside it shows the choice. The chosen environment and page have the `accent` background
   as well as the check mark. Each option has a `title` with its full label, since long paths are
-  truncated.
+  truncated. Where the chosen environment's addresses share a [base path](environments.md) (`/cms`; with All
+  environments, one every environment shares) and every listed page is under it, the pages, sections, a typed or
+  pasted path, the trigger and the Page chip read relative to it (`/articles`, `locationPageBase`); option and chip
+  titles keep the full path, and so do the filter's value and `?page=` ([uier #516](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fz9tjlbn647k1&comment=comment_Ggva3iOBojx_byJhSHjGX)).
 
 
 `e2e/triage.spec.ts` checks the filter row in a project without labels: Filter, Search and List/Board
