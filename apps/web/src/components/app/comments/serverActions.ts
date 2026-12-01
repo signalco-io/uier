@@ -273,14 +273,18 @@ export async function setCommentAgentAction(projectId: string, commentId: string
  * Every thread in one board column under the board's filters, not only the cards it has loaded (Archive all,
  * uier #357). The person archives them with `triageCommentsAction`, 50 at a time.
  */
-export async function boardColumnThreadsAction(projectId: string, params: Record<string, string>, lane: string) {
+export async function boardColumnThreadsAction(projectId: string, params: Record<string, string>, lane: string, dateAt?: number) {
     return actionResult(async () => {
-        const input = parseActionInput(boardColumnActionSchema, { projectId, params, lane });
+        const input = parseActionInput(boardColumnActionSchema, { projectId, params, lane, dateAt });
         const { context, project, actor } = await commentContext(input.projectId);
         if (!canTriageProject(project, actor)) throw new UserFacingError('Only project members can archive feedback.');
         const query = parseCommentsQuery({ ...input.params, view: 'board' });
         if (query.archive) throw new UserFacingError('These threads are archived already.');
-        const data = await loadAppCommentsSnapshot(context, project, query, undefined, undefined, { lane: input.lane, allIds: true, revisionOnly: true });
+        const rolling = query.date && query.date.range !== 'custom';
+        if (rolling && input.dateAt === undefined) throw new UserFacingError('Reload the board before archiving threads.');
+        const data = await loadAppCommentsSnapshot(context, project, query, undefined, undefined, {
+            lane: input.lane, allIds: true, revisionOnly: true, dateAt: rolling ? input.dateAt : undefined
+        });
         if (!data) throw new UserFacingError('This view is no longer available.');
         return data.paging.lanes[input.lane]?.ids ?? [];
     });

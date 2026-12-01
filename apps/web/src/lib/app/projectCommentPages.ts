@@ -111,8 +111,8 @@ export async function loadProjectCommentPages(context: AppContext, project: DbPr
     const key = projectCommentPageKey(query, sorts, workflow, `${project.id}:${context.user.id}`, groupLabels);
     const bindingFor = (lane: CommentLane) => keyedHash('project-comment-page-binding', JSON.stringify([key, lane, viewerId, project.id, context.isAdmin, project.access, project.urls, query.unread ? input.openId : undefined]));
     const cursor = input.cursor && input.lane ? readCursor(input.cursor, bindingFor(input.lane)) : undefined;
-    // Keep relative cutoffs consistent across continuations of a window.
-    const dateAt = cursor?.dateAt ?? readAt;
+    // Keep relative cutoffs consistent across continuations and Archive all.
+    const dateAt = cursor?.dateAt ?? input.dateAt ?? readAt;
     const bounds = query.date ? dateBounds(query.date, dateAt) : undefined;
     const [candidates, reads, members, subscriptions] = await Promise.all([
         getCommentsStore().queryCandidates(domain, { visibility: commentVisibilityFilter(domain, actor), origin,
@@ -226,6 +226,7 @@ export async function loadProjectCommentPages(context: AppContext, project: DbPr
     const paging: ProjectCommentPaging = { key, lanes, statusCounts, statusUnread, archiveCount: archiveRows.length,
         archiveUnread: archiveRows.filter(comment => readActivity(comment, viewerId, reads.get(comment.id)).unread).length, scopeTotal: scope.length, matchedTotal: matching.length,
         dateBounds: bounds,
+        dateAt: query.date && query.date.range !== 'custom' ? dateAt : undefined,
         pages: [...paths].map(([path, count]) => ({ path, count })),
         ...(reviewGroups.length ? { reviewGroups } : {}),
         historySources: [...new Set(scope.map(comment => feedbackSource(project, comment.origin).environment).filter(id => id === 'removed' || id === 'unknown'))],

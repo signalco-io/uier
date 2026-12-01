@@ -1,11 +1,15 @@
 import { randomUUID } from 'node:crypto';
+import { mock } from 'node:test';
 import { expect, test } from '@playwright/test';
 import { parseCommentsQuery, serializeCommentsQuery } from '../src/components/app/comments/commentsQuery';
 import { loadAppCommentsSnapshot } from '../src/lib/app/appCommentsSnapshot';
 import type { AppContext } from '../src/lib/app/context';
 import type { DbProject } from '../src/lib/app/model';
+import type { ProjectCommentPageInput } from '../src/lib/app/projectCommentPaging';
+import { appActor } from '../src/lib/app/projectComments';
 import type { DbComment } from '../src/lib/db/schema';
 import { getCommentsStore } from '../src/lib/repo/commentsStore';
+import { triageProjectComments } from '../src/lib/review/bulkTriage';
 import { persistProjectAccess } from './support/projectAccess';
 
 async function fixture() {
@@ -22,11 +26,14 @@ async function fixture() {
                 position: { type: 'page' }, authorId, ...dates,
                 thread: { items: [{ id: 'opener', text: `Feedback ${number}`, authorId, createdAt: dates.createdAt }] } });
         },
-        async load(params: Record<string, string>, input?: { lane: string; cursor?: string; allIds?: boolean; revisionOnly?: boolean }) {
+        async load(params: Record<string, string>, input?: ProjectCommentPageInput) {
             const query = parseCommentsQuery({ status: 'all', ...params });
             expect(parseCommentsQuery(serializeCommentsQuery(query))).toEqual(query);
             return (await loadAppCommentsSnapshot(context, project, query, undefined, undefined, input))!;
-        }
+        },
+        archive: (ids: string[]) => triageProjectComments(project, appActor(context), {
+            kind: 'archive', items: ids.map(id => ({ id, idempotencyKey: randomUUID() }))
+        })
     };
 }
 
@@ -76,10 +83,35 @@ test('relative date presets filter full totals and bind the cutoff and query to 
     const next = await load(recent, { lane: 'list', cursor: lane.nextCursor! });
     expect(next.paging.lanes.list).toEqual({ ids: ['thread-1'], total: 26, nextCursor: null });
     expect(next.paging.dateBounds).toEqual(first.paging.dateBounds);
+    expect(next.paging.dateAt).toBe(first.paging.dateAt);
     await expect(load({ ...recent, dateRange: 'last-30' }, { lane: 'list', cursor: lane.nextCursor! })).rejects.toThrow('cursor');
 
     for (const [dateRange, total] of [['last-30', 27], ['last-90', 28], ['older-30', 2], ['older-90', 1]] as const) {
         const snapshot = await load({ dateField: 'created', dateRange });
         expect(snapshot.paging.statusCounts.all).toBe(total);
     }
+});
+
+test('Archive all keeps the board cutoff when a Done thread ages into a rolling preset', async () => {
+    const { seed, load, archive } = await fixture();
+    const loadedAt = Date.now();
+    const cutoff = loadedAt - 30 * 86_400_000;
+    await seed(1, { createdAt: new Date(cutoff - 1).toISOString(), resolved: true });
+    await seed(2, { createdAt: new Date(cutoff + 1).toISOString(), resolved: true });
+    const params = { view: 'board', dateField: 'created', dateRange: 'older-30' };
+    let now = loadedAt;
+    const clock = mock.method(Date, 'now', () => now);
+    try {
+        const shown = await load(params);
+        expect(shown.paging.lanes.done?.ids).toEqual(['thread-1']);
+        now += 2;
+        const fresh = await load(params);
+        expect(fresh.paging.lanes.done?.ids).toHaveLength(2);
+
+        const archiveAll = await load(params, { lane: 'done', allIds: true, revisionOnly: true, dateAt: shown.paging.dateAt });
+        const archived = await archive(archiveAll.paging.lanes.done!.ids);
+        expect(archived.counts.success).toBe(1);
+        expect((await load(params)).paging.lanes.done?.ids).toEqual(['thread-2']);
+        expect((await load({ ...params, archive: 'only' })).paging.lanes.list?.ids).toEqual(['thread-1']);
+    } finally { clock.mock.restore(); }
 });
