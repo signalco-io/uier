@@ -70,6 +70,9 @@ test('active MCP work refreshes shared avatars, keeps drafts and expires locally
         await reviewChanged();
         const avatars = commentRows(page).getByRole('button', { name: /^Assigned to you, with Claude, working now, comment #\d+$/ });
         await expect(avatars.locator('[data-agent-working]')).toBeVisible();
+        // The row's edge carries the travelling border while the agent works (uier #514).
+        const row = commentRows(page).filter({ hasText: 'An agent is fixing the price table' });
+        await expect(row.locator('[data-agent-working-border]')).toHaveCount(1);
         await expect(review.getByRole('img', { name: 'Assigned to you, with Claude, working now', exact: true }).locator('[data-agent-working]')).toBeVisible();
         // The assignee card reports the same live state, by keyboard or tap.
         if (mobile) await avatars.tap();
@@ -79,7 +82,9 @@ test('active MCP work refreshes shared avatars, keeps drafts and expires locally
         await expect(card.locator('[data-agent-working]')).toBeVisible();
         await page.keyboard.press('Escape');
         await page.getByRole('button', { name: 'Board', exact: true }).click();
-        await expect(page.getByRole('listitem').filter({ hasText: 'An agent is fixing the price table' }).locator('[data-agent-working]')).toBeVisible();
+        const boardCard = page.getByRole('listitem').filter({ hasText: 'An agent is fixing the price table' });
+        await expect(boardCard.locator('[data-agent-working]')).toBeVisible();
+        await expect(boardCard.locator('[data-agent-working-border]')).toHaveCount(1);
         await page.getByRole('button', { name: 'List', exact: true }).click();
         const thread = await openComment(page, 'An agent is fixing the price table');
         await expect(thread.locator('[data-agent-working]')).toBeVisible();
@@ -94,6 +99,7 @@ test('active MCP work refreshes shared avatars, keeps drafts and expires locally
         await changed();
         await reviewChanged();
         await expect(page.locator('[data-agent-working]')).toHaveCount(0);
+        await expect(page.locator('[data-agent-working-border]')).toHaveCount(0);
         await expect(review.locator('[data-agent-working]')).toHaveCount(0);
         await expect(draft).toHaveText('Keep this reply while the agent works', { useInnerText: true });
         await expect(thread.getByRole('button', { name: 'Agent: Claude. Change agent', exact: true })).toBeVisible();
@@ -109,12 +115,20 @@ test('active MCP work refreshes shared avatars, keeps drafts and expires locally
             await target.emulateMedia({ reducedMotion: 'reduce' });
             await expect.poll(() => indicator.evaluate(node => getComputedStyle(node).animationName)).toBe('none');
         }
+        // The border's segment travels; with reduced motion it gives way to a still, full outline.
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        const segment = page.locator('[data-agent-working-border] rect').last();
+        await expect.poll(() => segment.evaluate(node => getComputedStyle(node).animationName)).toBe('agent-working-border');
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await expect(segment).toBeHidden();
+        await expect.poll(() => page.locator('[data-agent-working-border] rect').first().evaluate(node => getComputedStyle(node).opacity)).toBe('1');
         await expectNoAxeViolations(page, { include: ['[role="article"]'] });
         await page.screenshot({ path: testInfo.outputPath('agent-working-thread.png') });
         await review.screenshot({ path: testInfo.outputPath('agent-working-toolbar.png') });
         // Advance only the browser clock: no server cleanup/write or new realtime frame is needed.
         await Promise.all([page.clock.fastForward(301_000), review.clock.fastForward(301_000), myWork.clock.fastForward(301_000)]);
         for (const target of [page, review, myWork]) await expect(target.locator('[data-agent-working]')).toHaveCount(0);
+        await expect(page.locator('[data-agent-working-border]')).toHaveCount(0);
         await expect(draft).toHaveText('Keep this reply while the agent works', { useInnerText: true });
         if (mobile) await backToComments(page);
         await expect(commentRows(page).getByRole('button', { name: /^Assigned to you, with Claude, comment #\d+$/ })).toBeVisible();
