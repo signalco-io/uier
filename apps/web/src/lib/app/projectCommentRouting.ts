@@ -1,4 +1,4 @@
-import { feedbackSource } from './environments';
+import { feedbackSource, originPageBase } from './environments';
 import type { DbProject } from './model';
 import { readActivity } from '../comments/activity';
 import { commentPath } from '../comments/dto';
@@ -13,9 +13,12 @@ export function projectCommentRouting(comment: DbComment, project: DbProject, pa
         const agents = assigneeAgentViews(comment, id);
         return { id, name: participants.get(id) ?? 'Former member', agents, ...(agents[0] ? { agent: agents[0] } : {}) };
     });
+    const source = feedbackSource(project, comment.origin);
+    // Only a configured address has a base: a removed or unrecorded source keeps its full path
+    const base = source.available ? originPageBase(project, source.origin) : undefined;
     return {
         path: commentPath(comment),
-        source: feedbackSource(project, comment.origin),
+        source: base ? { ...source, base } : source,
         assignees, assignee: assignees[0],
         activity: readActivity(comment, authorId, readSequence)
     };

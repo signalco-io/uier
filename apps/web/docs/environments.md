@@ -14,6 +14,14 @@
   removed sources. App direct-comment redirects load the authorized stored thread and retain its
   permitted original source plus canonical saved page state. Environment filters never grant access.
 
+- **Base paths** ([uier #516](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fz9tjlbn647k1&comment=comment_Ggva3iOBojx_byJhSHjGX)): an address with a path (`https://example.com/cms`) is the project's root there, so the app
+  shows page paths relative to it: `/cms/articles` reads `/articles`, `/cms` itself `/`, and `/cmsx` stays (segment
+  boundaries only, `relativePagePath` in `components/app/comments/pageFilter.ts`). An origin has a base only when every
+  address on it has the same path (`originPageBase`; `/` and `/cms`, or `/cms` and `/admin`, give none), and only a
+  configured source does (`source.base` from `projectCommentRouting`; removed and unrecorded sources keep their full
+  path). Rows and cards, the thread's Page detail and the page filter use it; stored paths, links, page filters and URL
+  parameters keep the full path. `e2e/environments.api.spec.ts` and `e2e/environments.spec.ts` cover it.
+
 - **Switching environments in the toolbar** (Options → Environment, `ToolbarOptions.tsx`): with more than one http(s)
   address in `GET /api/review/<code>`'s `environments` (sent only to those who can comment), Options names the one being
   reviewed and lists them all, the current one checked (`aria-current`). Each other one is a link to this page there

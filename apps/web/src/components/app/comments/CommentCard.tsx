@@ -88,6 +88,7 @@ import { ThreadActivity } from './ThreadActivity';
 import { AssigneesControl } from './AssigneesControl';
 import { MessageAgent } from './MessageAgent';
 import { appCommentDrafts } from './replyDrafts';
+import { relativePagePath } from './pageFilter';
 import { MessageEditor } from './MessageEditor';
 import type { MessageMention } from './MentionEditor';
 import { useKeyShortcutLabel, useKeyShortcuts } from '../keyboard/keys';
@@ -151,22 +152,30 @@ export function PrivateBadge() {
     );
 }
 
-/** The Page detail: the environment's name, then the link that opens the review there (the address itself is in the link) */
+/**
+ * The Page detail: the environment's name, then the link that opens the review there (the address itself is in the link).
+ * Under the base path of the project's address (`https://example.com/cms`) the link reads relative to it (`/articles`),
+ * after the environment's name or that address, and the full address is its `title`.
+ */
 export function PageDetail({ comment, reviewLink }: { comment: Pick<ProjectCommentView, 'source' | 'url' | 'path'>; reviewLink: string }) {
     const { t } = useAppI18n();
     const { source } = comment;
+    const address = comment.url.replace(/^https?:\/\//, '');
+    const sourcePath = source.origin && comment.url.startsWith(source.origin) ? comment.url.slice(source.origin.length) || '/' : undefined;
+    const relative = sourcePath !== undefined ? relativePagePath(sourcePath, source.base) : undefined;
+    const shortened = relative !== sourcePath;
     const sourceText = source.available
-        ? source.label !== source.origin ? source.label : undefined
+        ? source.label !== source.origin ? source.label : shortened ? `${source.origin!.replace(/^https?:\/\//, '')}${source.base}` : undefined
         : t("{value0}{value1} · Original source unavailable", { value0: source.label, value1: source.origin && source.origin !== source.label ? ` · ${source.origin}` : '' });
     return <>
         <dt className={detailLabelClass}>{t("Page")}</dt>
         <dd className={`${detailValueClass} gap-x-2`}>
             {sourceText && <span className="min-w-0 truncate text-xs text-muted-foreground">{sourceText}</span>}
             {source.available ? (
-                <a href={reviewLink} target="_blank" rel="noopener"
+                <a href={reviewLink} target="_blank" rel="noopener" title={shortened ? address : undefined}
                     className="-mx-1 inline-flex min-w-0 items-center gap-1 rounded-md px-1 text-sm underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:min-h-11">
                     <span className="sr-only">{t("Open on ")}</span>
-                    <span className="truncate font-mono text-xs">{comment.url.replace(/^https?:\/\//, '')}</span>
+                    <span className="truncate font-mono text-xs">{shortened ? relative : address}</span>
                     <ArrowUpRightIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
                 </a>
             ) : <span className="truncate font-mono text-xs">{comment.path}</span>}

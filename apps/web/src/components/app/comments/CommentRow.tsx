@@ -26,6 +26,7 @@ import { ThreadLabelBadge } from '../ThreadLabelBadge';
 import { PriorityLabel } from './PriorityFlag';
 import { commentPullRequestLinks, PullRequestCard } from './ThreadPullRequests';
 import { ProjectMark } from '../projects/ProjectMark';
+import { relativePagePath } from './pageFilter';
 
 
 /** The row's title: the thread's AI title, else the first line of the first message */
@@ -161,7 +162,8 @@ export function CommentRow({ comment, href, selected, onOpen, card = false, prev
                         <span className="truncate">
                             {project && <><span className="font-medium text-foreground">{project}</span><span aria-hidden="true"> · </span></>}
                             <span className="sr-only">{t("Page ")}</span>
-                            <span className="font-mono">{comment.path}</span>
+                            {/* Relative to the base path of the project's address (`/articles` under `https://example.com/cms`) */}
+                            <span className="font-mono">{relativePagePath(comment.path, comment.source.base)}</span>
                         </span>
                     </p>
                     <div className="flex min-h-5 shrink-0 items-center gap-2">

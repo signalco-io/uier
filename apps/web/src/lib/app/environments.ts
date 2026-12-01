@@ -2,8 +2,20 @@ import type { DbProject } from './model';
 import type { OriginFilter } from '../repo/originFilter';
 
 export type ProjectEnvironment = { origin: string; label: string; group?: string };
-export type EnvironmentOption = { id: string; label: string };
-export type FeedbackSource = { environment: string; label: string; origin?: string; available: boolean };
+export type EnvironmentOption = {
+    id: string;
+    label: string;
+    /** The path its addresses add to their origins (`/cms`), when they all share one; the app shows page paths relative to it */
+    base?: string;
+};
+export type FeedbackSource = {
+    environment: string;
+    label: string;
+    origin?: string;
+    available: boolean;
+    /** The path the project's address on this origin adds to it (`/cms`); the app shows the page path relative to it */
+    base?: string;
+};
 
 export function configuredEnvironments(project: Pick<DbProject, 'urls' | 'environments'>) {
     return [...new Set(project.urls.map(url => new URL(url).origin))].map(origin => {
@@ -21,6 +33,35 @@ export function environmentOptions(project: Pick<DbProject, 'urls' | 'environmen
     for (const item of configuredEnvironments(project))
         options.set(environmentId(item), item.group ? `${item.group} (shared)` : item.label);
     return [...options].map(([id, label]) => ({ id, label }));
+}
+
+/**
+ * The path the project's address on `origin` adds to it: `/cms` for `https://example.com/cms`. Only when every address on
+ * that origin has the same one, so a shortened page path never hides which of them it is under (`/` and `/cms`, or `/cms`
+ * and `/admin`, give none).
+ */
+export function originPageBase(project: Pick<DbProject, 'urls'>, origin: string | undefined) {
+    if (!origin) return undefined;
+    const paths = new Set(project.urls.flatMap(address => {
+        const url = new URL(address);
+        return url.origin === origin ? [url.pathname.replace(/\/+$/, '')] : [];
+    }));
+    const [base] = paths;
+    return paths.size === 1 && base ? base : undefined;
+}
+
+/** `environmentOptions` with the base path their addresses share, for the app's page filter (`LocationFilter`) */
+export function environmentOptionsWithBases(project: Pick<DbProject, 'urls' | 'environments'>): EnvironmentOption[] {
+    const bases = new Map<string, Set<string | undefined>>();
+    for (const item of configuredEnvironments(project)) {
+        const id = environmentId(item);
+        bases.set(id, (bases.get(id) ?? new Set()).add(originPageBase(project, item.origin)));
+    }
+    return environmentOptions(project).map(option => {
+        const shared = bases.get(option.id);
+        const [base] = shared ?? [];
+        return shared?.size === 1 && base ? { ...option, base } : option;
+    });
 }
 
 export function isEnvironmentSelection(project: Pick<DbProject, 'urls' | 'environments'>, input?: string | null): input is string {

@@ -27,7 +27,7 @@ import { activeStatusFilters, boardStatusFilter, boardStatusFilters, isActiveSta
 import { LocationFilter, type PageCount } from './LocationFilter';
 import { CommentDateFields, commentDateChip } from './CommentDateFields';
 import { commentDateParams, type CommentDateFilter } from './commentDateFilter';
-import { pageFilterBase } from './pageFilter';
+import { locationPageBase, relativePageFilter } from './pageFilter';
 import { PriorityFlag } from './PriorityFlag';
 import { StateDot } from './CommentStatus';
 import { useKeyShortcutLabel } from '../keyboard/keys';
@@ -48,10 +48,10 @@ export const countLineInHeader = '@4xl/comments:hidden';
 const statusTab = 'grow sm:grow-0';
 
 /** A filter in effect, left of the Filter button: the filter's name, what it is set to and a button that clears it */
-function FilterChip({ name, value, icon, onClear }: { name?: string; value: string; icon?: React.ReactNode; onClear: () => void }) {
+function FilterChip({ name, value, title, icon, onClear }: { name?: string; value: string; title?: string; icon?: React.ReactNode; onClear: () => void }) {
     const { t } = useAppI18n();
     return (
-        <Button size="xs" variant="outline" className="max-w-full font-normal pointer-coarse:min-h-11"
+        <Button size="xs" variant="outline" className="max-w-full font-normal pointer-coarse:min-h-11" title={title}
             aria-label={t("{value0}{value1}, clear filter", { value0: name ? `${name}: ` : '', value1: value })} onClick={onClear}>
             {icon}
             {name && <span className="shrink-0 text-muted-foreground">{name}:</span>}
@@ -139,7 +139,10 @@ export function CommentFilters({ className, unread, unreadCount, view, onView, a
         ? environments?.find(option => option.id === environment)?.label
             ?? (environment === 'removed' ? t("Removed addresses") : environment === 'unknown' ? t("Source not recorded") : environment)
         : undefined;
-    const pagePrefix = page ? pageFilterBase(page) : undefined;
+    // A page under the address's base path reads relative to it ("Page: /articles" for `/cms/articles`), the full path on hover
+    const pageLabel = page && relativePageFilter(page, locationPageBase(environments ?? [], environment, pages));
+    const pageFull = page && relativePageFilter(page, undefined);
+    const pageTitle = pageLabel !== pageFull ? pageFull : undefined;
     // The list's status tabs show its status; the board's is a filter like the others, in the Filter popover (uier #335).
     // Only a project's board (with `statusCounts`): My work's board groups by category and has no status filter
     const boardStatus = view === 'board' && statusCounts && status ? boardStatusFilter(status) : undefined;
@@ -160,11 +163,11 @@ export function CommentFilters({ className, unread, unreadCount, view, onView, a
         date && { key: 'date', ...commentDateChip(date, language, t), clear: () => go(commentDateParams()) },
         unread && { key: 'unread', value: t('Only unread'), clear: () => go({ unread: undefined }) },
         environmentLabel && { key: 'environment', name: t('Environment'), value: environmentLabel, clear: () => go({ environment: undefined, page: undefined }) },
-        page && { key: 'page', name: t('Page'), value: pagePrefix !== undefined ? `${pagePrefix}/…` : page, clear: () => go({ page: undefined }) },
+        page && pageLabel && { key: 'page', name: t('Page'), value: pageLabel, title: pageTitle, clear: () => go({ page: undefined }) },
         people !== 'all' && { key: 'people', name: t('People'), value: t(peopleFilterLabels[people]), clear: () => go({ people: undefined }) },
         // The Archive is a filter in the popover, not a button in the row (uier #485)
         archive?.pressed && { key: 'archive', value: t('Archived'), icon: <ArchiveIcon data-icon="inline-start" />, clear: () => go(leaveArchive) }
-    ].filter(Boolean) as { key: string; name?: string; value: string; icon?: React.ReactNode; clear: () => void }[];
+    ].filter(Boolean) as { key: string; name?: string; value: string; title?: string; icon?: React.ReactNode; clear: () => void }[];
     const archiveUnreadId = useId();
     const active = chips.length + (author ? 1 : 0);
 
@@ -191,7 +194,7 @@ export function CommentFilters({ className, unread, unreadCount, view, onView, a
                         {active > 0 && (
                             <div role="group" aria-label={t("Filters in effect")}
                                 className="flex min-w-0 flex-wrap items-center gap-1.5 sm:justify-end">
-                                {chips.map(chip => <FilterChip key={chip.key} name={chip.name} value={chip.value} icon={chip.icon} onClear={chip.clear} />)}
+                                {chips.map(chip => <FilterChip key={chip.key} name={chip.name} value={chip.value} title={chip.title} icon={chip.icon} onClear={chip.clear} />)}
                                 {author && <FilterChip name="Author" value={author.name} icon={<UserIcon data-icon="inline-start" />} onClear={() => go({ author: undefined })} />}
                             </div>
                         )}
