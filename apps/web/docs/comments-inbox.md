@@ -280,12 +280,17 @@ reduced motion). The grid's tracks follow (`--board-columns`), so the next colum
   thread was archived, returns the focus to the board's tab stop. `e2e/comment-motion.spec.ts` archives a full first
   page (the exits' delays, read with animations slowed through CDP, rise from the top), then sees the next page rise in.
 - While an AI agent attached to the thread is working now (`useAgentWorking`, the avatars' spinner state), its list row
-  and board card show `WorkingBorder` (`CommentRow.tsx`, `data-agent-working-border`): a solid In progress (sky,
-  `--brand-in-progress`) segment travels around the edge once every 2.4 s (`agent-working-border` keyframes in
-  `app/global.css`) over a faint full outline, so active work stands out ([uier #514](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fz9tjlbn647k1&comment=comment_dGI4AUIuZH7QE7I3IBVQ-)).
-  It is a stroke moving along the edge, not a moving gradient. The stroke covers the outer 2 px (a card's border), so
-  no scroller clips it. With reduced motion the segment is hidden and the outline is a still, full 2 px border. It goes
-  when the lease ends, cleared or expired locally. `e2e/agent-working.spec.ts` covers row, card, reduced motion and expiry.
+  and board card show `WorkingBorder` (`CommentRow.tsx`, `data-agent-working-border`): a ray of light, a short In
+  progress (sky, `--brand-in-progress`) highlight that fades out along its tail, travels around the edge once every 5 s
+  (`agent-working-border` keyframes in `app/global.css`) over a faint full outline, so active work stands out without
+  shouting ([uier #514](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fz9tjlbn647k1&comment=comment_dGI4AUIuZH7QE7I3IBVQ-),
+  [uier #515](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fz9tjlbn647k1&comment=comment_7-YNHqZ7zJH8C32wVUiJb)).
+  It is the one moving gradient the brand allows (BRAND.md, "Motion"): use it for nothing else. A stroke takes no
+  gradient along its path, so the ray (`data-agent-working-ray`) is 16 faint 1.5 px strokes of growing length that end
+  at its head (`rayDashes`) and inherit one animated dash offset from their group; `ray` holds its length, tip and
+  stroke count. The strokes stay within the outer 2 px (a card's border), so no scroller clips them. With reduced motion the
+  ray is hidden and the outline is a still, full 2 px border. It goes when the lease ends, cleared or expired locally.
+  `e2e/agent-working.spec.ts` covers row, card, the ray's fade, reduced motion and expiry.
 
 ## Multiple assignees
 

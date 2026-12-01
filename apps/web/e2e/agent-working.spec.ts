@@ -115,13 +115,26 @@ test('active MCP work refreshes shared avatars, keeps drafts and expires locally
             await target.emulateMedia({ reducedMotion: 'reduce' });
             await expect.poll(() => indicator.evaluate(node => getComputedStyle(node).animationName)).toBe('none');
         }
-        // The border's segment travels; with reduced motion it gives way to a still, full outline.
+        // The border's ray travels at a calm pace and fades out along its tail: faint strokes of growing length that
+        // move as one over a fainter outline (uier #515). With reduced motion it gives way to a still, full outline.
         await page.emulateMedia({ reducedMotion: 'no-preference' });
-        const segment = page.locator('[data-agent-working-border] rect').last();
-        await expect.poll(() => segment.evaluate(node => getComputedStyle(node).animationName)).toBe('agent-working-border');
+        const outline = page.locator('[data-agent-working-border] > rect').first();
+        const ray = page.locator('[data-agent-working-ray]').first();
+        await expect.poll(() => ray.evaluate(node => { const style = getComputedStyle(node); return `${style.animationName} ${style.animationDuration}`; })).toBe('agent-working-border 5s');
+        const strokes = await ray.locator('rect').evaluateAll(nodes => nodes.map(node => (
+            { length: Number(node.getAttribute('stroke-dasharray')!.split(' ')[2]), opacity: Number(getComputedStyle(node).strokeOpacity) }
+        )));
+        expect(strokes.length).toBeGreaterThan(8);
+        for (const [index, stroke] of strokes.entries()) {
+            expect(stroke.opacity).toBeLessThan(0.15);
+            if (index) expect(stroke.length).toBeGreaterThan(strokes[index - 1]!.length);
+        }
+        expect(Number(await outline.evaluate(node => getComputedStyle(node).opacity))).toBeLessThan(0.3);
+        // The list stays on screen beside the thread on a wide page, so its ray runs: every stroke follows the group's offset.
+        if (!mobile) await expect.poll(() => ray.locator('rect').last().evaluate(node => parseFloat(getComputedStyle(node).strokeDashoffset))).toBeLessThan(0);
         await page.emulateMedia({ reducedMotion: 'reduce' });
-        await expect(segment).toBeHidden();
-        await expect.poll(() => page.locator('[data-agent-working-border] rect').first().evaluate(node => getComputedStyle(node).opacity)).toBe('1');
+        await expect(ray).toBeHidden();
+        await expect.poll(() => outline.evaluate(node => getComputedStyle(node).opacity)).toBe('1');
         await expectNoAxeViolations(page, { include: ['[role="article"]'] });
         await page.screenshot({ path: testInfo.outputPath('agent-working-thread.png') });
         await review.screenshot({ path: testInfo.outputPath('agent-working-toolbar.png') });

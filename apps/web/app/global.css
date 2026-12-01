@@ -48,7 +48,7 @@
   --radius-lg: var(--radius);
 }
 
-/* A segment that travels once around a working thread's row or card per loop (CommentRow's WorkingBorder, uier #514) */
+/* A ray that travels once around a working thread's row or card per loop (CommentRow's WorkingBorder, uier #514, #515) */
 @keyframes agent-working-border {
   to { stroke-dashoffset: -100; }
 }

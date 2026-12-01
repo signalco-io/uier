@@ -259,9 +259,14 @@ export default function BrandPage() {
                         </ul>
                         <span className="text-xs leading-relaxed text-muted-foreground">At most one thing moves on its own on a page: its cover, a loop that plays only in view, with Pause and one still frame with reduced motion.</span>
                         <span className="text-xs leading-relaxed text-muted-foreground">
-                            The one exception is the landing page&rsquo;s feature tiles. Each plays a loop of its feature at a slower pace, so each step can be followed:{' '}
+                            One exception is the landing page&rsquo;s feature tiles. Each plays a loop of its feature at a slower pace, so each step can be followed:{' '}
                             <span className="font-mono text-foreground">500ms ease-out</span> to come in, <span className="font-mono text-foreground">400ms</span> to leave, about a second for a pointer or an item that changes place, and a few seconds of rest on the still picture it starts and ends on.
                             A tile plays only in view, one Pause button stops all of them, and with reduced motion they stay still.
+                        </span>
+                        <span className="text-xs leading-relaxed text-muted-foreground">
+                            The other exception is the AI working indicator, the one gradient that moves. While an AI agent works on a thread, a ray of light travels around its row or card in the app: a short In progress sky highlight that fades out along its tail,{' '}
+                            <span className="font-mono text-foreground">1.5 px</span>, one lap in <span className="font-mono text-foreground">5s</span>, over a faint sky outline, with no glow or shadow.
+                            It shows only while the agent works, is a still border with reduced motion, and nothing else borrows it.
                         </span>
                     </div>
                 </div>

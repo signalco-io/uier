@@ -193,20 +193,39 @@ export function CommentRow({ comment, href, selected, onOpen, card = false, prev
 }
 
 /**
- * While an AI agent works on the thread, a short In progress (sky) segment travels around the row's or card's edge
- * over a faint full outline, so active work stands out in a long list or column (uier #514). It is a solid stroke
- * moving along the edge, not a moving gradient (BRAND.md, "Motion"); with reduced motion the outline is a still,
- * full border. The stroke runs from the outer edge 2px in (over a card's 1px border), so no scroller clips it: its
- * centre line is the padding edge on a card and 1px in on a list row.
+ * The working border's ray, as dash patterns on an edge 100 long. A stroke cannot take a gradient along its path, so
+ * the ray is 16 equally faint strokes, each longer than the one before and all ending at its head: where more of them
+ * overlap it is brighter, so it fades out along its tail. The shorter ones stop just short of the tip, which softens it.
+ */
+const ray = { length: 24, tip: 1, strokes: 16 };
+const rayDashes = Array.from({ length: ray.strokes }, (_, index) => {
+    const part = (index + 1) / ray.strokes;
+    const length = ray.length * part * part;
+    const tip = ray.tip * (1 - part * part);
+    // Two decimals, so the server and every browser write the same attribute
+    const fixed = (value: number) => Math.round(value * 100) / 100;
+    return `0 ${fixed(ray.length - length - tip)} ${fixed(length)} ${fixed(100 - ray.length + tip)}`;
+});
+
+/**
+ * While an AI agent works on the thread, a ray of light travels around the row's or card's edge over a faint full
+ * outline, so active work stands out in a long list or column without shouting (uier #514, #515): a short In progress
+ * (sky) highlight that fades out along its tail. It is the one moving gradient the brand allows (BRAND.md, "Motion"),
+ * so use it for nothing else; with reduced motion the outline is a still, full border. The strokes stay within the
+ * outer 2px (over a card's 1px border), so no scroller clips them: their centre line is the padding edge on a card
+ * and 1px in on a list row.
  */
 function WorkingBorder({ card }: { card: boolean }) {
     return (
         <svg aria-hidden="true" focusable="false" data-agent-working-border=""
             className={cn('pointer-events-none absolute overflow-visible fill-none stroke-[hsl(var(--brand-in-progress))]',
                 card ? 'inset-0 size-full' : 'inset-px size-[calc(100%-2px)]')}>
-            <rect width="100%" height="100%" rx="9" strokeWidth="1" className="opacity-30 motion-reduce:opacity-100 motion-reduce:[stroke-width:2px]" />
-            <rect width="100%" height="100%" rx="9" strokeWidth="2" pathLength="100" strokeDasharray="18 82" strokeLinecap="round"
-                className="animate-[agent-working-border_2.4s_linear_infinite] motion-reduce:hidden" />
+            <rect width="100%" height="100%" rx="9" strokeWidth="1" className="opacity-15 motion-reduce:opacity-100 motion-reduce:[stroke-width:2px]" />
+            {/* The strokes inherit the group's moving dash offset: one animation for the whole ray */}
+            <g data-agent-working-ray="" strokeWidth="1.5" strokeOpacity="0.07"
+                className="animate-[agent-working-border_5s_linear_infinite] motion-reduce:hidden">
+                {rayDashes.map(dashes => <rect key={dashes} width="100%" height="100%" rx="9" pathLength="100" strokeDasharray={dashes} />)}
+            </g>
         </svg>
     );
 }

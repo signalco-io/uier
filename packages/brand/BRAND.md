@@ -275,6 +275,12 @@ come in, 400 ms to leave, about a second for a pointer or an item that changes p
 seconds of rest on the still picture before the loop starts again. Covers and the product keep the
 timings above.
 
+A second exception, only for the AI working indicator: while an AI agent works on a thread, a ray of
+light travels around the edge of that thread's row or card in the app. It is a short In progress sky
+(`--brand-in-progress`) highlight that fades out along its tail, 1.5 px, one lap in 5 s, over a faint
+sky outline, with no glow or shadow. It shows only while the agent works and is a still border with
+reduced motion. It is the only gradient that moves; nothing else borrows it.
+
 ## The review layer
 
 The toolbar, pins and inbox sidebar are what the product *is*, and they follow two rules:
