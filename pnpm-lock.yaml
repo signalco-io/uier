@@ -381,8 +381,8 @@ importers:
         specifier: 2.4.0
         version: 2.4.0
       '@next/playwright':
-        specifier: 16.4.6
-        version: 16.4.6(@playwright/test@1.65.2)
+        specifier: 16.5.0
+        version: 16.5.0(@playwright/test@1.65.2)
       '@playwright/test':
         specifier: 1.65.2
         version: 1.65.2
@@ -1599,8 +1599,8 @@ packages:
   '@next/env@16.4.6':
     resolution: {integrity: sha512-SunBjJ6t+oBtecS3dTjdVuMhUogP5wD/vrGL5EVuQYM1iS4O5ilL51HkiJ3sPjMzRHiCChvr4dbaSJbR7F3lxA==}
 
-  '@next/playwright@16.4.6':
-    resolution: {integrity: sha512-/sQA8B4quvmh3O6Uopi09u2wYnnUPXQwR2QoH1YkguoyylypwFzOTt5QxIOKuU/WHA5MFrwBHFo2Ge4CucMvvw==}
+  '@next/playwright@16.5.0':
+    resolution: {integrity: sha512-FVOdS1gAyaQwzxdKQ+3a93hSQEbRsrffurVm7JOFoAoSdy9bD0AHVTsx17UopkGVH61gmkogH70z6GqC0azJ+A==}
     peerDependencies:
       '@playwright/test': '>=1.0.0'
     peerDependenciesMeta:
@@ -6440,7 +6440,7 @@ snapshots:
 
   '@next/env@16.4.6': {}
 
-  '@next/playwright@16.4.6(@playwright/test@1.65.2)':
+  '@next/playwright@16.5.0(@playwright/test@1.65.2)':
     optionalDependencies:
       '@playwright/test': 1.65.2
 
