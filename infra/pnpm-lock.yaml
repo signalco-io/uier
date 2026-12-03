@@ -192,14 +192,14 @@ importers:
         specifier: 6.24.0
         version: 6.24.0(typescript@7.0.2)
       '@pulumi/pulumi':
-        specifier: 3.278.0
-        version: 3.278.0(typescript@7.0.2)
+        specifier: 3.279.0
+        version: 3.279.0(typescript@7.0.2)
       '@pulumi/random':
         specifier: 4.21.6
         version: 4.21.6(typescript@7.0.2)
       '@pulumiverse/vercel':
-        specifier: 5.27.0
-        version: 5.27.0(typescript@7.0.2)
+        specifier: 5.29.0
+        version: 5.29.0(typescript@7.0.2)
     devDependencies:
       '@types/node':
         specifier: 26.6.11
@@ -381,8 +381,8 @@ packages:
   '@pulumi/cloudflare@6.24.0':
     resolution: {integrity: sha512-UsgQbHLExQgIFLoGjACgpTeRp359khU6wCNyQ7CNqK6hzgRgyOWKRXg1GqZYOKLEXmA/nKv32p+2S3gM0Va1Vg==}
 
-  '@pulumi/pulumi@3.278.0':
-    resolution: {integrity: sha512-PedUCQG6IciTBYA5MUYeiFbeoqaI/0hlA7rtrjkETk949BZ4bpLejoHmENifAAdBk0+h0oUv+BdVNtlMQ+AhRA==}
+  '@pulumi/pulumi@3.279.0':
+    resolution: {integrity: sha512-KcUrOZUKIniGJd9vnJThDXSGW24HRW2AexquhXeJLdRNz+GXwB0C/C1wtSVh2Xzjiway1DFgkpjmWrgTQUiozQ==}
     engines: {node: '>=22'}
     peerDependencies:
       ts-node: '>= 7.0.1 < 12'
@@ -396,8 +396,8 @@ packages:
   '@pulumi/random@4.21.6':
     resolution: {integrity: sha512-HsWUATAcKxceBcvNzPIdkC7sXyWWiGZmd/y4eZKF5nSAwCgpOPReZ+LLFbkl2bvKGHc3nNX5vIM84YU2dpSD1Q==}
 
-  '@pulumiverse/vercel@5.27.0':
-    resolution: {integrity: sha512-b0l+xxtPZWdi01mNIR8WzApTKKiCJJV3v9V5KmXls+0VWCH4yBYxLXQDetVCKvZC/DtNtQCZzkOStKGXxJihlg==}
+  '@pulumiverse/vercel@5.29.0':
+    resolution: {integrity: sha512-M0StNPgOrYAgummEdUgs5xrJn1XDg0RHcarEYo0FqwcEsLD5fZHnO1hzdojb3aZnfzOUkCyL9+cUsSgqhrZIwQ==}
 
   '@types/google-protobuf@3.15.12':
     resolution: {integrity: sha512-40um9QqwHjRS92qnOaDpL7RmDK15NuZYo9HihiJRbYkMQZlWnuH8AdvbMy8/o6lgLmKbDUKa+OALCltHdbOTpQ==}
@@ -940,7 +940,7 @@ snapshots:
 
   '@pulumi/azure-native@3.32.0(typescript@7.0.2)':
     dependencies:
-      '@pulumi/pulumi': 3.278.0(typescript@7.0.2)
+      '@pulumi/pulumi': 3.279.0(typescript@7.0.2)
     transitivePeerDependencies:
       - supports-color
       - ts-node
@@ -948,13 +948,13 @@ snapshots:
 
   '@pulumi/cloudflare@6.24.0(typescript@7.0.2)':
     dependencies:
-      '@pulumi/pulumi': 3.278.0(typescript@7.0.2)
+      '@pulumi/pulumi': 3.279.0(typescript@7.0.2)
     transitivePeerDependencies:
       - supports-color
       - ts-node
       - typescript
 
-  '@pulumi/pulumi@3.278.0(typescript@7.0.2)':
+  '@pulumi/pulumi@3.279.0(typescript@7.0.2)':
     dependencies:
       '@grpc/grpc-js': 1.14.6
       '@logdna/tail-file': 2.2.0
@@ -987,15 +987,15 @@ snapshots:
 
   '@pulumi/random@4.21.6(typescript@7.0.2)':
     dependencies:
-      '@pulumi/pulumi': 3.278.0(typescript@7.0.2)
+      '@pulumi/pulumi': 3.279.0(typescript@7.0.2)
     transitivePeerDependencies:
       - supports-color
       - ts-node
       - typescript
 
-  '@pulumiverse/vercel@5.27.0(typescript@7.0.2)':
+  '@pulumiverse/vercel@5.29.0(typescript@7.0.2)':
     dependencies:
-      '@pulumi/pulumi': 3.278.0(typescript@7.0.2)
+      '@pulumi/pulumi': 3.279.0(typescript@7.0.2)
     transitivePeerDependencies:
       - supports-color
       - ts-node
