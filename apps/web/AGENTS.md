@@ -25,7 +25,7 @@ does, and the rules that apply only to it, live in [`docs/`](docs/README.md), on
 | `app/(rest)/(app-errors)/app/` | internal unavailable entries: synchronous HTTP 404 before request-language resolution; localized content streams inside their not-found boundaries ([page security](docs/page-security.md)) |
 | `src/lib/app/` | app logic: `store.ts` (Cosmos `app` container / in-memory), `model.ts` (documents), `session.ts`, `signIn.ts`, `google/` and `microsoft/` (OIDC sign-in), `passkeys.ts` (passkey sign-in), `avatars.ts` (profile pictures; `avatarLimits.ts` is safe for the browser), `context.ts` (user, workspace, role), `projects.ts`, `projectDeletion.ts` (deleting a project and its records), `projectTransfer.ts` (moving a project to another workspace), `projectRecords.ts` (the grants, services and workspace records both remove), `invitations.ts` (invitations, removing members), `workspaceDomains.ts` (email domains people can join from after sign-in), `integration.ts` (embed snippets, CSP sources), `siteIcons.ts` (a project site's icon for `ProjectMark`, found and fetched by the server), `browserCache.ts`/`shellCache.ts`/`imageCache.ts` (the shell's copy in this browser's IndexedDB, [local shell cache](docs/app-shell.md#local-shell-cache)) |
 | `src/lib/integrations/` | shared synchronization: source signals/tombstones, bounded discovery, independent leased delivery, provider registry, encrypted credentials/OAuth/grants and member-only link projection; distinct from embed `integration.ts` |
-| `src/components/ui/` | the app's [shadcn/ui](https://ui.shadcn.com) components (Base UI, `base-vega` style, `components.json`), source we own |
+| `src/components/ui/` | the app's [shadcn/ui](https://ui.shadcn.com) components (UI SDK, `ui-sdk-vega` style, `components.json`), source we own |
 | `src/components/app/` | app UI: `PageHeader` (`media` sits left of the title and description together: a project's favicon, a person's avatar)/`Section` (titled cards), `PersonAvatar` (a person's picture with their initial as fallback), `LinkTabs`, `SettingsLayout` (sectioned settings: a project's, the account), forms and server actions per area (`projects/`, `clients/`, `comments/`, `users/`, `teams/`, `workspace/`: the workspace area's tabs, `shell/`: sidebar, workspace switcher, account menu, breadcrumbs, `keyboard/`: shortcuts, `?` and one-tab-stop composites, [keyboard](docs/keyboard.md)) |
 | `src/lib/comments/submissions.ts` | create/reply receipts: actor/partition scoped, 30-day TTL, content conflicts, atomic Cosmos batch with the write; no text/image in receipts |
 | `src/lib/review/`, `app/api/review/` | the review API of a project's toolbar: reviewers (`actor.ts`), project comments and their permissions (`comments.ts`), CORS for the project's sites (`http.ts`), BotID proofs (`verification.ts`), routes |
@@ -95,28 +95,21 @@ does, and the rules that apply only to it, live in [`docs/`](docs/README.md), on
   (`toast()`), mounted with the tooltip provider in the app layout. A change that shows in place (a
   thread's assignee, agent or priority) gets no success toast, only an error toast when it fails;
   confirm with a toast only what nothing on screen shows (a copied link, a deleted comment).
-- **Base UI.** The components are on [Base UI](https://base-ui.com) (`base-vega`); a new `shadcn add`
-  delivers the Base UI variant. Compose with `render` (`<DialogTrigger render={<Button />}>Open</DialogTrigger>`),
-  never `asChild`. A link that looks like a button is the link itself with `buttonVariants`
-  (`<Link className={buttonVariants({ variant: 'outline' })}>`): Base UI's `Button` gives a rendered `<a>`
-  `role="button"`. `Button` defaults to `type="button"`, so a form's submit button says `type="submit"`.
-  Menu items take `onClick` (there is no `onSelect`), `AlertDialogAction` does not close its dialog (close
-  it through the dialog's state), a `Select` passes its `{ value, label }` options as `items` so
-  `SelectValue` shows the label, toggle-group values are arrays, and focus targets are `initialFocus` /
-  `finalFocus` refs. Open triggers carry `data-popup-open`, pressed toggles `data-pressed`, open collapsible
-  triggers `data-panel-open`; `src/styles/shadcn.css` maps `data-open`, `data-checked` and the rest to
-  Base UI's attributes only. Local changes to keep when re-adding a component: `badge`, `item` and
-  `breadcrumb` (Base UI's `useRender`, which needs `useRef`) start with `"use client"` so server pages can
-  render them; `buttonVariants` returns `cn()`-merged classes; dialog and alert-dialog backdrops have
-  `forceRender` (a dialog opened from the mobile sidebar sheet is nested); `sidebar` docks from `lg` (its `md:` classes
-  are `lg:`, with `useIsMobile`'s 1024 px) and keeps its actions' larger hit area on touch screens
-  (`pointer-fine:after:hidden`, not `md:after:hidden`), and its `SidebarMenuSkeleton` is `bg-sidebar-accent` (the default
-  skeleton is the sidebar's own grey and would not show); `kbd` prints in `font-mono` (BRAND.md: mono means machine).
-  In tests, single-choice toggle
-  groups are `button`s with `aria-pressed` in a `group` (not radios), Base UI checkboxes are found by role
-  (`getByLabel` also matches their hidden input), a tab panel is found by its tab's name (the outgoing
-  panel stays mounted while it exits), and a test waits for a menu to finish opening
-  (`animationsFinished`) before pressing Escape or opening a submenu in it.
+- **UI SDK.** `shadcn add` uses `ui-sdk-vega`. See [UI SDK's React docs](https://ui-sdk.dev/docs/react)
+  for primitive behavior. Compose with `render` (`<DialogTrigger render={<Button />}>Open</DialogTrigger>`).
+  Style links with `buttonVariants` and set `type="submit"` explicitly for submit buttons. The wrappers
+  retain the app's menu and select conventions: menu actions use `onClick`, alert dialog actions close
+  through the dialog's controlled state, and select `items` provide `{ value, label }` pairs. Use functions
+  returning DOM elements for `initialFocus` or `finalFocus` when the targets are refs. Open triggers carry
+  `data-open` and pressed toggles carry `data-pressed`. `src/styles/shadcn.css` defines the state variants.
+  Dialogs, sheets and other overlays use the browser's top layer. Dialogs and sheets mount under
+  `document.body` to keep their live regions outside the shell scroller. Keep the app's Toaster registered as
+  a persistent layer so notifications stay actionable inside modals. The external site in
+  `e2e/support/anchorLayers.tsx` also uses UI SDK to exercise portaled anchors.
+  Keep the local component styling when re-adding a component. `buttonVariants` returns `cn()`-merged
+  classes. The sidebar docks from `lg` (1024 px, in step with `useIsMobile`), keeps touch hit areas with
+  `pointer-fine:after:hidden`, and uses `bg-sidebar-accent` for `SidebarMenuSkeleton`.
+  `kbd` uses `font-mono` (BRAND.md: mono means machine).
 - `app/global.css` defines `--radius-sm/md/lg` (the preset's radii are JS values with no variables);
   shadcn's small buttons read `var(--radius-md)`.
 - Every server action parses its arguments with zod and checks the session and role itself

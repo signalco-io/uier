@@ -4,7 +4,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { Popover, PopoverContent, PopoverTrigger } from '@/src/components/ui/popover';
 import { cn } from '@/src/lib/utils';
-import { hoverPopoverTrigger } from './hoverPopover';
+import { hoverPopoverOptions } from './hoverPopover';
 
 const triggerClassName = 'inline-flex cursor-pointer items-center gap-1.5 rounded-sm underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring';
 
@@ -30,12 +30,13 @@ export function LinkPopover({ href, label, trigger, className, contentClassName,
     // Whether the press on the label is a tap (touch or pen), which opens the popover rather than following the link
     const tap = useRef(false);
     // Opened by keyboard focus: the focus stays on the label until Tab moves it in
-    const focusOpened = useRef(false);
+    const [focusOpened, setFocusOpened] = useState(false);
+    const [focusInside, setFocusInside] = useState(false);
     const popupRef = useRef<HTMLDivElement>(null);
 
     function change(next: boolean, byFocus = false) {
         if (next && !open) {
-            focusOpened.current = byFocus;
+            setFocusOpened(byFocus);
             onOpen?.();
         }
         setOpen(next);
@@ -43,22 +44,30 @@ export function LinkPopover({ href, label, trigger, className, contentClassName,
 
     return (
         <Popover
+            {...hoverPopoverOptions}
             open={open}
             // A click on the link goes there; it doesn't keep the popover open over the next page
             onOpenChange={(next, details) => change(next && !(href && details.reason === 'trigger-press' && !tap.current))}>
             <PopoverTrigger
                 className={cn(triggerClassName, className)}
-                {...(href ? { render: <Link href={href} />, nativeButton: false, role: 'link' } : {})}
-                {...hoverPopoverTrigger}
+                {...(href ? { render: <Link href={href} />, role: 'link' } : {})}
                 onPointerDown={event => { tap.current = event.pointerType === 'touch' || event.pointerType === 'pen'; }}
-                onKeyDown={() => { tap.current = false; }}
+                onKeyDown={(event) => {
+                    tap.current = false;
+                    if (href && event.key === 'Enter' && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+                        event.preventDefault();
+                        event.currentTarget.click();
+                    }
+                }}
                 onClick={(event) => {
                     if (!href)
                         return;
-                    if (tap.current)
+                    if (tap.current) {
                         event.preventDefault();
-                    else
+                        change(true);
+                    } else {
                         change(false);
+                    }
                 }}
                 // Enter follows a link, so keyboard focus opens its popover and Tab moves into it (Enter opens a button's)
                 onFocus={(event) => {
@@ -78,9 +87,13 @@ export function LinkPopover({ href, label, trigger, className, contentClassName,
                 }}>
                 {trigger}
             </PopoverTrigger>
-            <PopoverContent ref={popupRef} initialFocus={() => !focusOpened.current}
-                // Back to the label only from inside the popover; closing one the pointer opened leaves the focus where it is
-                finalFocus={() => !!popupRef.current?.contains(document.activeElement)}
+            <PopoverContent ref={popupRef} initialFocus={focusOpened ? 'none' : 'auto'}
+                // A pointer-opened popover can close while focus is still elsewhere.
+                finalFocus={focusInside ? 'trigger' : 'none'}
+                onFocus={() => setFocusInside(true)}
+                onBlur={event => {
+                    if (!event.currentTarget.contains(event.relatedTarget)) setFocusInside(false);
+                }}
                 // A link in it goes on to another page, which may keep this header (a project's settings)
                 onClick={(event) => {
                     if ((event.target as Element).closest('a[href]'))

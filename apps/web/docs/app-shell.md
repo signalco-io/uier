@@ -8,13 +8,16 @@ document access decisions before it streams; pages and actions retain their own 
 the root layout owns the fixed hash-authorized theme script. The Next app has no React Query provider;
 the separately bundled review toolbar owns its own query cache.
 
-- **Notification landmark.** App pages mount only the shadcn Sonner toaster. The public layout
+- **Notification landmark.** App pages mount the shadcn Sonner toaster in a persistent UI SDK layer,
+  so toasts remain readable and actionable while a dialog or sidebar sheet is open. On phones the
+  toaster clears the review toolbar when it is on screen. The public layout
   mounts `PublicNotifications` inside the theme provider; `ClientProvider` does not import that
   notification implementation into app routes. Both containers otherwise expose the same "Notifications alt+T" region, even when empty.
   The public container (`@uier/ui-notifications`) has its own toaster id, so the app's `toast()` calls never show in it:
   a public page that also mounts the app's toaster (`/brand/components`) shows each toast once.
   `e2e/app.spec.ts` checks one notification region and axe `landmark-unique` on the project, projects
   list and account pages. This rule is outside the WCAG tags used by the general accessibility scan.
+  `e2e/brand.spec.ts` checks that an open sheet leaves the toast action usable.
 - **Layout.** `(shell)/layout.tsx` is the sidebar (`AppSidebar`: workspace switcher (its menu lists the
   person's workspaces to switch between, the current one checked, also when it is the only one (uier #257), creates one (`createWorkspaceAction`, a dialog for the name) and, for admins, opens Workspace
   settings; for everyone else, when a visible project has a client, Workspace opens the area's Clients tab. This menu is the
@@ -33,7 +36,8 @@ the separately bundled review toolbar owns its own query cache.
   its frame and scrolls inside it; narrower (phones, tablets in portrait) it is a sheet behind the top bar's toggle
   (`useIsMobile`, `hooks/use-mobile.ts`, in step with the `lg:` classes of `ui/sidebar.tsx` and the shell layout) and the
   page scrolls under the sticky top bar, so what sticks there (settings sections, the thread beside the list) sits
-  below the bar. The sidebar's small actions (Sort and Group, Create project) keep their larger hit area on touch
+  below the bar. On touch, the sheet's controller restores focus to the toggle on dismissal. The sidebar's small
+  actions (Sort and Group, Create project) keep their larger hit area on touch
   screens (`pointer-fine:after:hidden`) and take the Active projects label's colour (`text-sidebar-foreground/70`). `PageHeader` keeps its actions on the title's row and wraps the title
   beside them; only below 20rem for the title (a phone) do they go under it. `e2e/tablet.spec.ts` (the Tablet Chrome
   project) covers portrait and landscape tablets. Pages sit in a centred reading column (`max-w-5xl`) on every page, in every view, 24px below the top bar at every width:
@@ -43,6 +47,7 @@ the separately bundled review toolbar owns its own query cache.
   (CSS `:has()`, so it follows a client-side view switch at once) for the registered `--page-wide` length the column sets.
   The desktop panel reserves its classic scrollbar gutter in the loading frame and loaded shell. A board that
   crosses the overflow threshold while loading or filtering keeps the same usable width (uier #484).
+  An open modal pauses the desktop panel's scrolling and keeps the gutter and scroll position.
   The container is a wrapper inside the scrolling panel, not the panel: a scroller's `cqw` takes in its own scrollbar where
   scrollbars take room (shown always, as on macOS with a mouse), and the board would then be that much wider than the panel
   and scroll it sideways when its columns fit.

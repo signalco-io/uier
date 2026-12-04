@@ -52,7 +52,7 @@ export const catalog: CatalogGroup[] = [
     {
         id: 'app-kit',
         title: 'App UI kit',
-        lead: 'The shadcn/ui components the signed-in app is built from, on Base UI and the brand tokens.',
+        lead: 'The signed-in app’s shadcn/ui components use UI SDK and the brand tokens.',
         entries: [
             { id: 'ui-button', name: 'Button', source: ui('button') },
             { id: 'ui-badge', name: 'Badge', source: ui('badge') },

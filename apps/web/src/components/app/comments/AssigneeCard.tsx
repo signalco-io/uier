@@ -2,14 +2,14 @@
 
 import { useAppI18n } from '@/src/lib/i18n/client';
 
-import { useLayoutEffect, useRef, useState, type MouseEvent, type ReactElement, type ReactNode } from 'react';
+import { cloneElement, useLayoutEffect, useRef, useState, type MouseEvent, type ReactElement, type ReactNode } from 'react';
 import { assigneeAgents, agentModelText, modelName, type AssigneeAgentView } from '@uier/toolbar/agents';
 import { useAgentWorking } from '@uier/toolbar/agent-working';
 import { cn } from '@/src/lib/utils';
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/src/components/ui/item';
 import { Popover, PopoverContent, PopoverTrigger } from '@/src/components/ui/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
-import { hoverPopoverTrigger } from '../hoverPopover';
+import { hoverPopoverOptions } from '../hoverPopover';
 import { AgentAvatar, AssigneeAvatars, assignedLabel, PersonAvatar, type Assignee } from './AgentAvatar';
 import { RelativeTime } from './DateTime';
 import { AgentSessionLink } from './AgentSessionLink';
@@ -37,16 +37,15 @@ export function AssigneeCard({ assignees, userId, subject, tabbable = true, onPr
     const [open, setOpen] = useState(false);
     const pointer = useRef<string>('');
     // Opened by the keyboard or a tap, focus goes to the card itself, not to its first cut-off line (and its tooltip)
-    const popup = useRef<HTMLDivElement>(null);
     useAgentWorking(assignees.flatMap(person => assigneeAgents(person).map(agent => agent.workingUntil)));
     return (
-        <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger {...hoverPopoverTrigger} delay={200} data-assignee-card="" aria-label={withSubject(assignedLabel(assignees, userId, t), subject)} tabIndex={tabbable ? undefined : -1}
+        <Popover {...hoverPopoverOptions} delay={200} open={open} onOpenChange={setOpen}>
+            <PopoverTrigger data-assignee-card="" aria-label={withSubject(assignedLabel(assignees, userId, t), subject)} tabIndex={tabbable ? undefined : -1}
                 onPointerDown={event => { pointer.current = event.pointerType; }}
                 onClick={event => {
                     // Keyboard clicks have no detail; a tap has no hover to show the card
                     if (event.detail === 0 || pointer.current === 'touch' || !onPress) return;
-                    event.preventBaseUIHandler();
+                    event.preventDefault();
                     setOpen(false);
                     onPress(event);
                 }}
@@ -54,7 +53,7 @@ export function AssigneeCard({ assignees, userId, subject, tabbable = true, onPr
                 className={cn('relative z-10 -m-0.5 flex shrink-0 rounded-full p-0.5 outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:-m-3 pointer-coarse:p-3', className)}>
                 <AssigneeAvatars assignees={assignees} decorative />
             </PopoverTrigger>
-            <PopoverContent ref={popup} initialFocus={popup} align="end" aria-label={t("Assignee details")} className="max-h-[min(32rem,80dvh)] w-72 gap-2 overflow-y-auto p-2">
+            <PopoverContent initialFocus="content" align="end" aria-label={t("Assignee details")} className="max-h-[min(32rem,80dvh)] w-72 gap-2 overflow-y-auto p-2">
                 {assignees.map(assignee => <div key={assignee.id} data-assignee-details={assignee.id} className="flex min-w-0 flex-col gap-1">
                     <Item size="xs">
                         <ItemMedia><PersonAvatar assignee={assignee} className="size-8" initialsClassName="text-xs" /></ItemMedia>
@@ -81,20 +80,20 @@ export function withSubject(label: string, subject?: string) {
 /**
  * One agent's details: its avatar beside the header line (name on the left, whether it is working and when it
  * started on the right), then the model by name, the reasoning level as signal bars, the session and its desktop
- * link. The assignee card lists one per agent; the thread's agent chip shows it on click (`sessionLink={false}`
- * where the menu gives the link its own item).
+ * link. The assignee card lists one per agent. A menu header shows static text and lets the menu give
+ * the link its own item.
  */
-export function AgentDetailsItem({ agent, sessionLink = true, className }: { agent: AssigneeAgentView; sessionLink?: boolean; className?: string }) {
+export function AgentDetailsItem({ agent, menuHeader = false, className }: { agent: AssigneeAgentView; menuHeader?: boolean; className?: string }) {
     const { t } = useAppI18n();
     const working = useAgentWorking(agent.workingUntil);
     return (
         <Item size="xs" data-agent-details="" className={className}>
             {/* Centred on the header line, not on the whole block: the 24px avatar is 2px taller than that line */}
-            <ItemMedia className="-mt-0.5 self-start group-has-data-[slot=item-description]/item:translate-y-0"><AgentAvatar kind={agent.kind} workingUntil={agent.workingUntil} className="size-6" /></ItemMedia>
+            <ItemMedia aria-hidden={menuHeader || undefined} className="-mt-0.5 self-start group-has-data-[slot=item-description]/item:translate-y-0"><AgentAvatar kind={agent.kind} workingUntil={agent.workingUntil} className="size-6" /></ItemMedia>
             <ItemContent className="min-w-0">
                 {/* The header: the name, then whether it is working and when it started, compact and on the right of the same line; the start gives way first */}
                 <div data-agent-header="" className="flex min-w-0 items-baseline justify-between gap-1.5">
-                    <CutText full={t(agent.label)} render={<ItemTitle className="block min-w-0 max-w-[60%] shrink-0 truncate" />} />
+                    <CutText tooltip={!menuHeader} full={t(agent.label)} render={<ItemTitle className="block min-w-0 max-w-[60%] shrink-0 truncate" />} />
                     {(working || agent.setAt) && <span className="ml-auto flex min-w-0 items-baseline justify-end gap-1 text-xs text-muted-foreground">
                         {working && <span className="shrink-0">{t("Working now")}</span>}
                         {working && agent.setAt && <span aria-hidden="true" className="shrink-0">·</span>}
@@ -103,16 +102,16 @@ export function AgentDetailsItem({ agent, sessionLink = true, className }: { age
                 </div>
                 {/* By name like the thread's Assignee field, the reported id as its title; an unknown id as it is, in mono */}
                 {agent.model
-                    ? <CutText data-agent-model="" title={agent.model} full={<>{agentModelText({ label: agent.label, model: agent.model })}{modelName(agent.model) && <span className="block font-mono">{agent.model}</span>}</>}
+                    ? <CutText tooltip={!menuHeader} data-agent-model="" title={agent.model} full={<>{agentModelText({ label: agent.label, model: agent.model })}{modelName(agent.model) && <span className="block font-mono">{agent.model}</span>}</>}
                         render={<ItemDescription className={modelName(agent.model) ? 'truncate' : 'truncate font-mono'} />}>
                         {agentModelText({ label: agent.label, model: agent.model })}
                     </CutText>
                     : <ItemDescription className="truncate">{t("No model given")}</ItemDescription>}
                 {agent.reasoning && <ItemDescription className="flex min-w-0" title={t("{level} reasoning", { level: agent.reasoning })}><ReasoningLevel level={agent.reasoning} /></ItemDescription>}
-                {agent.sessionId && <CutText data-agent-session="" full={<span className="font-mono break-all">{agent.sessionId}</span>} render={<ItemDescription className="truncate" />}>
+                {agent.sessionId && <CutText tooltip={!menuHeader} data-agent-session="" full={<span className="font-mono break-all">{agent.sessionId}</span>} render={<ItemDescription className="truncate" />}>
                     {t("Session ")}<span className="font-mono">{agent.sessionId}</span>
                 </CutText>}
-                {sessionLink && <AgentSessionLink sessionUrl={agent.sessionUrl} />}
+                {!menuHeader && <AgentSessionLink sessionUrl={agent.sessionUrl} />}
             </ItemContent>
         </Item>
     );
@@ -123,13 +122,14 @@ export function AgentDetailsItem({ agent, sessionLink = true, className }: { age
  * on keyboard focus (the line joins the Tab order then); a line that fits keeps its `title`, if any, and no tab stop.
  * The DOM always holds the whole text, so a screen reader reads it in full either way.
  */
-function CutText({ full, render, children, title, ...props }: {
+function CutText({ full, render, children, title, tooltip = true, ...props }: {
     /** The whole value, shown in the tooltip */
     full: ReactNode;
     /** The line's element (`ItemTitle`, `ItemDescription`) with its truncating classes */
     render: ReactElement<Record<string, unknown>>;
     children?: ReactNode;
     title?: string;
+    tooltip?: boolean;
     'data-agent-model'?: string;
     'data-agent-session'?: string;
 }) {
@@ -144,14 +144,15 @@ function CutText({ full, render, children, title, ...props }: {
         const observer = new ResizeObserver(measure);
         observer.observe(element);
         return () => observer.disconnect();
-    }, []);
+    }, [tooltip]);
+    if (!tooltip) return cloneElement(render, { ...props, title }, children ?? full);
     return (
-        <Tooltip disabled={!cut} disableHoverablePopup>
+        <Tooltip disabled={!cut}>
             <TooltipTrigger ref={ref} render={render} tabIndex={cut ? 0 : undefined} title={cut ? undefined : title} {...props}
                 className="rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 {children ?? full}
             </TooltipTrigger>
-            <TooltipContent side="bottom" className="block max-w-72 break-words">{full}</TooltipContent>
+            <TooltipContent side="bottom" className="pointer-events-none block max-w-72 break-words">{full}</TooltipContent>
         </Tooltip>
     );
 }

@@ -2,7 +2,9 @@
 
 import { useAppI18n } from "@/src/lib/i18n/client"
 
+import { bindPersistentLayer } from "@ui-sdk/core"
 import { useTheme } from "next-themes"
+import { useEffect, useRef } from "react"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
 
@@ -19,48 +21,65 @@ const tinted = {
 const Toaster = ({ ...props }: ToasterProps) => {
   const { t } = useAppI18n()
   const { theme = "system" } = useTheme()
+  const layerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const layer = layerRef.current
+    if (!layer) return
+
+    // Keep notifications readable and actionable while a native modal is open.
+    layer.showPopover()
+    const release = bindPersistentLayer(layer)
+    return () => {
+      release()
+      layer.hidePopover()
+    }
+  }, [])
 
   return (
-    <Sonner
-      theme={theme as ToasterProps["theme"]}
-      containerAriaLabel={t("Notifications")}
-      className="toaster group"
-      icons={{
-        success: (
-          <CircleCheckIcon className="size-4 text-[hsl(var(--brand-success))]" />
-        ),
-        info: (
-          <InfoIcon className="size-4 text-muted-foreground" />
-        ),
-        warning: (
-          <TriangleAlertIcon className="size-4 text-[hsl(var(--brand-warning))]" />
-        ),
-        error: (
-          <OctagonXIcon className="size-4 text-[hsl(var(--destructive))] dark:text-[color-mix(in_srgb,hsl(var(--destructive))_55%,white)]" />
-        ),
-        loading: (
-          <Loader2Icon className="size-4 animate-spin" />
-        ),
-      }}
-      style={
-        {
-          "--normal-bg": "hsl(var(--popover))",
-          "--normal-text": "hsl(var(--popover-foreground))",
-          "--normal-border": "hsl(var(--border))",
-          "--border-radius": "var(--radius)",
-        } as React.CSSProperties
-      }
-      toastOptions={{
-        closeButtonAriaLabel: t("Close toast"),
-        classNames: {
-          toast: "cn-toast",
-          success: tinted.success,
-          warning: tinted.warning,
-          error: tinted.error,
-        },
-      }}
-      {...props}
-    />
+    <div ref={layerRef} popover="manual" className="m-0 size-0 overflow-visible border-0 bg-transparent p-0 [inset:auto] [body:has(#uier-toolbar:popover-open)_&]:[--app-toast-mobile-bottom:5rem]">
+      <Sonner
+        theme={theme as ToasterProps["theme"]}
+        containerAriaLabel={t("Notifications")}
+        className="toaster group"
+        mobileOffset={{ bottom: "var(--app-toast-mobile-bottom, 1rem)" }}
+        icons={{
+          success: (
+            <CircleCheckIcon className="size-4 text-[hsl(var(--brand-success))]" />
+          ),
+          info: (
+            <InfoIcon className="size-4 text-muted-foreground" />
+          ),
+          warning: (
+            <TriangleAlertIcon className="size-4 text-[hsl(var(--brand-warning))]" />
+          ),
+          error: (
+            <OctagonXIcon className="size-4 text-[hsl(var(--destructive))] dark:text-[color-mix(in_srgb,hsl(var(--destructive))_55%,white)]" />
+          ),
+          loading: (
+            <Loader2Icon className="size-4 animate-spin" />
+          ),
+        }}
+        style={
+          {
+            "--normal-bg": "hsl(var(--popover))",
+            "--normal-text": "hsl(var(--popover-foreground))",
+            "--normal-border": "hsl(var(--border))",
+            "--border-radius": "var(--radius)",
+          } as React.CSSProperties
+        }
+        toastOptions={{
+          closeButtonAriaLabel: t("Close toast"),
+          classNames: {
+            toast: "cn-toast",
+            success: tinted.success,
+            warning: tinted.warning,
+            error: tinted.error,
+          },
+        }}
+        {...props}
+      />
+    </div>
   )
 }
 

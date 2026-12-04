@@ -58,7 +58,6 @@ function ReactionButton({ reaction, disabled, onToggle }: { reaction: MessageRea
     const { t } = useAppI18n();
     const reacted = useReactedText(reaction);
     const descriptionId = useId();
-    const triggerId = useId();
     const [open, setOpen] = useState(false);
     // `shown`: a long press opened the names; the press that ends it does not toggle (reset by the next press)
     const hold = useRef<{ timer?: number; shown: boolean }>({ shown: false });
@@ -66,12 +65,12 @@ function ReactionButton({ reaction, disabled, onToggle }: { reaction: MessageRea
     const name = t(reactionNames[reaction.emoji]);
     return (
         <>
-            <Tooltip open={open} triggerId={triggerId} onOpenChange={(next, details) => {
+            <Tooltip open={open} onOpenChange={(next, details) => {
                 // Lifting the finger after a long press keeps the names it opened; a press elsewhere closes them
                 if (!next && hold.current.shown && details.reason === 'trigger-press') return;
                 setOpen(next);
             }}>
-                <TooltipTrigger render={<Toggle id={triggerId} variant="outline" size="sm" pressed={reaction.mine} disabled={disabled} data-reaction={reaction.emoji}
+                <TooltipTrigger render={<Toggle variant="outline" size="sm" pressed={reaction.mine} disabled={disabled} data-reaction={reaction.emoji}
                     aria-label={reaction.count === 1 ? t("{name}, 1 reaction", { name }) : t("{name}, {count} reactions", { name, count: reaction.count })}
                     aria-describedby={descriptionId}
                     // 32 px on a touch screen, its hit area 44 px (the state badge's pattern)
@@ -131,7 +130,7 @@ export function ReactionPicker({ target, disabled }: { target: MessageTarget; di
                 </TooltipTrigger>
                 <TooltipContent>{t("Add reaction")}</TooltipContent>
             </Tooltip>
-            <PopoverContent align="end" className="w-auto gap-0 p-1" initialFocus={first} aria-label={t("Reactions")}>
+            <PopoverContent align="end" className="w-auto gap-0 p-1" initialFocus={() => first.current} aria-label={t("Reactions")}>
                 <ToggleGroup multiple spacing={0.5} value={mine} aria-label={t("Reactions")} onValueChange={next => {
                     const changed = reactionIds.find(emoji => next.includes(emoji) !== mine.includes(emoji));
                     setOpen(false);

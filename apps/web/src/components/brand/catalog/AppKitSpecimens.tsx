@@ -708,7 +708,7 @@ function CollapsibleSpecimen() {
     const section = (defaultOpen: boolean) => (
         <Collapsible defaultOpen={defaultOpen} className="group/section flex w-full flex-col gap-2">
             <CollapsibleTrigger render={<Button variant="ghost" size="sm" className="justify-start" />}>
-                <ChevronRightIcon data-icon="inline-start" className="transition-transform group-data-panel-open/section:rotate-90" />
+                <ChevronRightIcon data-icon="inline-start" className="transition-transform group-data-open/section:rotate-90" />
                 Done
             </CollapsibleTrigger>
             <CollapsibleContent className="pl-7 text-sm text-muted-foreground">4 threads marked as done this week.</CollapsibleContent>

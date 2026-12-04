@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { brand } from '@uier/brand';
 import { assertAccessibility } from './accessibility';
 import { catalog } from '../src/components/brand/catalog/catalog';
+import { animationsFinished } from './support/toolbar';
 
 test('brand page renders from the brand package', async ({ page }) => {
     const response = await page.goto('/brand');
@@ -53,6 +54,20 @@ test('components page keeps an overlay open while it is reviewed', async ({ page
     await expect(menu).toBeVisible();
     await keepOpen.click();
     await expect(menu).toBeHidden();
+});
+
+test('a toast action stays available while a sheet is open', async ({ page }) => {
+    await page.goto('/brand/components');
+    await page.locator('[data-anchor="ui-toast/with-action"]').getByRole('button', { name: 'Show' }).click();
+    await page.getByRole('button', { name: 'Open from the bottom' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Filters' });
+    await expect(sheet).toBeVisible();
+    await animationsFinished(sheet);
+    const undo = page.getByRole('button', { name: 'Undo' });
+    await expect(undo).toBeInViewport({ ratio: 1 });
+    await undo.click();
+    await expect(page.getByText('Archive undone')).toBeVisible();
+    await expect(sheet).toBeVisible();
 });
 
 test('a neutral chip link changes background on hover', async ({ page, isMobile }) => {

@@ -21,7 +21,7 @@ No legacy full-prefetch preservation cases were invented. `LinkTabs` is the only
 | `InlineLink`, integration tiles, external links, OAuth starts, review-code links | Existing document navigation | Existing destination behavior |
 
 The pinned signalco Link forwards props to Next Link without a prefetch default; Button forwards
-its href/props to that Link, and PageNav supplies only href. App Base UI `render={<Link />}`
+its href/props to that Link, and PageNav supplies only href. App UI SDK `render={<Link />}`
 composition supplies no prefetch override. The toolbar's esbuild alias replaces `next/link` with
 its own plain anchor, so its buttons do not initiate Next prefetches. Neither extension runtime
 introduces an imperative prefetch. There are no forwarded `LinkProps` policies to migrate.

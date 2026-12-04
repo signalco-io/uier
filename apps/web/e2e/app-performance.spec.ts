@@ -128,7 +128,7 @@ test('status, assignment, follow and read changes render before the server confi
     });
     try {
         await card.getByRole('button', { name: 'Status: Open. Change status', exact: true }).click();
-        await page.getByRole('menuitem', { name: 'Done', exact: true }).click();
+        await page.getByRole('menu', { name: /^Status:/ }).getByRole('menuitem', { name: 'Done', exact: true }).click();
         await expect(card.getByRole('button', { name: 'Status: Done. Change status', exact: true })).toBeVisible();
         // The status tabs update at once (behind the thread where it takes the whole width)
         await expect(page.getByRole('button', { name: 'Done 1', exact: true, includeHidden: true })).toBeAttached();
@@ -141,7 +141,7 @@ test('status, assignment, follow and read changes render before the server confi
         await expect(card.getByRole('button', { name: 'Assigned to you. Change assignee', exact: true })).toBeVisible();
         pending.release();
         await expect(card.getByRole('button', { name: 'Assigned to you. Change assignee', exact: true })).toBeEnabled();
-        await page.getByRole('menuitem', { name: 'Done', exact: true }).click();
+        await page.getByRole('menu', { name: /^Assigned to you/ }).getByRole('menuitem', { name: 'Done', exact: true }).click();
         pending = gate();
         await card.getByRole('button', { name: /^More actions/ }).click();
         await page.getByRole('menuitem', { name: 'Follow thread', exact: true }).click();
@@ -150,7 +150,7 @@ test('status, assignment, follow and read changes render before the server confi
         await expect(card.getByRole('button', { name: /^More actions/ })).toBeEnabled();
         await card.getByRole('button', { name: /^More actions/ }).click();
         await expect(page.getByRole('menuitem', { name: 'Unfollow thread', exact: true })).toBeVisible();
-        // Base UI dismisses on Escape once the menu has opened
+        // Wait for the opening animation before dismissing the menu.
         await animationsFinished(page.getByRole('menu'));
         await page.keyboard.press('Escape');
         pending = gate();

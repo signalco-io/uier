@@ -256,6 +256,8 @@ test('a drag that starts on the page draws an area even when it ends over the to
 });
 
 test('framework popover anchors survive generated ids, remounting and a reload', async ({ page }, testInfo) => {
+    const cspViolations: string[] = [];
+    page.on('console', message => { if (/Content Security Policy/i.test(message.text())) cspViolations.push(message.text()); });
     const origin = siteOrigin(testInfo);
     await signIn(page, uniqueEmail('anchor-framework'));
     const project = await createProject(page, { urls: [origin] });
@@ -267,13 +269,18 @@ test('framework popover anchors survive generated ids, remounting and a reload',
     const popup = page.getByRole('dialog', { name: 'Assignment details' });
     const summary = popup.getByRole('note', { name: 'Assignment summary' });
     await expect(popup).toBeVisible();
+    await expect(opener).toHaveAttribute('id', /^ui-sdk-/);
+    await expect(popup).toHaveAttribute('id', /^ui-sdk-/);
+    await expect(popup.locator('..')).toHaveJSProperty('tagName', 'BODY');
     const oldId = await summary.getAttribute('id');
+    const oldOpenerId = await opener.getAttribute('id');
+    const oldPopupId = await popup.getAttribute('id');
     await addComment(page).click();
     await pointAt(page, summary);
     const saved = await postNewComment(page, project, 'Explain the assignment.');
     const position = saved.position as { selector: string; layer: { opener: string; label: string } };
-    expect(position.selector).not.toMatch(/base-ui-|_[rR]_|[«:][rR]/);
-    expect(position.layer.opener).not.toMatch(/base-ui-|_[rR]_|[«:][rR]/);
+    expect(position.selector).not.toMatch(/ui-sdk-|_[rR]_|[«:][rR]/);
+    expect(position.layer.opener).not.toMatch(/ui-sdk-|_[rR]_|[«:][rR]/);
     expect(position.selector.length).toBeLessThanOrEqual(1024);
     expect(position.layer.opener.length).toBeLessThanOrEqual(1024);
     expect(position.selector.split(',')).toHaveLength(3);
@@ -288,6 +295,8 @@ test('framework popover anchors survive generated ids, remounting and a reload',
     await opener.click();
     await expect(summary).toBeVisible();
     expect(await summary.getAttribute('id')).not.toBe(oldId);
+    expect(await opener.getAttribute('id')).not.toBe(oldOpenerId);
+    expect(await popup.getAttribute('id')).not.toBe(oldPopupId);
     await expect(summary).not.toHaveAttribute('data-testid');
     await expectAnchoredTo(page, position.selector, summary);
     await expectPinState(page, pin, 'exact');
@@ -297,6 +306,7 @@ test('framework popover anchors survive generated ids, remounting and a reload',
     await expectPinState(page, pin, 'closed');
     await opener.click();
     await expectPinState(page, pin, 'exact');
+    expect(cspViolations).toEqual([]);
 });
 
 test('native popovers remember the actual invoker and distinguish closed from missing content', async ({ page }, testInfo) => {

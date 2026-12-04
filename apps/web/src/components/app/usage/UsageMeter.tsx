@@ -23,7 +23,7 @@ export function UsageMeter({ label, description, used, limit }: { label: string;
             <Progress
                 value={Math.min(used, limit)}
                 max={limit}
-                getAriaValueText={() => reached ? t("{value}, limit reached", { value: value }) : value}
+                getValueLabel={() => reached ? t("{value}, limit reached", { value: value }) : value}
                 aria-describedby={description ? descriptionId : undefined}
                 className={cn('gap-x-3 gap-y-2',
                     reached && '[&_[data-slot=progress-indicator]]:bg-destructive',

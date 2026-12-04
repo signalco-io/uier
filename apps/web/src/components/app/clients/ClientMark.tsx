@@ -92,7 +92,7 @@ export function ClientMark({ client: { name, icon, color, logoUrl }, className }
         <Avatar
             render={<span />}
             aria-hidden="true"
-            data-slot="client-mark"
+            data-client-mark=""
             className={cn(
                 'size-4 shrink-0 after:hidden items-center justify-center rounded-[4px] border bg-background text-[10px] leading-none font-semibold text-foreground uppercase',
                 colors?.tile,

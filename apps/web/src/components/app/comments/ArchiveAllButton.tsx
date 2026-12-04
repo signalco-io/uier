@@ -34,6 +34,7 @@ export function ArchiveAllButton({ scope, lane, label, count }: { scope: Archive
     // The tooltip's trigger keeps its own ref: the button is found by this
     const buttonId = useId();
     const confirmed = useRef(false);
+    const sortButton = () => document.querySelector(`[data-archive-all-button="${CSS.escape(buttonId)}"]`)?.parentElement?.querySelector<HTMLElement>('[data-board-sort]');
     // A frame at a time until the dialog has gone and the page is no longer inert (this button and its dialog may have
     // gone already with the column's cards); never from where the focus went since
     const focusSort = (sort: HTMLElement | null | undefined, frames = 30): void => void requestAnimationFrame(() => {
@@ -91,7 +92,7 @@ export function ArchiveAllButton({ scope, lane, label, count }: { scope: Archive
         {/* Archived, the column empties and this button goes (it is disabled meanwhile): the focus goes to the column's sort
             beside it (uier #444), once the dialog has gone and the page is no longer inert; Cancel returns it here */}
         <AlertDialog open={confirming} onOpenChange={setConfirming}>
-            <AlertDialogContent finalFocus={() => !confirmed.current}>
+            <AlertDialogContent finalFocus={() => confirmed.current ? sortButton() : undefined}>
                 <AlertDialogHeader>
                     <AlertDialogTitle>{count === 1 ? t("Archive 1 thread in {status}?", { status: label }) : t("Archive {count} threads in {status}?", { count, status: label })}</AlertDialogTitle>
                     <AlertDialogDescription>
@@ -101,7 +102,7 @@ export function ArchiveAllButton({ scope, lane, label, count }: { scope: Archive
                 <AlertDialogFooter>
                     <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
                     <AlertDialogAction onClick={() => {
-                        const sort = document.querySelector(`[data-archive-all-button="${CSS.escape(buttonId)}"]`)?.parentElement?.querySelector<HTMLElement>('[data-board-sort]');
+                        const sort = sortButton();
                         confirmed.current = true;
                         setConfirming(false);
                         run();

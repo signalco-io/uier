@@ -73,7 +73,7 @@ export function DeleteProjectButton({ projectId, name }: { projectId: string; na
             {/* Outlined like the row above; the variant's tinted fill leaves its red text under 4.5:1 */}
             <AlertDialogTrigger render={<Button variant="outline" className={destructiveTextClassName} />}>{t("Delete project")}</AlertDialogTrigger>
             {/* Opens on the name field: typing it is the only way on */}
-            <AlertDialogContent initialFocus={input}>
+            <AlertDialogContent initialFocus={() => input.current}>
                 <form className="contents" onSubmit={handleSubmit}>
                     <AlertDialogHeader>
                         <AlertDialogTitle>{t("Delete")}{' '}<span className="whitespace-pre-wrap wrap-anywhere">{name}</span>?</AlertDialogTitle>
@@ -149,7 +149,7 @@ export function TransferProjectButton({ projectId, name, targets, preview }: { p
         }}>
             <AlertDialogTrigger render={<Button variant="outline" disabled={!targets.length} />}>{t("Transfer project")}</AlertDialogTrigger>
             {/* With one workspace to choose, typing the name is the only step left */}
-            <AlertDialogContent initialFocus={targets.length === 1 ? input : undefined} className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+            <AlertDialogContent initialFocus={targets.length === 1 ? () => input.current : undefined} className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
                 <form className="contents" onSubmit={handleSubmit}>
                     <AlertDialogHeader>
                         <AlertDialogTitle>{t("Transfer")}{' '}<span className="whitespace-pre-wrap wrap-anywhere">{name}</span>?</AlertDialogTitle>

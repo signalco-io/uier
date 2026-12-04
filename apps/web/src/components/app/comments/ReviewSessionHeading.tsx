@@ -62,7 +62,7 @@ export function ReviewSessionHeading({ projectId, group }: { projectId: string; 
                 </TooltipTrigger>
                 <TooltipContent>{sendLabel}</TooltipContent>
             </Tooltip>
-            <AlertDialogContent finalFocus={sent ? headingRef : undefined}>
+            <AlertDialogContent finalFocus={sent ? () => headingRef.current : undefined}>
                 <AlertDialogHeader>
                     <AlertDialogTitle>{t('Send review')}</AlertDialogTitle>
                     <AlertDialogDescription>{t('Send the pending comments to eligible recipients and connected services?')}</AlertDialogDescription>

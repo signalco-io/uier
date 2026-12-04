@@ -134,7 +134,7 @@ test('admins rename a client and set its description, icon and colour; every pro
     await page.goto('/app/projects');
     await page.getByRole('combobox', { name: 'Client', exact: true }).click();
     // Each client shows its mark beside its name, like the sidebar and the cards
-    await expect(page.getByRole('option', { name: 'Acme', exact: true }).locator('[data-slot="client-mark"]')).toHaveText('A');
+    await expect(page.getByRole('option', { name: 'Acme', exact: true }).locator('[data-client-mark]')).toHaveText('A');
     await page.getByRole('option', { name: 'Acme', exact: true }).click();
     await expect(page).toHaveURL(url => /^client_[\w-]{21}$/.test(url.searchParams.get('client') ?? ''));
     const filtered = page.url();
@@ -187,7 +187,7 @@ test('admins rename a client and set its description, icon and colour; every pro
     await expect(clients.nth(0)).toContainText('Acme Studio');
     await expect(clients.nth(0)).toContainText('Retail sites for the spring launch.');
     await expect(clients.nth(0)).toContainText('Acme second, Acme first');
-    await expect(clients.nth(0).locator('[data-slot="client-mark"] svg')).toBeVisible();
+    await expect(clients.nth(0).locator('[data-client-mark] svg')).toBeVisible();
     await page.reload();
     await clients.nth(0).getByRole('button', { name: 'Edit Acme Studio', exact: true }).click();
     await expect(dialog.getByLabel('Client name')).toHaveValue('Acme Studio');
@@ -447,7 +447,7 @@ test('client logos save from the avatar picker and appear on every client mark, 
     await dialog.getByLabel('Description (optional)').fill('Keep this draft.');
     await dialog.getByRole('button', { name: 'Edit client avatar' }).click();
     const avatar = page.getByRole('dialog', { name: 'Client avatar', exact: true });
-    const picture = dialog.locator('[data-slot="client-mark"] img');
+    const picture = dialog.locator('[data-client-mark] img');
     let chooser = page.waitForEvent('filechooser');
     await avatar.getByRole('button', { name: 'Upload logo' }).click();
     await (await chooser).setFiles({ name: 'bad.png', mimeType: 'image/png', buffer: Buffer.from('not an image') });
@@ -493,10 +493,10 @@ test('client logos save from the avatar picker and appear on every client mark, 
     await avatar.getByRole('button', { name: 'Done', exact: true }).click();
     await dialog.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(dialog).toBeHidden();
-    await expect(page.getByRole('list', { name: 'Clients' }).locator('[data-slot="client-mark"] img')).toHaveAttribute('src', second!);
+    await expect(page.getByRole('list', { name: 'Clients' }).locator('[data-client-mark] img')).toHaveAttribute('src', second!);
     for (const path of ['/app/projects', `/app/projects/${project}/settings`]) {
         await page.goto(path);
-        await expect(page.locator('[data-slot="client-mark"] img').first()).toHaveAttribute('src', second!);
+        await expect(page.locator('[data-client-mark] img').first()).toHaveAttribute('src', second!);
     }
     await page.goto('/app/projects');
     const filter = page.getByRole('combobox', { name: 'Client', exact: true });
@@ -508,7 +508,7 @@ test('client logos save from the avatar picker and appear on every client mark, 
     // A failed image keeps its icon/initial fallback.
     await page.route('**/api/workspaces/**/logo/*', route => route.fulfill({ status: 404 }));
     await page.reload();
-    await expect(page.locator('[data-slot="client-mark"]').first()).toHaveText('L');
+    await expect(page.locator('[data-client-mark]').first()).toHaveText('L');
     await page.unroute('**/api/workspaces/**/logo/*');
     await page.goto('/app/workspace/clients');
     await page.getByRole('button', { name: 'Edit Logo client', exact: true }).click();
@@ -522,5 +522,5 @@ test('client logos save from the avatar picker and appear on every client mark, 
     await avatar.getByRole('button', { name: 'Done', exact: true }).click();
     await dialog.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(dialog).toBeHidden();
-    await expect(page.getByRole('list', { name: 'Clients' }).locator('[data-slot="client-mark"] svg')).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Clients' }).locator('[data-client-mark] svg')).toBeVisible();
 });

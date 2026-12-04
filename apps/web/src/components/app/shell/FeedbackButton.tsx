@@ -22,7 +22,7 @@ export function FeedbackButton() {
         // The toolbar sits over the page: the navigation sheet makes way for it first, because once
         // it has closed it gives the focus back to its button, which would take it from the form
         setOpenMobile(false);
-        const whenSheetClosed = () => document.querySelector('[data-slot="sidebar"][data-mobile="true"]')
+        const whenSheetClosed = () => document.querySelector('[data-sidebar="sidebar"][data-mobile="true"]')
             ? requestAnimationFrame(whenSheetClosed)
             : openToolbarFeedback();
         requestAnimationFrame(whenSheetClosed);

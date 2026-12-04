@@ -236,7 +236,7 @@ test('the avatars on a row show the assignee and their agent on hover, focus or 
     const avatars = row.getByRole('button', { name: /^Assigned to you, with Claude Opus 5\.5 \(high reasoning\), comment #\d+$/ });
     const card = page.getByRole('dialog', { name: 'Assignee details', exact: true });
     const session = card.locator('[data-agent-session]');
-    const tooltip = page.locator('[data-slot="tooltip-content"]');
+    const tooltip = page.getByRole('tooltip');
     const expectCard = async () => {
         await expect(card).toBeVisible();
         await expect(card).toContainText('Assigned to');

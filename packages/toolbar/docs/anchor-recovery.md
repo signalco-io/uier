@@ -9,7 +9,7 @@ reattaching) while the layer is open: `modalLayer.ts`'s `layerOpener` finds the 
 `aria-controls` trigger, else the `popovertarget`/`commandfor` invoker or recently activated trigger
 (including controlled dialogs opened with `showModal()`), outermost for nested layers; its name is
 limited to the API's 120 visible characters. `anchorSelector.ts` avoids framework-generated React,
-Base UI, Radix and Headless UI ids everywhere in a path. It saves up to three independently unique
+UI SDK, Base UI, Radix and Headless UI ids everywhere in a path. It saves up to three independently unique
 alternatives in the existing comma-separated selector, favouring stable ids, role, aria-label and
 identity data attributes; structure below a semantic ancestor disambiguates repeated controls.
 Generated-id filtering applies only to ids, using bounded React tokens and numeric library suffixes; real JSF/PrimeFaces ids, reach-us and accessible labels remain semantic identities. State attributes are excluded. The complete selector remains at most 1,024 characters, including
@@ -49,7 +49,7 @@ Keep original and previous context, and never invent fallback pins for missing o
 
 `e2e/anchor-recovery.spec.ts` covers static content after navigation, explicit collapsed state,
 control precedence, activation clearing and generated versus real ids/labels.
-`e2e/transient-ui.spec.ts` covers real Base UI portal remounts with regenerated ids and a removed
+`e2e/transient-ui.spec.ts` covers real UI SDK portal remounts with regenerated ids and a removed
 attribute alternative, reload recovery, multi-invoker native popovers and class-opened script dialogs.
 `e2e/modal-dialog.spec.ts` covers showModal() trigger capture and closed-dialog pins on desktop/mobile.
 `e2e/toolbar-anchors.api.spec.ts` checks semantic selectors, legacy selectors, restricted attributes and

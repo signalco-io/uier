@@ -364,9 +364,9 @@ test('a card starts its title with its author\'s avatar, keeps its selection box
     // The author is an avatar named for assistive tech, with the name in a tooltip, not a line of text
     const author = first.getByRole('img', { name: 'By Reviewer', exact: true });
     await expect(author).toBeVisible();
-    await expect(first).not.toContainText('Reviewer');
+    await expect(first.getByText('Reviewer', { exact: true })).toBeHidden();
     await author.hover();
-    await expect(page.locator('[data-slot="tooltip-content"]')).toHaveText('Reviewer');
+    await expect(page.getByRole('tooltip')).toHaveText('Reviewer');
     // The author starts the title line, before the number
     const [authorBox, link] = [(await author.boundingBox())!, (await first.getByRole('link').boundingBox())!];
     expect(authorBox.x + authorBox.width).toBeLessThanOrEqual(link.x);

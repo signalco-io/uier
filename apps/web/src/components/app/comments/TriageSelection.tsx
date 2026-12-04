@@ -60,7 +60,7 @@ export function SelectComment({ comment, tabbable = true, className }: {
         // or keyboard focus. A touch screen has no hover: there a tap goes through it to the row, and a long press on the
         // row starts selecting
         <div className={cn('relative z-10 flex h-5 shrink-0 items-center', className, !selection.active && 'pointer-coarse:pointer-events-none')}>
-            {/* Only set to take it out: an explicit `undefined` would replace Base UI's own tab index */}
+            {/* Set the tab index only when selection owns the row's tab stop. */}
             <Checkbox aria-label={t("Select comment {value0}", { value0: comment.number === undefined ? comment.id : `#${comment.number}` })} {...!tabbable && { tabIndex: -1 }}
                 checked={checked} disabled={selection.pending || (!checked && selection.ids.size >= limit)}
                 // Shift extends a range: keep the click from selecting the page's text between the two boxes, but take the focus
@@ -344,7 +344,7 @@ export function TriageSelection({ projectId, scope, shown, assignees, barClassNa
         region.addEventListener('contextmenu', prevent);
         region.addEventListener('dragstart', prevent);
         region.addEventListener('selectstart', prevent);
-        // Base UI selects open on mousedown. Suppress it and the click before React's handlers see them.
+        // Suppress the synthetic mouse events from a long press before they reach the row controls.
         window.addEventListener('mousedown', mouseDown, { capture: true });
         window.addEventListener('click', click, { capture: true });
         return () => {
@@ -428,7 +428,7 @@ export function TriageSelection({ projectId, scope, shown, assignees, barClassNa
                                     {/* Each person with their avatar, like the thread's assignee picker (uier #334); Unassign keeps the same indent */}
                                     <SelectContent side="top" alignItemWithTrigger={false}><SelectGroup><SelectItem className="pointer-coarse:min-h-11" value="unassigned"><span className="flex size-5 shrink-0 items-center justify-center text-muted-foreground"><UserIcon aria-hidden="true" /></span>{t("Unassign")}</SelectItem>{availableAssignees.map(person => <SelectItem className="pointer-coarse:min-h-11" key={person.userId} value={person.userId}><PersonAvatar assignee={person} /><span className="min-w-0 truncate">{person.name}</span></SelectItem>)}</SelectGroup></SelectContent>
                                 </Select>
-                                <Select items={Object.fromEntries(Object.entries(priorityLabels).map(([value, label]) => [value, t(label)]))} value={null} onValueChange={value => value && begin({ kind: 'priority', priority: value })}>
+                                <Select items={priorities.map(value => ({ value, label: t(priorityLabels[value]) }))} value={null} onValueChange={value => value && begin({ kind: 'priority', priority: value })}>
                                     <SelectTrigger size="sm" className={cn('border-transparent hover:bg-muted data-placeholder:text-foreground dark:bg-transparent', actionClassName)} aria-label={t("Prioritize selected")} disabled={pending || !ids.size}>
                                         <FlagIcon data-icon="inline-start" aria-hidden="true" /><SelectValue placeholder={t("Priority")} />
                                     </SelectTrigger>

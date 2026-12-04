@@ -236,7 +236,7 @@ outline icons, borders and the existing radius scale. Filters are neutral contro
 continues to identify unread, links and focus. Keep status dots and priority flags with text.
 The toolbar inbox stays inside its ink theme, including its menus.
 
-Use the existing app shadcn/Base UI controls (`render`, not `asChild`) and toolbar
+Use the existing app shadcn/UI SDK controls with `render` composition and toolbar
 `@uier/ui-primitives` inside the shadow root. Reuse FilterChip, LocationFilter/LocationPicker,
 Popover/Popper, checkbox, roving focus and announcement helpers. Share the query logic rather
 than importing the app component bundle into the embeddable toolbar.

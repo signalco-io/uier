@@ -26,8 +26,8 @@ export function ClientNameInput({ id, value, onValueChange, clients, className }
     }
 
     return (
-        <Autocomplete items={clients} value={value} onValueChange={onValueChange} openOnInputClick>
-            <AutocompleteInput id={id} name="clientName" maxLength={MAX_CLIENT_NAME_LENGTH} className={className}
+        <Autocomplete name="clientName" items={clients} value={value} onValueChange={onValueChange} openOnInputClick>
+            <AutocompleteInput id={id} maxLength={MAX_CLIENT_NAME_LENGTH} className={className}
                 placeholder={t("Choose a client or type a new one")} triggerLabel={t("Show clients")} />
             <AutocompleteContent>
                 <AutocompleteEmpty>
