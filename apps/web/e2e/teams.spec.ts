@@ -138,10 +138,10 @@ test('project people and teams show access as badges, with unavailable removals 
     await expect(people.locator('[data-slot="badge"]')).toHaveText(['Admin', 'All projects']);
     const remove = people.getByRole('button', { name: /Remove .*'s access/ });
     await expect(remove).toHaveAttribute('aria-disabled', 'true');
-    // Base UI tooltips are visual only: the reason is also the button's description
+    // The disabled button exposes its description before the tooltip opens.
     await expect(remove).toHaveAccessibleDescription('Workspace admins can review every project.');
     await remove.hover();
-    await expect(page.locator('[data-slot="tooltip-content"]')).toHaveText('Workspace admins can review every project.');
+    await expect(page.getByRole('tooltip')).toHaveText('Workspace admins can review every project.');
 
     // Invite from here starts with this project chosen
     await section.getByRole('button', { name: 'Invite', exact: true }).click();

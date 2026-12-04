@@ -105,7 +105,8 @@ test('thread details collect PRs from messages and replies, with one quiet mark 
     await expect(card.locator('[data-pull-request-color="merged"]')).toHaveCount(1);
     await animationsFinished(card);
     expect((await new AxeBuilder({ page }).include('[data-pull-request-card]').analyze()).violations).toEqual([]);
-    await page.keyboard.press('Escape');
+    if (testInfo.project.name.startsWith('Mobile')) await page.getByRole('heading', { level: 1 }).tap();
+    else await page.keyboard.press('Escape');
     await expect(card).toBeHidden();
     await page.getByRole('button', { name: 'Board', exact: true }).click();
     await expect(page.locator('[data-board-card]').getByLabel('Linked pull request')).toHaveCount(1);

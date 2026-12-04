@@ -40,7 +40,7 @@ that append to the same file conflict.
   hardcode a hex, redraw the mark, or write "Uier".
 - **Use the UI kit.** Public pages use `@uier/ui` and `@uier/ui-primitives` (local packages, [guide](packages/ui-primitives/AGENTS.md)). The signed-in
   app (`/app`) uses the [shadcn/ui](https://ui.shadcn.com) components in `apps/web/src/components/ui`,
-  built on [Base UI](https://base-ui.com) (`base-vega` style; compose with `render`, not `asChild`).
+  built on [UI SDK](https://ui-sdk.dev/) (`ui-sdk-vega` style, with `render` for composition).
   Add more with `pnpm dlx shadcn@latest add <name>` in `apps/web`; the project skill is
   `.claude/skills/shadcn`. Do not build parallel buttons, inputs or menus.
 - **Keep copy in the brand voice:** sentence case, short sentences, no exclamation marks, only

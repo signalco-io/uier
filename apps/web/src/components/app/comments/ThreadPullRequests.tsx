@@ -16,7 +16,7 @@ import { cn } from '@/src/lib/utils';
 import { threadPullRequestLinks, type PullRequestLink, type PullRequestState, type PullRequestStatus } from '@/src/lib/comments/pullRequestLinks';
 import type { ProjectCommentView } from '@/src/lib/app/projectComments';
 import { integrationLogos, serviceLogos } from '../integrations/IntegrationLogo';
-import { hoverPopoverTrigger } from '../hoverPopover';
+import { hoverPopoverOptions } from '../hoverPopover';
 import { withSubject } from './AssigneeCard';
 import { unsetValueClass } from './unsetValue';
 import { PullRequestStateBadge } from './PullRequestStateBadge';
@@ -282,16 +282,15 @@ export function PullRequestCard({ projectId, comment, links, subject, tabbable =
     const { t } = useAppI18n();
     const [open, setOpen] = useState(false);
     const pointer = useRef<string>('');
-    const popup = useRef<HTMLDivElement>(null);
     const state = useKnownState(statesKey(projectId, comment.id, comment.revision, links), links);
     return (
-        <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger {...hoverPopoverTrigger} delay={200} data-pull-request-mark="" aria-label={withSubject(t("Linked pull request"), subject)} tabIndex={tabbable ? undefined : -1}
+        <Popover {...hoverPopoverOptions} delay={200} open={open} onOpenChange={setOpen}>
+            <PopoverTrigger data-pull-request-mark="" aria-label={withSubject(t("Linked pull request"), subject)} tabIndex={tabbable ? undefined : -1}
                 onPointerDown={event => { pointer.current = event.pointerType; }}
                 onClick={event => {
                     // Keyboard clicks have no detail; a tap has no hover to show the card
                     if (event.detail === 0 || pointer.current === 'touch' || !onPress) return;
-                    event.preventBaseUIHandler();
+                    event.preventDefault();
                     setOpen(false);
                     onPress(event);
                 }}
@@ -301,7 +300,7 @@ export function PullRequestCard({ projectId, comment, links, subject, tabbable =
                     state ? stateIconColors[state] : 'hover:text-foreground')}>
                 <GitPullRequestIcon aria-hidden="true" className="size-3.5" />
             </PopoverTrigger>
-            <PopoverContent ref={popup} initialFocus={popup} align="end" aria-label={t("Pull requests")} className="max-h-[min(32rem,80dvh)] w-80 max-w-[calc(100vw-2rem)] gap-1 overflow-y-auto p-1.5">
+            <PopoverContent initialFocus="content" align="end" aria-label={t("Pull requests")} className="max-h-[min(32rem,80dvh)] w-80 max-w-[calc(100vw-2rem)] gap-1 overflow-y-auto p-1.5">
                 <PullRequestCardList projectId={projectId} commentId={comment.id} links={links} revision={comment.revision} />
             </PopoverContent>
         </Popover>

@@ -10,7 +10,7 @@ import { Button } from '@/src/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/src/components/ui/popover';
 import type { ReproductionContext } from '../../../lib/comments/reproduction';
 import type { DbDeviceSize } from '../../../lib/db/schema';
-import { hoverPopoverTrigger } from '../hoverPopover';
+import { hoverPopoverOptions } from '../hoverPopover';
 import { DateTime } from './DateTime';
 import { deviceLabels } from './commentLabels';
 
@@ -51,8 +51,8 @@ export function CommentDevice({ device, context }: { device?: DbDeviceSize; cont
     };
 
     return (
-        <Popover>
-            <PopoverTrigger {...hoverPopoverTrigger} render={<Button variant="ghost" size="xs" className="shrink-0 px-1.5 text-muted-foreground hover:text-foreground pointer-coarse:min-h-11" />}>
+        <Popover {...hoverPopoverOptions}>
+            <PopoverTrigger render={<Button variant="ghost" size="xs" className="shrink-0 px-1.5 text-muted-foreground hover:text-foreground pointer-coarse:min-h-11" />}>
                 {/* No icon for a screen size that was not recorded: a monitor would say desktop */}
                 {device && <SizeIcon aria-hidden="true" className="size-3.5" />}
                 <BrowserMark name={context.browser} className="size-3.5" />

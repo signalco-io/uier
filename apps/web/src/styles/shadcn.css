@@ -2,8 +2,7 @@
  * What the shadcn/ui components in src/components/ui need from Tailwind, vendored from
  * `shadcn/tailwind.css` (shadcn 4.22.1) so the app does not depend on the CLI package.
  * Only the parts the installed components use: the `data-*` state variants and `no-scrollbar`.
- * The components are on Base UI, so the variants match its attributes (`data-open`, `data-checked`,
- * `data-active`, ...) and not Radix's `data-state`.
+ * The variants match UI SDK's state attributes (`data-open`, `data-checked`, `data-active`, ...).
  * The accordion keyframes and the animate-in/out utilities come from the theme preset
  * (tailwindcss-animate). Colours come from @uier/brand/tokens.css, never from the CLI's defaults.
  */
@@ -33,7 +32,7 @@
 }
 
 @custom-variant data-selected {
-    &:where([data-selected="true"]) {
+    &:where([data-selected]:not([data-selected="false"])) {
         @slot;
     }
 }

@@ -212,7 +212,7 @@ const moveKey = 'm';
  * focus or its menu is open. Screen readers always find it.
  */
 const moveButtonClassName = cn('relative z-10 -my-1 -mr-1.5 shrink-0 text-muted-foreground hover:text-foreground pointer-coarse:min-h-11 pointer-coarse:min-w-11',
-    '[[data-board-card]:not(:has(:focus-visible))_&:not([data-popup-open])]:sr-only');
+    '[[data-board-card]:not(:has(:focus-visible))_&:not([data-open])]:sr-only');
 
 /** M on a focused card opens its Move, as Enter on Move does (a click without pointer detail highlights the first column) */
 function openMoveFromKeyboard(event: KeyboardEvent<HTMLElement>) {
@@ -267,7 +267,7 @@ function BoardCard({ project, comment, href, opened, moving, leaving = false, ta
                     // While the move saves, Move keeps the focus it was given but offers no other column
                     <StateMenu comment={comment} status={status} allowed={moving ? noMoves(allowed) : allowed} disabled={false} onChange={onMove}
                         trigger={(
-                            // Only set to take it out: an explicit `undefined` would replace Base UI's own tab index
+                            // Set the tab index only when the board takes this control out of the tab order.
                             <Button variant="ghost" size="icon-xs" aria-label={t("Move {value0}", { value0: commentName(comment, t) })} data-move={comment.id} className={moveButtonClassName}
                                 {...!tabbable && { tabIndex: -1 }}>
                                 {moveIcon(moving)}
@@ -453,7 +453,7 @@ export function CommentBoard({ projectOf, columns: categoryColumns, workflow, ve
     const [drag, setDrag] = useState<{ comment: ProjectCommentView; height: number }>();
     const [over, setOver] = useState<string>();
     // Moved with Move: it travels to its new column (`LayoutMotion`), the focus follows it there and the move is announced
-    const focusAfterMove = useRef<{ id: string; status: string }>(undefined);
+    const focusAfterMove = useRef<{ id: string; from: string; status: string }>(undefined);
     const [announcement, setAnnouncement] = useState('');
     // The lifted card goes to the body, above the sheet and out of any clipping container
     const client = useSyncExternalStore(subscribeNothing, () => true, () => false);
@@ -473,7 +473,7 @@ export function CommentBoard({ projectOf, columns: categoryColumns, workflow, ve
     const move = (comment: ProjectCommentView, status: string, via: 'drag' | 'menu', selectedStatusId?: string) => {
         setMovingId(comment.id);
         if (via === 'menu' && categoryOf(status) !== 'ready') {
-            focusAfterMove.current = { id: comment.id, status };
+            focusAfterMove.current = { id: comment.id, from: currentStatus(comment), status };
             setAnnouncement(t("{value0} moved to {value1}.", { value0: sentence(commentName(comment, t)), value1: workflowStatusLabel(definition(status), t) }));
         }
         change(comment, categoryOf(status), {
@@ -484,14 +484,16 @@ export function CommentBoard({ projectOf, columns: categoryColumns, workflow, ve
             }
         }, workflow ? status : selectedStatusId);
     };
-    // Move's menu closes with the card it was on, so the focus is lost: give it to Move on the card in its
-    // new column. A frame later, once the closed menu no longer keeps the page inert.
+    // When the old Move trigger unmounts, the menu can park focus on a surviving control in its column.
+    // Once the new card is mounted and the page is usable, finish that handoff to the card's new location.
     useEffect(() => {
         const target = focusAfterMove.current;
         if (!target || !(columns[target.status] ?? []).some(comment => comment.id === target.id)) return;
         focusAfterMove.current = undefined;
         requestAnimationFrame(() => {
-            if (document.activeElement && document.activeElement !== document.body) return;
+            const active = document.activeElement;
+            const source = active?.closest<HTMLElement>('[data-board-column]')?.dataset.boardColumn;
+            if (active && active !== document.body && (source !== target.from || !grid.current?.contains(active))) return;
             // Into a collapsed column the card is out of sight: the focus goes to the strip, which holds it now
             const strip = collapsed(target.status) ? grid.current?.querySelector<HTMLElement>(`[data-column-toggle="${CSS.escape(target.status)}"]`) : null;
             if (strip) {
@@ -693,7 +695,7 @@ export function CommentBoard({ projectOf, columns: categoryColumns, workflow, ve
                 <SheetContent ref={sheetRef} data-shortcuts="" side="right" showCloseButton={false} className="gap-0 overflow-x-hidden overflow-y-auto p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-xl"
                     // Back to its card, or (archived, it has left the board) to the board's tab stop
                     finalFocus={() => (opened ? document.getElementById(commentRowId(rowScope + opened.id)) : null)
-                        ?? (tabStop ? document.getElementById(commentRowId(rowScope + tabStop.id)) : null) ?? true}>
+                        ?? (tabStop ? document.getElementById(commentRowId(rowScope + tabStop.id)) : null)}>
                     <SheetTitle className="sr-only">{opened?.number !== undefined ? t("Comment #{value0}", { value0: opened.number }) : t("Comment")}</SheetTitle>
                     {opened && openedProject && (
                         // `shrink-0`: the card clips (`overflow-hidden`), so as a flex item it would shrink to the sheet's

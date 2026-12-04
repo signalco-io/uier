@@ -20,8 +20,8 @@
   Clients tab, the workspace menu's Workspace item, the suggestions, the filter, cards and the project header). The filter
   value is the client id (`?client=<id>` or `none`); old `name:<name>` links redirect to it. The client
   field (`ClientNameInput`) is free text that suggests existing clients: it is built on
-  `src/components/ui/autocomplete.tsx`, Base UI's Autocomplete styled like shadcn's Combobox (shadcn has
-  no autocomplete, and Combobox only takes one of its items). Admins edit a client in `ClientEditDialog`
+  `src/components/ui/autocomplete.tsx`, UI SDK's Autocomplete with the app's Vega styles. The native
+  input submits the typed or chosen name. Admins edit a client in `ClientEditDialog`
   on the Clients tab (`updateClientAction`) and add one there for chosen projects (`ClientCreateDialog`,
   `createClient`: refuses a name another client with projects uses, in any case, and moves each project to it). Client data belongs to the signed-in app: `reviewProjectDto`
   (the review API's project) and MCP project lists never include it. `e2e/clients.api.spec.ts` covers

@@ -91,7 +91,7 @@ export function Choice({
 
 /**
  * A button that does not apply here: dimmed but still focusable, with why in its tooltip (a disabled button gets no
- * hover or focus). Base UI tooltips are visual only, so the reason is also the button's description.
+ * hover or focus). The button also carries the reason as an accessible description while the tooltip is closed.
  */
 export function UnavailableButton({ label, accessibleName, reason }: { label: string; accessibleName?: string; reason: string }) {
     const reasonId = useId();

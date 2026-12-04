@@ -19,15 +19,15 @@ export function WorkspaceMark({ logoUrl }: { logoUrl?: string }) {
     // The shell's copy (`CachedShell`) draws what this browser kept and asks the server for nothing it has
     const fromCopyOnly = useContext(CachedShellContext) && copy !== undefined;
     return (
-        <Avatar key={logoUrl} aria-hidden="true" className="overflow-hidden rounded-lg after:hidden">
+        <Avatar key={logoUrl} aria-hidden="true" className="overflow-hidden rounded-lg after:hidden"
+            onLoadingStatusChange={status => {
+                if (src && status === 'loaded')
+                    void rememberImage(src, screenDensity() > 1 ? `${logoUrl}?size=${twoX}` : src);
+            }}>
             {logoUrl && src && !fromCopyOnly && (
-                <AvatarImage keepMounted alt="" src={src}
+                <AvatarImage alt="" src={src}
                     srcSet={`${src} 1x, ${logoUrl}?size=${twoX} 2x`}
-                    onLoadingStatusChange={status => {
-                        if (status === 'loaded')
-                            void rememberImage(src, screenDensity() > 1 ? `${logoUrl}?size=${twoX}` : src);
-                    }}
-                    className="absolute inset-0 rounded-none object-contain aria-hidden:invisible" />
+                    className="absolute inset-0 rounded-none object-contain" />
             )}
             {copy ? (
                 <AvatarFallback className="rounded-none bg-transparent">

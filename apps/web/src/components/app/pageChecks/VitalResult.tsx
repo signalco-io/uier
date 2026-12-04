@@ -6,7 +6,7 @@ import { useRef, useState, type FocusEvent, type ReactNode } from 'react';
 import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from '@/src/components/ui/popover';
 import { cn } from '@/src/lib/utils';
 import { vitalOverTarget, vitalTargets, type VitalName } from '@/src/lib/pageChecks/model';
-import { hoverPopoverTrigger } from '../hoverPopover';
+import { hoverPopoverOptions } from '../hoverPopover';
 
 /**
  * One measured Core Web Vital, which shows its target and states (uier #220) on hover, on keyboard
@@ -51,8 +51,8 @@ export function VitalResult({ name, value, mark }: {
     };
 
     return (
-        <Popover open={open} onOpenChange={change}>
-            <PopoverTrigger {...hoverPopoverTrigger} onFocus={focus} onBlur={blur} data-vital={name}
+        <Popover {...hoverPopoverOptions} open={open} onOpenChange={change}>
+            <PopoverTrigger onFocus={focus} onBlur={blur} data-vital={name}
                 className="-mx-1 inline-flex w-fit cursor-help items-center rounded-sm px-1 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11">
                 {mark(
                     <>
@@ -62,7 +62,7 @@ export function VitalResult({ name, value, mark }: {
                     over
                 )}
             </PopoverTrigger>
-            <PopoverContent align="start" side="top" initialFocus={false} className="w-72 gap-3 p-3">
+            <PopoverContent align="start" side="top" initialFocus="none" className="w-72 gap-3 p-3">
                 <PopoverHeader>
                     <PopoverTitle>{t(target.name)} ({target.label})</PopoverTitle>
                     <PopoverDescription>

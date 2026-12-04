@@ -87,7 +87,7 @@ export function AccountMenu({ name, avatarUrl, accounts }: { name: string; avata
                     {/* A row like Give feedback and the navigation above it: the avatar is centred in their 16px
                         icon column (spilling over its box, not widening it), so names line up with their labels,
                         expanded and collapsed; the email is in the menu's account list */}
-                    <DropdownMenuTrigger render={<SidebarMenuButton disabled={pending} className="data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground" />}>
+                    <DropdownMenuTrigger render={<SidebarMenuButton disabled={pending} className="data-open:bg-sidebar-accent data-open:text-sidebar-accent-foreground" />}>
                         <span className="sr-only">{t("Account:")}{' '}</span>
                         <span className="flex size-4 shrink-0 items-center justify-center">
                             <PersonAvatar name={name} avatarUrl={avatarUrl} size="sm" aria-hidden="true" />

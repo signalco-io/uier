@@ -140,7 +140,7 @@ export async function openProjectInvite(page: Page, access: ProjectAccessLabel =
 }
 
 /** The sidebar as a sheet (small screens), while it is open or closing */
-const sidebarSheet = (page: Page) => page.locator('[data-slot="sidebar"][data-mobile="true"]');
+const sidebarSheet = (page: Page) => page.locator('[data-sidebar="sidebar"][data-mobile="true"]');
 
 /** Waits for running animations (the sheet sliding in), so axe sees the final colours */
 async function animationsDone(page: Page) {

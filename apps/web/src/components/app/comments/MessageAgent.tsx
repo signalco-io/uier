@@ -7,7 +7,7 @@ import { Button } from '@/src/components/ui/button';
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/src/components/ui/item';
 import { Popover, PopoverContent, PopoverTrigger } from '@/src/components/ui/popover';
 import type { ProjectCommentAuthor } from '../../../lib/app/projectComments';
-import { hoverPopoverTrigger } from '../hoverPopover';
+import { hoverPopoverOptions } from '../hoverPopover';
 import { AgentAvatar, AgentMark } from './AgentAvatar';
 
 /**
@@ -20,8 +20,8 @@ export function MessageAgent({ author }: { author: ProjectCommentAuthor }) {
     const agent = author.agent;
     if (!agent) return null;
     return (
-        <Popover>
-            <PopoverTrigger {...hoverPopoverTrigger} render={<Button variant="ghost" size="xs" data-message-agent={agent.kind}
+        <Popover {...hoverPopoverOptions}>
+            <PopoverTrigger render={<Button variant="ghost" size="xs" data-message-agent={agent.kind}
                 className="shrink-0 gap-1 px-1 font-normal text-muted-foreground hover:text-foreground pointer-coarse:min-h-11" />}>
                 {t("via")}
                 <AgentMark kind={agent.kind} className="size-3.5 text-foreground" />

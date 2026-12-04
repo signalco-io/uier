@@ -484,7 +484,7 @@ test('project settings sections save the name, comment access and addresses', as
     await expect(settingsButton).toHaveAttribute('aria-current', 'page');
     // An icon (the cog), named by its label and a tooltip
     await settingsButton.hover();
-    await expect(page.locator('[data-slot="tooltip-content"]')).toHaveText('Settings');
+    await expect(page.getByRole('tooltip')).toHaveText('Settings');
     await expect(page).toHaveTitle('Project settings · uier');
     // Every section has its own page; General is the settings page itself
     const sections = page.getByRole('navigation', { name: 'Project settings' });
@@ -522,7 +522,7 @@ test('project settings sections save the name, comment access and addresses', as
     await page.goto(`/app/projects/${projectId}`);
     await page.getByRole('link', { name: 'Anyone with the link', exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/app/projects/${projectId}/settings/review#who-can-comment$`));
-    await expect(page.locator('[data-slot="popover-content"]')).toHaveCount(0);
+    await expect(page.locator('[data-slot="popover-content"]').filter({ visible: true })).toHaveCount(0);
     await expect(page.locator('#who-can-comment')).toBeInViewport();
 
     // Addresses with their labels, under Environments
@@ -596,7 +596,7 @@ test('the header\'s Invited people shows who has access when it opens, and leads
         await access.click();
     }
     await expect(page).toHaveURL(new RegExp(`/app/projects/${projectId}/settings/people$`));
-    await expect(page.locator('[data-slot="popover-content"]')).toHaveCount(0);
+    await expect(page.locator('[data-slot="popover-content"]').filter({ visible: true })).toHaveCount(0);
     await expect(page.getByRole('list', { name: 'People with access' }).getByRole('listitem')).toHaveCount(1);
 });
 
@@ -655,7 +655,7 @@ test('the sidebar has the sections, the active projects and the account', async 
 
     // The account menu: account page and theme
     await page.getByRole('button', { name: /^Account: / }).click();
-    // A submenu opened while its menu is still zooming in closes again (Base UI); people are slower than that
+    // Let the menu settle before opening its Theme submenu.
     await animationsFinished(page.getByRole('menu'));
     await page.getByRole('menuitem', { name: 'Theme' }).click();
     await page.getByRole('menuitemradio', { name: 'Dark' }).click();

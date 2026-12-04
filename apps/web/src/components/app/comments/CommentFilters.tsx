@@ -443,7 +443,7 @@ function StatusesMenu({ label, values, status, counts, unread, unreadId, onStatu
         <DropdownMenu>
             <Tooltip>
                 <TooltipTrigger render={<DropdownMenuTrigger render={<Button variant="ghost" size="icon-xs" aria-label={label}
-                    className={cn(segmentedItem, '-ml-0.5 w-6 min-w-6 px-0 data-popup-open:text-foreground pointer-coarse:min-w-8')} />} />}>
+                    className={cn(segmentedItem, '-ml-0.5 w-6 min-w-6 px-0 data-open:text-foreground pointer-coarse:min-w-8')} />} />}>
                     <ChevronDownIcon />
                 </TooltipTrigger>
                 <TooltipContent>{label}</TooltipContent>

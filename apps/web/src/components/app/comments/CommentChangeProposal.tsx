@@ -34,7 +34,7 @@ export function CommentChangeProposal({ proposal }: { proposal: ChangeProposal }
             <TextChanges original={proposal.text.original} proposed={proposal.text.proposed} />
             <Collapsible className="min-w-0">
                 <CollapsibleTrigger render={<Button variant="ghost" size="sm" className="group -ml-2 text-muted-foreground pointer-coarse:min-h-11" />}>
-                    {t('Exact text')}<ChevronDownIcon aria-hidden="true" data-icon="inline-end" className="transition-transform group-data-panel-open:rotate-180" />
+                    {t('Exact text')}<ChevronDownIcon aria-hidden="true" data-icon="inline-end" className="transition-transform group-data-open:rotate-180" />
                 </CollapsibleTrigger>
                 <CollapsibleContent>
                     <dl className="m-0 grid gap-1 pt-1">

@@ -14,7 +14,7 @@ list themselves on `?`. The review toolbar does the same with its own keys
 | My work | ↓ ↑, Home, End in each list; Enter opens; as a board, the board's keys | `MyWorkList`, `CommentBoard` |
 | Sidebar navigation | ↓ ↑, Home, End between its links (its group's buttons keep their own stops) | `AppSidebar` |
 | `LinkTabs` (project, workspace, settings sections, segmented filters) | ← →, Home, End (↑ ↓ too for `side`); Enter opens | `LinkTabs` |
-| Toggle groups (List and Board, status tabs), menus, selects, dialogs | the UI kit's own (Base UI) | `components/ui` |
+| Toggle groups (List and Board, status tabs), menus, selects, dialogs | UI SDK's own navigation | `components/ui` |
 
 The tab stop is the item last focused, else the current one (the open thread, the current page or tab), else
 the first; the keys stop at the ends. A list's other controls (a row's selection box, a card's Move and

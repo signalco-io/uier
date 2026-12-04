@@ -51,7 +51,7 @@ export function DeleteAccountSection({ email, userId, recentSignIn }: { email: s
                 }}>
                     {/* Outlined like a project's Delete; the destructive variant's tinted fill leaves its red text under 4.5:1 */}
                     <AlertDialogTrigger render={<Button variant="outline" className={destructiveTextClassName} />}>{title}</AlertDialogTrigger>
-                    <AlertDialogContent initialFocus={signInAgain ? undefined : input} className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+                    <AlertDialogContent initialFocus={signInAgain ? undefined : () => input.current} className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
                         <form className="contents" onSubmit={event => {
                             event.preventDefault();
                             if (!confirmed || busy || signInAgain) return;

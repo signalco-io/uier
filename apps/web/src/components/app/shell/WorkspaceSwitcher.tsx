@@ -130,7 +130,7 @@ export function WorkspaceSwitcher({ workspaces, currentWorkspaceId, canManage = 
         <SidebarMenu>
             <SidebarMenuItem>
                 <DropdownMenu>
-                    <DropdownMenuTrigger render={<SidebarMenuButton size="lg" disabled={pending} className="data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground" />}>
+                    <DropdownMenuTrigger render={<SidebarMenuButton size="lg" disabled={pending} className="data-open:bg-sidebar-accent data-open:text-sidebar-accent-foreground" />}>
                         <WorkspaceMark logoUrl={current.logoUrl} />
                         <span className="sr-only">{t("Workspace:")}{' '}</span>
                         <WorkspaceLabel workspace={current} />

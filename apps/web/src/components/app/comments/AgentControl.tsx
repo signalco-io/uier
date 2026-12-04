@@ -33,7 +33,7 @@ import { AgentAvatar } from './AgentAvatar';
 import { AgentSessionLink } from './AgentSessionLink';
 import { AgentDetailsItem } from './AssigneeCard';
 import { Popover, PopoverContent, PopoverTrigger } from '@/src/components/ui/popover';
-import { hoverPopoverTrigger } from '../hoverPopover';
+import { hoverPopoverOptions } from '../hoverPopover';
 import { useCommentUpdate } from './CommentUpdates';
 
 function agentView(input: AssigneeAgentInput): AssigneeAgentView {
@@ -121,8 +121,8 @@ function SingleAgentControl({ projectId, comment, assignee, agent, editable, add
         return (
             <span className="inline-flex min-w-0 max-w-full items-center gap-1">
                 <span className="text-muted-foreground">{t("with")}</span>
-                <Popover>
-                    <PopoverTrigger {...hoverPopoverTrigger} render={<Button variant="ghost" size="sm"
+                <Popover {...hoverPopoverOptions}>
+                    <PopoverTrigger render={<Button variant="ghost" size="sm"
                         aria-description={working ? t("{value0} is working now", { value0: agent.label }) : undefined}
                         className="h-7 min-w-0 max-w-full gap-1.5 px-1.5 font-normal pointer-coarse:min-h-11" />}>
                         <AgentAvatar kind={agent.kind} workingUntil={agent.workingUntil} className="size-4" />
@@ -203,7 +203,7 @@ function SingleAgentControl({ projectId, comment, assignee, agent, editable, add
                 <DropdownMenuContent align="start" className={agent ? 'w-72' : 'min-w-52'}>
                     {agent && <>
                         {/* The agent's details, as on the assignee card; its desktop session link is a menu item below them */}
-                        <AgentDetailsItem agent={agent} sessionLink={false} className="px-1.5 py-1" />
+                        <AgentDetailsItem agent={agent} menuHeader className="px-1.5 py-1" />
                         {sessionLink && <DropdownMenuItem className="pointer-coarse:min-h-11" render={<a href={sessionLink.url} />}>
                             {t("Open in ")}{sessionLink.app}
                         </DropdownMenuItem>}
@@ -211,9 +211,9 @@ function SingleAgentControl({ projectId, comment, assignee, agent, editable, add
                     </>}
                     <DropdownMenuGroup>
                         <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">{t("Agent working with you")}</DropdownMenuLabel>
-                        <DropdownMenuRadioGroup value={agent?.kind ?? ''}>
+                        <DropdownMenuRadioGroup value={agent?.kind ?? null} onValueChange={choose}>
                             {agentKinds.map(kind => (
-                                <DropdownMenuRadioItem key={kind} value={kind} closeOnClick className="pointer-coarse:min-h-11" onClick={() => choose(kind)}>
+                                <DropdownMenuRadioItem key={kind} value={kind} closeOnClick className="pointer-coarse:min-h-11">
                                     <AgentAvatar kind={kind} />
                                     {t(agentLabels[kind])}
                                 </DropdownMenuRadioItem>
@@ -230,7 +230,7 @@ function SingleAgentControl({ projectId, comment, assignee, agent, editable, add
                 </DropdownMenuContent>
             </DropdownMenu>
             <Dialog open={editing} onOpenChange={open => { if (!pending) setEditing(open); }}>
-                <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md" finalFocus={trigger}>
+                <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md" finalFocus={() => trigger.current}>
                     <form onSubmit={saveDetails} className="flex flex-col gap-6">
                         <DialogHeader>
                             <DialogTitle>{t("{agent} details", { agent: agent?.label ?? t("Agent") })}</DialogTitle>

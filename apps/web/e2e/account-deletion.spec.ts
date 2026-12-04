@@ -24,6 +24,7 @@ test('confirming an account deletion ends its sessions and opens a fresh account
         await field.fill(uniqueEmail('wrong'));
         await expect(confirm).toBeDisabled();
         await dialog.getByRole('button', { name: 'Cancel' }).click();
+        await expect(dialog).toBeHidden();
         await trigger.click();
         await expect(field).toHaveValue('');
         await field.fill(email);

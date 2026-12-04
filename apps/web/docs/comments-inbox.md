@@ -90,7 +90,7 @@ mutations and accessibility scans; individual assertions retain their usual time
   memory; My work remembers its own, [app shell](app-shell.md)). With no view in the address the remembered one opens and is written there in a layout effect: a page reached
   in the app paints in it, a full load shows the server's list for a moment. A view in the address wins and is not
   remembered ([uier #291](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fuier00000002&comment=comment_d_oxAs9XP_GuQOZ0l9NND); `e2e/comment-board.spec.ts`). Cards move between columns with `@dnd-kit/core`: the whole card drags (its link shows
-  the grab cursor; its selection box and Move keep their presses, as Base UI opens a menu on press), with the
+  the grab cursor; its selection box and Move keep their presses), with the
   mouse after 6 px; on a touch screen a card held 250 ms is armed (`data-hold`) and lifts when the finger then moves more
   than 10 px (`HoldTouchSensor`), so a swipe still scrolls the page and a long press held still (600 ms) selects the card
   instead ([App triage](triage.md#selection)); a dragged card auto-scrolls at
@@ -103,9 +103,8 @@ mutations and accessibility scans; individual assertions retain their usual time
   the check and lands the card there) and roll back on failure.
   Move (⇄) is the keyboard and screen-reader alternative. Pointers drag, so it is visually hidden at rest (`sr-only`,
   no room taken, the drag preview has none) and shows while its card has keyboard focus (`:has(:focus-visible)`) or
-  its menu is open (`data-popup-open`); screen readers always find it. Tab reaches it after the current card's link, and M on
-  a focused card opens it with the first column highlighted (it focuses Move and clicks it, which Base UI treats as
-  a keyboard open). The link says so: `aria-keyshortcuts="M"` and the description "Press M to move it to another
+  its menu is open (`data-open`); screen readers always find it. Tab reaches it after the current card's link, and M on
+  a focused card opens it with the first column highlighted. The link carries `aria-keyshortcuts="M"` and the description "Press M to move it to another
   column.". After a move the card travels to its new column, the focus goes to Move on it there (scrolled into view
   once it has arrived, `motionSettled`) and a status region says "Comment #12 moved to Done."; during a save Move
   stays focusable and offers no other column. The single-pointer

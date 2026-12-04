@@ -92,7 +92,7 @@ async function Advanced({ title, children }: { title: string; children: ReactNod
     return (
         <Collapsible className="flex flex-col gap-2">
             <CollapsibleTrigger render={<Button variant="ghost" size="sm" className="group/advanced h-auto self-start px-0 py-1 text-muted-foreground hover:bg-transparent hover:text-foreground aria-expanded:bg-transparent aria-expanded:text-foreground dark:hover:bg-transparent" />}>
-                <ChevronRightIcon data-icon="inline-start" className="transition-transform group-data-panel-open/advanced:rotate-90" />{t("Advanced:")}{' '}{title}
+                <ChevronRightIcon data-icon="inline-start" className="transition-transform group-data-open/advanced:rotate-90" />{t("Advanced:")}{' '}{title}
             </CollapsibleTrigger>
             <CollapsibleContent className="flex flex-col gap-3">
                 {children}

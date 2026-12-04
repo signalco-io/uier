@@ -251,6 +251,8 @@ export async function startReviewedSite(apiBaseUrl: string) {
         // page clip itself (`<html>` or `<body>` as a scroll box), and a lazy image below the window
         const layout = layouts[url.searchParams.get('layout') ?? ''];
         const sections = sectionCount(url);
+        // The nonce-less marker lets UI SDK use constructed stylesheets under the fixture's CSP.
+        const anchorLayers = url.searchParams.has('host-anchors');
         const policy = label === 'blocked-connect' ? csp.replace(/connect-src [^;]+/, "connect-src 'self'")
             : label === 'blocked-frame' ? csp.replace(/frame-src [^;]+/, "frame-src 'self'") : csp;
         response.writeHead(200, { ...fixture?.headers?.(url), 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': fixture?.csp?.(policy, url) ?? policy });
@@ -263,6 +265,7 @@ export async function startReviewedSite(apiBaseUrl: string) {
 <html lang="en">
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    ${anchorLayers ? '<meta property="csp-nonce">' : ''}
     <title>Reviewed site</title>
     <link rel="stylesheet" href="/host.css?${url.searchParams.toString()}">
     ${fixture?.head?.(url) ?? ''}
@@ -274,7 +277,7 @@ export async function startReviewedSite(apiBaseUrl: string) {
         <p>A page on a site under review. Every plan includes the toolbar.</p>
         ${fixture?.body?.(url) ?? ''}
         ${url.searchParams.has('host-probe') ? '<button id="host-probe" type="button">Host interaction</button><input aria-label="Host input"><script src="/host-probe.js" defer></script>' : ''}
-        ${url.searchParams.has('host-anchors') ? '<div id="anchor-layers"></div><script src="/anchor-layers.js" defer></script>' : ''}
+        ${anchorLayers ? '<div id="anchor-layers"></div><script src="/anchor-layers.js" defer></script>' : ''}
         ${url.searchParams.has('host-menus') ? `<div class="host-menus">
             <div class="host-dropdown">
                 <button id="host-menu-open" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="host-menu">Account</button>

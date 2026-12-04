@@ -133,7 +133,7 @@ export function LocationFilter({ environment, environments, historySources, page
             </PopoverTrigger>
             {/* Environments left, their pages right (stacked on narrow screens); opens in the page search, so typing filters right away */}
             <PopoverContent align="start" className="grid w-[min(40rem,calc(100vw-2rem))] gap-0 p-0 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)]" onKeyDown={moveFocus}
-                initialFocus={searchRef}>
+                initialFocus={() => searchRef.current}>
                 <div role="group" aria-label={t("Environment")} className="flex flex-col border-b p-1 sm:max-h-96 sm:overflow-y-auto sm:border-r sm:border-b-0">
                     <GroupLabel>{t("Environment")}</GroupLabel>
                     <Option selected={!environment || environment === 'all'} icon={<GlobeIcon aria-hidden="true" />} label={t("All environments")}
