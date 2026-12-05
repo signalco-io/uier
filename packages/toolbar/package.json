@@ -202,7 +202,7 @@
         "prosemirror-model": "1.25.13",
         "prosemirror-schema-list": "1.6.1",
         "prosemirror-state": "1.4.4",
-        "prosemirror-transform": "1.12.7",
+        "prosemirror-transform": "1.12.8",
         "prosemirror-view": "1.44.0"
     }
 }
