@@ -417,12 +417,18 @@ gh api -X PUT repos/signalco-io/uier/actions/permissions/workflow \
 ```
 
 Dependencies are kept current by [Renovate](https://github.com/apps/renovate) (installed for the
-`signalco-io` organization; see [`renovate.json`](../renovate.json)). It waits until an npm release is one day
-old - the same `minimumReleaseAge` pnpm enforces on install. Minor, patch, pin, pin-digest, digest and
-lockfile-maintenance updates automerge after the required **`CI OK`** check passes. This applies to
-runtime packages, development dependencies, build/deployment tools, Pulumi providers and GitHub
-Actions. Major upgrades require a maintainer to review and merge; other update types keep automerge
-disabled by default. Renovate uses GitHub's native auto-merge, which enforces the `main` ruleset.
+`signalco-io` organization. See [`renovate.json`](../renovate.json)). The regular update window is
+Monday from midnight to 08:00 Europe/Zagreb time. Renovate batches minor, patch, pin, pin-digest
+and digest updates into a workspace PR and a separate infrastructure PR. The infrastructure batch
+includes the Pulumi CLI and SDK. The workspace batch updates the pnpm version in both projects
+together. Vulnerability alert PRs can open throughout the week.
+
+Renovate waits until an npm release is one day old, matching pnpm's `minimumReleaseAge` on
+install. Minor, patch, pin, pin-digest, digest and lockfile-maintenance updates automerge after the
+required **`CI OK`** check passes. This applies to runtime packages, development dependencies,
+build/deployment tools, Pulumi providers and GitHub Actions. Major upgrades require a maintainer to
+review and merge. Other update types keep automerge disabled by default. Renovate uses GitHub's
+native auto-merge, which enforces the `main` ruleset.
 Every external workflow action is pinned to a full commit SHA with a version comment; Renovate's
 `helpers:pinGitHubActionDigests` keeps those references updated through pull requests.
 
