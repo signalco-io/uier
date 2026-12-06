@@ -4,6 +4,10 @@
         "config:recommended",
         "helpers:pinGitHubActionDigests"
     ],
+    "timezone": "Europe/Zagreb",
+    "schedule": [
+        "* 0-7 * * 1"
+    ],
     "minimumReleaseAge": "1 day",
     "internalChecksFilter": "strict",
     "packageRules": [
@@ -71,7 +75,7 @@
             ]
         },
         {
-            "description": "The Pulumi CLI pinned in pulumi_reusable.yml is released together with the @pulumi/pulumi SDK: update it in the same infra pulumi PR",
+            "description": "Update the Pulumi CLI pinned in pulumi_reusable.yml in the same PR as the infrastructure SDK",
             "matchManagers": [
                 "custom.regex"
             ],
@@ -98,6 +102,18 @@
             ],
             "additionalBranchPrefix": "",
             "semanticCommitScope": "deps"
+        },
+        {
+            "description": "Batch routine updates by branch prefix after assigning infrastructure and shared pnpm updates",
+            "matchUpdateTypes": [
+                "minor",
+                "patch",
+                "pin",
+                "pinDigest",
+                "digest"
+            ],
+            "groupName": "weekly dependencies",
+            "groupSlug": "weekly-dependencies"
         }
     ],
     "customManagers": [
@@ -112,7 +128,6 @@
             ]
         }
     ],
-    "dependencyDashboard": true,
     "prHourlyLimit": 6,
     "platformAutomerge": true,
     "platformCommit": "enabled",
