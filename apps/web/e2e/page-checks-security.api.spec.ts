@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { securityHeaderRules, securityAddress, safeHeaderAddress, headerRequestAddress } from '../../../packages/toolbar/src/checks/lazy/securityRules';
+import { tlsCheckDomain } from '../../../packages/toolbar/src/checks/tlsCheckDomain';
 
 const rules = (headers: Record<string, string> = {}, protocol = 'https:') => Object.fromEntries(securityHeaderRules(new Headers(headers), protocol).map(rule => [rule.id, rule]));
 
@@ -60,4 +61,13 @@ test('header checks never replay action or credential-bearing URLs and displayed
     expect(headerRequestAddress(new URL('https://site.example/page?q=a%20b&review=true&q=a+b&path=%2f%2F'))?.href).toBe('https://site.example/page?q=a%20b&q=a+b&path=%2f%2F');
     expect(securityAddress('https://user:password@site.example/user@example.test/AbCdEfGh12345678/app.js?token=private#private')).toBe('https://site.example/…/…/app.js');
     expect(securityAddress('data:text/javascript,private-script-source')).toBe('data:');
+});
+
+test('the external TLS checker accepts only eligible web hostnames', () => {
+    expect(tlsCheckDomain(new URL('https://user:password@Site.Example.com.:443/page?token=private#private'))).toBe('site.example.com');
+    expect(tlsCheckDomain(new URL('http://site.example.com/'))).toBe('site.example.com');
+    for (const address of ['http://localhost/', 'https://site.localhost/', 'https://site.internal/', 'https://site.test/',
+        'https://127.0.0.1/', 'https://[::1]/', 'https://site.example.com:8443/', 'file://site.example.com/page']) {
+        expect(tlsCheckDomain(new URL(address)), address).toBeUndefined();
+    }
 });

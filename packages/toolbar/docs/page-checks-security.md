@@ -21,8 +21,7 @@ Comparable tools inspect more than a script in the reviewed page can see:
 - [MDN HTTP Observatory](https://developer.mozilla.org/en-US/observatory/docs/tests_and_scoring)
   tests HTTP security mechanisms and explains that suitability depends on the site.
 - [Security Headers' documented report](https://securityheaders.com/api/docs/) includes CSP, HSTS,
-  X-Content-Type-Options, framing, Referrer-Policy and Permissions-Policy. This implementation uses
-  no external scanner, API key or remote classification service.
+  X-Content-Type-Options, framing, Referrer-Policy and Permissions-Policy.
 - [Chrome's security guidance](https://developer.chrome.com/docs/modern-web-guidance/guides/security/security)
   covers CSP, mixed content, cookie settings and framing. DevTools can see network and policy
   violations that an injected page script cannot recover retrospectively.
@@ -31,11 +30,10 @@ Comparable tools inspect more than a script in the reviewed page can see:
   [cannot read Set-Cookie](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie),
   so this tool never infers complete cookie flags from response headers or document.cookie.
 
-We selected observations with page-side evidence. TLS/certificate configuration, server
-vulnerabilities, HttpOnly cookies, third-party/frame storage and sensitive-file exposure are not
-assessed. No directory discovery, source-map downloads, script-body inspection, sensitive-file
-probes, remote scans or extension permissions are added. A recorded map request is not proof that
-its contents are publicly accessible. CSP policy presence is not a bypass-resistance test.
+The security snapshot uses page-side evidence. Its scope excludes server vulnerabilities, HttpOnly
+cookies, third-party and frame storage, directory discovery, source-map downloads, script-body
+inspection and sensitive-file probes. Source-map findings report observed requests. CSP findings
+describe the policy declarations.
 
 ## Page security
 
@@ -44,7 +42,7 @@ never in the background. It makes no requests and does not patch APIs or mutate 
 
 | Check | Evidence and result |
 | --- | --- |
-| Page transport | HTTPS in the current address passes this specific observation; HTTP is a suggestion to review. TLS/certificate details remain untested. |
+| Page transport | HTTPS in the current address passes this observation. HTTP is a suggestion to review. The separate TLS and certificates check measures the public TLS endpoint. |
 | HTTP references on HTTPS | The inspected resource attributes and form targets declare HTTP URLs. This is a suggestion to review; browsers can upgrade or block them, so insecure delivery is not claimed. Ordinary navigation links are excluded. |
 | Cross-origin script integrity | Executable external script tags without a nonempty integrity declaration are suggestions to review. Stable CDN files may support SRI; dynamic scripts may not. Present hashes, CORS and execution are not verified. Inert data-script types are excluded. |
 | Cookie flags | Cookie Store names are shortened with `redactName`. Only exposed boolean Secure and recognized SameSite values are retained. Secure=false is a suggestion to review; other/missing metadata stays a note. Effective metadata does not prove explicit Set-Cookie attributes, cookie purpose or HttpOnly coverage. document.cookie is not used to infer flags. |
@@ -56,6 +54,24 @@ resource timings are inspected. Reaching a bound adds a partial-inspection note.
 a one-second timeout; denial or missing attributes never become clean passes. The snapshot does
 not inspect all CSS, runtime requests, alternate image candidates, frames or closed shadow roots.
 The page's toolbar host and inline thread contents are excluded by the shared node check.
+
+### TLS and certificates
+
+**Check TLS and certificates** asks the [external checker](https://ismywebsitepostquantum.vercel.app/docs)
+to inspect the reviewed site's public hostname on port 443. The inline check is available on HTTP(S)
+pages using their default port with a DNS hostname. Local names, special-use suffixes and IP
+addresses are excluded. The provider verifies public DNS reachability.
+
+The request starts on click and sends the hostname as its sole query parameter. It omits credentials
+and the referrer, rejects redirects, and times out after 12 seconds. The inline report shows the
+negotiated and minimum observed TLS versions, key exchange, site certificate key and the provider's
+certificate chain trust observation. Results stay in the panel's memory and outside the summary
+counts and comment actions. Check again clears the report. Closing or collapsing the panel or
+leaving the page cancels pending work.
+
+**Open external checker** opens a new tab without a referrer and prefills the hostname when eligible.
+It also works as the fallback when the inline request is unavailable, including on sites whose
+`connect-src` blocks the checker.
 
 ## Response headers
 
@@ -105,9 +121,10 @@ have no automatic thread re-check; use a fresh check/controlled observation in t
 
 `page-checks-security.api.spec.ts` covers header value semantics, CSP/meta/report-only boundaries,
 framing precedence, duplicate/oversized policies, referrer fallbacks, action exclusions, review
-parameter removal and address redaction. `page-checks-security.spec.ts` runs on desktop/mobile:
+parameter removal, address redaction and TLS hostname eligibility. `page-checks-security.spec.ts` runs on desktop/mobile:
 no automatic requests, anonymous requests without cookies/referrer/authentication, skipped
 redirects, access refusals, CSP denial, action URLs and pending-request cancellation, privacy-safe comments, Check again reset, HTTPS DOM evidence,
-optional cookie metadata, no value reads or file probes, responsive fit and light/dark accessibility.
+optional cookie metadata, no value reads or file probes, the explicit TLS request and external
+checker fallback, responsive fit and light/dark accessibility.
 The existing consent suite retains inventory, redaction, observation and dismissal coverage;
 toolbar-feature coverage retains hidden/restored panel and guest restrictions.

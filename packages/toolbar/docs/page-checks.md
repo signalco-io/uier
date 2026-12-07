@@ -57,10 +57,10 @@ all optional tools hidden, and the absent audit download.
   another page (after a client-side navigation) says so.
 
 Security and compliance uses the same panel shell, menu, docking, guest name and finding actions.
-Its [security snapshot and response headers](page-checks-security.md) join the retained
+Its [security snapshot, response headers, and TLS and certificate checks](page-checks-security.md) join the
 [consent inventory and observation](page-checks-consent.md). It performs no background storage or
-security work. Response headers require an explicit anonymous request; consent timing requires a
-reviewer-started observation. Unknown results stay notes. It makes no security/compliance verdict
+security work. Response headers and TLS details require the reviewer's request. Consent timing starts
+when the reviewer begins an observation. Unknown results stay notes. It makes no security/compliance verdict
 and never contributes to the site-wide Accessibility/SEO summary. Its entry points keep the stable
 `consent` toolbar feature and panel ID.
 

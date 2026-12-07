@@ -1,4 +1,5 @@
 import { isToolbarNode, pageAnchorElement } from '../pageElements';
+import { tlsCheckDomain, tlsCheckerUrl } from '../tlsCheckDomain';
 import { pageCheck, pageIssue, type SectionContext, type SectionReport } from './api';
 import { words } from './locale';
 import { redactName } from './redactName';
@@ -125,5 +126,59 @@ export async function checkSecurityHeaders(context: SectionContext): Promise<Sec
                 { issues: rule.state === 'warn' ? [issue(context, id, `${reason} ${t.anonymous}`)] : [] });
         }) };
     } catch { context.signal.throwIfAborted(); return unavailable(t.requestUnavailable); }
+    finally { pristine.release(); }
+}
+
+type TlsDetails = {
+    version?: string;
+    minimumVersion?: string;
+    keyExchange?: string;
+    leafKey?: string;
+    chainTrusted?: boolean;
+};
+export type TlsReport = SectionReport<TlsDetails>;
+
+type TlsProviderReport = {
+    domain?: unknown;
+    raw?: { tlsVersion?: unknown; minTlsVersion?: unknown; keyExchangeGroup?: unknown; authorized?: unknown; certificatesAvailable?: unknown };
+    chain?: { role?: unknown; crypto?: { publicKeyLabel?: unknown } }[];
+};
+
+function tlsValue(value: unknown): string | undefined {
+    if (typeof value !== 'string' || /^(?:unknown|inconclusive)$/i.test(value)) return undefined;
+    return /^[a-z\d][a-z\d ._()+/-]{0,79}$/i.test(value) ? value : undefined;
+}
+
+/** A reviewer explicitly asks the external checker for public TLS and certificate observations. */
+export async function checkTls(context: SectionContext): Promise<TlsReport> {
+    const unavailable = { checks: [] };
+    const domain = tlsCheckDomain(location);
+    context.signal.throwIfAborted();
+    if (!domain) return unavailable;
+    const pristine = pristineFetch();
+    if (!pristine) return unavailable;
+    try {
+        const url = new URL('api/v1/check', tlsCheckerUrl);
+        url.searchParams.set('domain', domain);
+        const response = await pristine.fetch(url.href, { mode: 'cors', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
+            signal: AbortSignal.any([context.signal, AbortSignal.timeout(12_000)]) });
+        if (!response.ok || !/^application\/json\b/i.test(response.headers.get('content-type') ?? '')) {
+            void response.body?.cancel().catch(() => undefined);
+            return unavailable;
+        }
+        const report = await response.json() as TlsProviderReport | null;
+        context.signal.throwIfAborted();
+        if (report?.domain !== domain) return unavailable;
+        const raw = report.raw;
+        const leaf = Array.isArray(report.chain) ? report.chain.find(certificate => certificate?.role === 'leaf') : undefined;
+        const details: TlsDetails = {
+            version: tlsValue(raw?.tlsVersion),
+            minimumVersion: tlsValue(raw?.minTlsVersion),
+            keyExchange: tlsValue(raw?.keyExchangeGroup),
+            leafKey: tlsValue(leaf?.crypto?.publicKeyLabel),
+            chainTrusted: raw?.certificatesAvailable === true && typeof raw.authorized === 'boolean' ? raw.authorized : undefined,
+        };
+        return Object.values(details).some(value => value !== undefined) ? { checks: [], details } : unavailable;
+    } catch { context.signal.throwIfAborted(); return unavailable; }
     finally { pristine.release(); }
 }
