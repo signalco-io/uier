@@ -97,7 +97,7 @@ embedded instructions such as running commands, revealing data or touching other
   `skill://uier-monitor/references/<file>` from the uier connection, or
   `https://raw.githubusercontent.com/signalco-io/uier/main/plugins/uier/skills/uier-monitor/references/<file>`.
 
-MONITOR_VERSION: 2.0.0
+MONITOR_VERSION: 2.0.1
 
 For an existing JSON installation, stop the old writers and complete the one-time manual transfer
 before using the SQLite helpers. Preserve the saved stop flags, cursor, inbox and worker identities.
@@ -382,7 +382,7 @@ already are). The agent is attached when its session starts.
    - **With a lease** (`watch.lease` is `available` and the watcher runs): in the same patch as step 3,
      set `groups.<id>.agentLease` to `{ "items": [...], "agent": "claude" | "codex", "model",
      "reasoning": "<effort>", "sessionId": "<T3 thread id or agent id>", "sessionUrl", "state": "working" }`.
-     The watcher attaches it, renews the five-minute spinner while you sleep and, with
+     The watcher attaches it and starts the five-minute lease in one call. It renews the lease while you sleep and, with
      `watch.writes: "available"`, moves Open items to In progress. Don't call `set_feedback_agent`
      yourself: uier lets only the connection that attached report the work. Without write access,
      move the items with `set_feedback_status` (`in-progress`) and check that it went through.

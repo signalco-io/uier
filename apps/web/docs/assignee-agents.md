@@ -63,6 +63,12 @@ author as before. Tests: `agent-replies{,.api}.spec.ts`; the "via" mark's model 
 and [MCP](../../../docs/mcp.md#agents-working-on-feedback).
 
 **Working now (MCP presence).** Attachment and thread status are separate from active execution.
+`set_feedback_agent` can set `startWorking: true` to write the initial lease alongside the
+attachment and the same submission receipt. It leases the exact attachment written by that
+connection. An unchanged attachment starts its lease with a presence-only write. The
+`workingLeaseRequested: true` response field confirms the option even if a replay reads back
+an expired or cleared lease.
+
 `set_feedback_agent_working` (`feedback:assign`) calls `setProjectCommentAgentWorking` with a boolean
 `working` and the attached `sessionId` when present. Only an assignee's attached MCP connection
 and exact session can start, renew or clear its own attachment; another connection or stale session gets `conflict`.
