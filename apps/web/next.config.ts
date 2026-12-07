@@ -109,6 +109,7 @@ const nextConfig: NextConfig = {
     async redirects() {
         return [
             { source: '/security.txt', destination: '/.well-known/security.txt', permanent: true },
+            { source: '/privacy', destination: '/legal/privacy-policy', permanent: true },
             // The workspace's pages moved into one area with tabs (/app/workspace); old links keep working
             ...['users', 'users/:id', 'teams', 'teams/:id', 'clients', 'settings'].map(path => ({
                 source: `/app/${path}`,
@@ -126,19 +127,21 @@ const nextConfig: NextConfig = {
             // Discovery of the MCP server (src/lib/mcp/serverCard.ts): the catalog points to /api/mcp/server-card.
             { source: '/.well-known/ai-catalog.json', destination: '/api/mcp/catalog' }
         ];
-        if (process.env.NODE_ENV !== 'development')
-            return rewrites;
         // `next dev`: the install snippet's /toolbar.js is the toolbar's watch build (`pnpm dev`),
         // never the ignored copy an earlier `pnpm build` left in public/. Its dev loader fetches
         // ./review.js next to itself, and the review script ./audit.js (the Accessibility panel's axe-core).
         return {
-            beforeFiles: [
+            beforeFiles: process.env.NODE_ENV === 'development' ? [
                 { source: '/toolbar.js', destination: `${toolbarDevOrigin}/index.js` },
                 { source: '/review.js', destination: `${toolbarDevOrigin}/review.js` },
                 { source: '/audit.js', destination: `${toolbarDevOrigin}/audit.js` }
-            ],
+            ] : [],
             afterFiles: rewrites,
-            fallback: []
+            fallback: [{
+                source: '/:path((?!api(?:/|$)|app(?:/|$)|proof(?:/|$)|proof-preview(?:/|$)|_next(?:/|$)|_vercel(?:/|$)|\\.well-known(?:/|$)).+)',
+                has: [{ type: 'header', key: 'x-uier-markdown-404', value: '1' }],
+                destination: '/api/markdown/not-found'
+            }]
         };
     },
 };

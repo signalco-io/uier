@@ -142,6 +142,12 @@ test('a coding tool signs in with OAuth, reaches the chosen workspaces, and lose
         const client = new Client({ name: 'e2e-oauth-client', version: '1.0.0' });
         await client.connect(new StreamableHTTPClientTransport(flow.serverUrl, { authProvider: flow.provider }));
         try {
+            const { tools } = await client.listTools();
+            expect(tools).toEqual(expect.arrayContaining([
+                expect.objectContaining({ name: 'list_projects', inputSchema: expect.any(Object) }),
+                expect.objectContaining({ name: 'get_feedback', inputSchema: expect.any(Object) }),
+                expect.objectContaining({ name: 'reply_to_feedback', inputSchema: expect.any(Object) })
+            ]));
             const projects = (await client.callTool({ name: 'list_projects', arguments: { limit: 25 } })).structuredContent as {
                 items: { id: string; name: string; workspace: { id: string; name: string } }[]; actingAs: { credential: string } };
             expect(projects.actingAs.credential).toBe('Laptop agent');

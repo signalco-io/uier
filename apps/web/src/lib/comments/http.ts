@@ -32,6 +32,8 @@ export type RateLimitReason = 'too_fast' | 'page_full';
 export type ApiErrorBody = {
     error: ApiErrorCode;
     message: string;
+    /** A corrective action for a public API client. */
+    resolution?: string;
     /** Only with `rate_limited` */
     reason?: RateLimitReason;
     /**
@@ -70,16 +72,16 @@ export const apiErrors = {
     unavailable: (message: string) => new ApiError(503, 'unavailable', message)
 };
 
-export function errorResponse(error: unknown) {
+export function errorResponse(error: unknown, resolution?: string) {
     if (error instanceof ApiError) {
         const headers = new Headers();
         if (error.retryAfterSeconds !== undefined)
             headers.set('Retry-After', String(error.retryAfterSeconds));
-        return Response.json({ error: error.code, message: error.message, reason: error.reason, usage: error.usage } satisfies ApiErrorBody, { status: error.status, headers });
+        return Response.json({ error: error.code, message: error.message, reason: error.reason, usage: error.usage, resolution } satisfies ApiErrorBody, { status: error.status, headers });
     }
 
     console.error('[comments] Unhandled error', error);
-    return Response.json({ error: 'server_error', message: 'Something went wrong. Please try again later.' } satisfies ApiErrorBody, { status: 500 });
+    return Response.json({ error: 'server_error', message: 'Something went wrong. Please try again later.', resolution } satisfies ApiErrorBody, { status: 500 });
 }
 
 // Host header (with optional port), e.g. uier.io, my-preview.vercel.app, localhost:4004, [::1]:4004

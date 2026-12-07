@@ -40,7 +40,9 @@ export async function SiteFooter() {
                         { label: 'Client feedback', href: KnownPages.ClientFeedback },
                         { label: 'Bug reporting', href: KnownPages.BugReporting },
                         { label: 'Manual acceptance testing', href: KnownPages.UserAcceptanceTesting },
+                        { label: 'Developer tools', href: KnownPages.DeveloperTools },
                         { label: 'REST API reference', href: KnownPages.DeveloperApi },
+                        { label: 'uier MCP server', href: KnownPages.McpServer },
                         { label: 'MCP setup', href: KnownPages.McpGuide },
                         { label: 'Website review checklist', href: KnownPages.ReviewChecklist },
                         { label: 'Bug-report template', href: KnownPages.BugReportTemplate },
@@ -48,12 +50,15 @@ export async function SiteFooter() {
                         { label: 'Open source', href: KnownPages.OpenSource },
                         { label: 'Security', href: KnownPages.Security },
                         { label: 'Brand', href: KnownPages.Brand },
-                        { label: 'GitHub', href: brand.social.github }
+                        { label: 'GitHub', href: brand.social.github },
+                        { label: 'GitHub organization', href: new URL('.', brand.repository).href }
                     ]
                 },
                 {
                     header: 'Contact',
                     ctas: [
+                        { label: 'About uier', href: KnownPages.About },
+                        { label: 'Contact uier', href: KnownPages.Contact },
                         { label: brand.contact.email, href: `mailto:${brand.contact.email}` },
                         { label: 'Report an issue', href: brand.issues }
                     ]

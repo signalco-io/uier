@@ -3,7 +3,7 @@ import { brand } from '@uier/brand';
 import { integrationCatalog } from '../src/lib/integrations/catalog';
 
 const publicPaths = [
-    '/developers/api',
+    '/about', '/contact', '/developers', '/developers/api', '/mcp',
     '/compare/userback', '/compare/ruttl', '/guides/wordpress', '/guides/html', '/guides/react', '/guides/webflow', '/guides/shopify', '/guides/mcp', '/use-cases/client-feedback', '/use-cases/bug-reporting', '/use-cases/user-acceptance-testing',
     '/compare', '/compare/website-feedback-tools', '/compare/bugherd', '/compare/marker-io', '/compare/usersnap', '/compare/pastel',
     '/guides', '/guides/browser-extension', '/guides/client-website-reviews', '/guides/nextjs', '/guides/website-review-checklist', '/guides/website-bug-report-template',
@@ -79,7 +79,19 @@ test('the homepage identifies the website and its actual publisher with connecte
     const website = graph.find(doc => doc['@type'] === 'WebSite');
     const publisher = graph.find(doc => doc['@type'] === 'Organization');
     expect(website).toMatchObject({ name: brand.name, url: brand.url, publisher: { '@id': `${brand.parent.url}/#organization` } });
-    expect(publisher).toMatchObject({ '@id': `${brand.parent.url}/#organization`, name: brand.parent.name, url: brand.parent.url });
+    expect(publisher).toMatchObject({
+        '@id': `${brand.parent.url}/#organization`,
+        name: brand.parent.name,
+        url: brand.parent.url,
+        description: expect.stringContaining(brand.name),
+        contactPoint: {
+            '@type': 'ContactPoint',
+            contactType: 'customer support',
+            email: brand.contact.email,
+            url: `${brand.url}/contact`
+        },
+        address: { '@type': 'PostalAddress', addressCountry: 'HR' }
+    });
     expect(meta(html, 'msvalidate.01')).toBe('16CF0F06FF0F10896508557122F1DA5C');
 });
 

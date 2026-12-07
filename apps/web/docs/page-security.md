@@ -15,6 +15,9 @@ Session identity, recent-sign-in/email-proof checks and browser account menus wa
 before checking expiry or migration deadlines. A prefetched shell must not freeze those clock-based
 authorization decisions. Public integration guides use literal routes and unknown paths receive the framework’s 404.
 Proxy normalizes encoded catalog names to the matching static guide while preserving its page headers.
+An unmatched public page can return a Markdown error with HTTP 404. Proxy validates the request's
+`Accept` preference before enabling the Next fallback rewrite. Real pages and assets resolve first.
+The Markdown fallback does not handle application, API or private proof routes.
 The internal unavailable entries live under `(rest)/(app-errors)`, outside the app's request-language
 layout, so their synchronous `notFound()` fixes HTTP 404 before localized content streams. Proxy still
 uses the same paths and access preflight; pages/actions/APIs retain their own checks. The generic

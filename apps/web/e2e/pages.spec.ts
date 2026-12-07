@@ -71,3 +71,46 @@ test('open source page links the repository, licenses and contribution guide', a
 
 test('security page is accessible', ({ page }) => assertAccessibility(page, '/security'));
 test('open source page is accessible', ({ page }) => assertAccessibility(page, '/open-source'));
+
+test('about identifies the operator and documents the project', async ({ page }) => {
+    const response = await page.goto('/about');
+    expect(response?.status()).toBe(200);
+    await expect(page).toHaveTitle(`About uier · ${brand.name}`);
+    const main = page.getByRole('main');
+    await expect(main.getByRole('heading', { level: 1, name: 'About uier' })).toBeVisible();
+    await expect(main).toContainText('Aleksandar Toplek operates and funds uier from Croatia');
+    await expect(main.getByRole('link', { name: 'signalco project' })).toHaveAttribute('href', brand.parent.url);
+    await expect(main.getByRole('link', { name: 'contact page' })).toHaveAttribute('href', '/contact');
+    await expect(main.getByRole('link', { name: 'privacy policy' })).toHaveAttribute('href', '/legal/privacy-policy');
+    expect((await main.innerText()).trim().length).toBeGreaterThanOrEqual(500);
+});
+
+test('contact gives visitors a direct route for each request', async ({ page }) => {
+    const response = await page.goto('/contact');
+    expect(response?.status()).toBe(200);
+    await expect(page).toHaveTitle(`Contact uier · ${brand.name}`);
+    const main = page.getByRole('main');
+    await expect(main.getByRole('heading', { level: 1, name: 'Contact uier' })).toBeVisible();
+    for (const address of Object.values(brand.contact)) {
+        await expect(main.getByRole('link', { name: address })).toHaveAttribute('href', `mailto:${address}`);
+    }
+    await expect(main.getByRole('link', { name: 'GitHub issues' })).toHaveAttribute('href', brand.issues);
+    expect((await main.innerText()).trim().length).toBeGreaterThanOrEqual(500);
+});
+
+test('the short privacy URL leads to the canonical policy', async ({ page, request }) => {
+    const redirect = await request.get('/privacy', { maxRedirects: 0 });
+    expect(redirect.status()).toBe(308);
+    expect(new URL(redirect.headers().location!, redirect.url()).pathname).toBe('/legal/privacy-policy');
+    const response = await page.goto('/privacy');
+    expect(response?.status()).toBe(200);
+    const main = page.getByRole('main');
+    await expect(main.getByRole('heading', { level: 1, name: 'Privacy policy' })).toBeVisible();
+    expect((await main.innerText()).trim().length).toBeGreaterThanOrEqual(500);
+});
+
+test('about is accessible', ({ page }) => assertAccessibility(page, '/about'));
+test('contact is accessible', ({ page }) => assertAccessibility(page, '/contact'));
+
+test('developer tools is accessible', ({ page }) => assertAccessibility(page, '/developers'));
+test('the MCP server page is accessible', ({ page }) => assertAccessibility(page, '/mcp'));

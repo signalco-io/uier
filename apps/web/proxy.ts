@@ -10,12 +10,16 @@ import { appPageAccess } from './src/lib/app/pageAccess';
 import { cookieNames, readMigratingCookie } from './src/lib/cookieNames';
 import { proofPreviewOrigin } from './src/lib/proofs/previewOrigin';
 import { isIntegrationCatalogKey } from './src/lib/integrations/catalog';
+import { landingMarkdown, markdownContentType, preferredSiteMediaType } from './src/lib/siteMarkdown';
 
 /** App pages that work signed out */
 const publicAppPaths = ['/app/sign-in', '/app/invitation', '/app/connect/error'];
 // OAuth routes strip transient codes and states themselves, including when the session expired.
 const integrationReturns = new Set(['/app/notion/callback', '/app/github/setup', '/app/github/callback',
     '/app/linear/callback', '/app/slack/callback', '/app/azure-devops/callback']);
+const markdownNotFoundHeader = 'x-uier-markdown-404';
+const publicDocumentPath = /^(?!\/(?:api|_next|_vercel|\.well-known|proof-preview)(?:\/|$))/;
+const negotiatedHeaders = { 'Vary': 'Accept', 'Cache-Control': 'no-store' };
 
 /**
  * Signed-out visitors of an app page go to sign in, and come back to the same page afterwards
@@ -37,6 +41,8 @@ export async function proxy(request: NextRequest) {
     const proofPage = pathname.startsWith('/proof/');
     const extensionDemo = pathname === KnownPages.ExtensionDemo;
     const bridge = pathname === '/review-verification' || pathname === '/review-session' || pathname === '/extension-verification';
+    const publicDocument = !appPage && !proofPage && !bridge && publicDocumentPath.test(pathname)
+        && (request.method === 'GET' || request.method === 'HEAD');
     const nonce = appPage || proofPage || pathname === '/review-verification' || pathname === '/extension-verification' ? randomBytes(16).toString('base64') : undefined;
     const development = process.env.NODE_ENV === 'development';
     const preview = process.env.UIER_DEPLOYMENT_ENV === 'preview';
@@ -61,6 +67,7 @@ export async function proxy(request: NextRequest) {
         ? siteIconContentSecurityPolicy
         : policy.find(header => header.key === 'Content-Security-Policy')!.value;
     const requestHeaders = new Headers(request.headers);
+    requestHeaders.delete(markdownNotFoundHeader);
     // Never trust a client-supplied nonce or policy. Next extracts the nonce from the forwarded CSP.
     requestHeaders.delete('x-uier-project-link');
     if (/^\/app\/(projects|review)\//.test(pathname))
@@ -71,6 +78,7 @@ export async function proxy(request: NextRequest) {
     const finish = (response: NextResponse) => {
         for (const { key, value } of policy) response.headers.set(key, value);
         response.headers.set('Content-Security-Policy', csp);
+        if (pathname === KnownPages.Landing) response.headers.append('Link', '</llms.txt>; rel="describedby"');
         if (bridge || nonce || extensionDemo) response.headers.set('Cache-Control', 'no-store');
         if (extensionDemo || proofPage) response.headers.set('X-Robots-Tag', 'noindex');
         if (proofPage) response.headers.set('Referrer-Policy', 'no-referrer');
@@ -104,6 +112,29 @@ export async function proxy(request: NextRequest) {
     // An HTTP redirect here would replace flight data without updating the client's route.
     if (request.headers.has('rsc') || request.headers.has('next-action')
         || request.headers.get('accept')?.includes('text/x-component')) return finish(next());
+    if (publicDocument) {
+        const preferred = preferredSiteMediaType(request.headers.get('accept'));
+        if (pathname === KnownPages.Landing) {
+            if (preferred === 'text/markdown') {
+                return finish(new NextResponse(request.method === 'HEAD' ? null : landingMarkdown, {
+                    headers: { ...negotiatedHeaders, 'Content-Type': markdownContentType }
+                }));
+            }
+            if (!preferred) {
+                return finish(new NextResponse(request.method === 'HEAD' ? null : 'Available content types are text/html and text/markdown.\n', {
+                    status: 406,
+                    headers: { ...negotiatedHeaders, 'Content-Type': 'text/plain; charset=utf-8' }
+                }));
+            }
+            // Next owns Vary on HTML, so shared caches must revalidate before reusing this representation.
+            const response = next();
+            response.headers.set('Cache-Control', 'no-cache');
+            return finish(response);
+        } else if (preferred === 'text/markdown') {
+            // The late rewrite applies only if Next cannot find a page or asset for the request.
+            requestHeaders.set(markdownNotFoundHeader, '1');
+        }
+    }
     if (!appPage || integrationReturns.has(pathname) || (pathname !== KnownPages.AppSignIn && publicAppPaths.some(path => pathname === path || pathname.startsWith(`${path}/`))))
         return finish(next());
     if (pathname.endsWith('/screenshot')) return finish(next());

@@ -14,7 +14,9 @@ test('create an API token, use it in Scalar and revoke it', async ({ page, brows
     });
     expect(feedback.status()).toBe(201);
     const { id } = await feedback.json();
-    await page.goto('/app/account/api-tokens');
+    await page.goto('/developers');
+    await page.getByRole('link', { name: 'Create an API token' }).click();
+    await expect(page).toHaveURL(/\/app\/account\/api-tokens$/);
     await page.getByLabel('Token label').fill('Report sync');
     await page.getByRole('checkbox', { name: 'API project' }).check();
     await page.getByRole('checkbox', { name: 'Reply to feedback', exact: true }).check();
@@ -28,10 +30,6 @@ test('create an API token, use it in Scalar and revoke it', async ({ page, brows
     const docs = await browser.newPage({ baseURL, viewport: page.viewportSize() });
     try {
         await docs.goto('/developers/api');
-        const spec = await (await request.get('/api/v1/openapi.json')).json();
-        expect(spec.openapi).toBe('3.0.3');
-        expect(Object.values<Record<string, { operationId: string }>>(spec.paths).flatMap(path =>
-            Object.values(path).map(op => op.operationId)).sort()).toEqual(['getFeedback', 'listFeedback', 'listProjects', 'listStatuses', 'reply', 'updateStatus']);
         const field = docs.getByRole('textbox', { name: 'Bearer Token' });
         await field.fill(token);
         await field.press('Tab');
@@ -40,6 +38,7 @@ test('create an API token, use it in Scalar and revoke it', async ({ page, brows
         await docs.getByRole('button', { name: /Send get request to/ }).click();
         const response = await result;
         expect(response.status()).toBe(200);
+        expect(response.headers()).toMatchObject({ 'ratelimit-policy': '"rest-token";q=120;w=60', 'ratelimit': expect.stringMatching(/^"rest-token";a=119;w=\d+$/) });
         expect(await response.json()).toEqual({ items: [{ id: project, name: 'API project' }] });
         await docs.reload();
         await expect(field).toHaveValue('');

@@ -15,7 +15,7 @@ import { restScopes } from '../src/lib/mcp/scopes';
 import { proofStore } from '../src/lib/proofs/store';
 import { authorizeProofThread } from '../src/lib/proofs/threadAccess';
 import * as api from '../src/lib/rest/api';
-import { apiRequestLimit, responses } from '../src/lib/rest/contract';
+import { apiRateLimitPolicy, apiRequestLimit, responses } from '../src/lib/rest/contract';
 import { memberActor } from '../src/lib/review/actor';
 import { createProjectComment, getProjectComment, replyToProjectComment, setProjectCommentPrivate } from '../src/lib/review/comments';
 import { sendReviewSession, startReviewSession } from '../src/lib/review/reviewSessions';
@@ -52,6 +52,41 @@ function request(token = '', options: { query?: string; method?: string; body?: 
         method: options.method ?? 'GET', headers, body: JSON.stringify(options.body)
     });
 }
+
+test('REST routes expose JSON errors, least-privilege requirements and the static token policy', async ({ request }) => {
+    for (const path of ['/api', '/api/v1', '/api/v1/unknown-collection', '/api/v1/projects/missing/unknown-operation']) {
+        const missing = await request.get(path, { headers: { Accept: 'application/json' } });
+        expect(missing.status()).toBe(404);
+        expect(missing.headers()).toMatchObject({ 'content-type': expect.stringMatching(/^application\/json/), 'cache-control': 'no-store' });
+        expect(await missing.json()).toMatchObject({ error: 'not_found', message: expect.any(String), resolution: expect.stringContaining('/api/v1/openapi.json') });
+    }
+    expect((await request.post('/api/v1/unknown-collection')).status()).toBe(404);
+    const denied = await request.get('/api/v1/projects', { headers: { Accept: 'application/json' } });
+    expect(denied.status()).toBe(401);
+    expect(denied.headers()).toMatchObject({ 'content-type': expect.stringMatching(/^application\/json/),
+        'cache-control': 'private, no-store', 'www-authenticate': expect.stringContaining('Bearer'), 'ratelimit-policy': apiRateLimitPolicy });
+    expect(denied.headers()['ratelimit']).toBeUndefined();
+    expect(await denied.json()).toMatchObject({ error: 'sign_in_required', message: expect.any(String), resolution: expect.stringContaining('Authorization: Bearer') });
+
+    const descriptor = await request.get('/api/v1/openapi.json');
+    expect(descriptor.status()).toBe(200);
+    const document = await descriptor.json();
+    expect(document.openapi).toBe('3.1.1');
+    expect(document.externalDocs.url).toBe('https://uier.io/developers/api#deprecation-policy');
+    expect(document.components.securitySchemes.bearerAuth).toMatchObject({ type: 'http', scheme: 'bearer' });
+    const operations = Object.values<Record<string, { operationId: string; security: unknown }>>(document.paths).flatMap(path => Object.values(path));
+    expect(Object.fromEntries(operations.map(operation => [operation.operationId, operation.security]))).toEqual({
+        listProjects: [{ bearerAuth: ['feedback:read'] }],
+        listStatuses: [{ bearerAuth: ['feedback:read'] }],
+        listFeedback: [{ bearerAuth: ['feedback:read'] }],
+        getFeedback: [{ bearerAuth: ['feedback:read'] }],
+        reply: [{ bearerAuth: ['feedback:reply'] }],
+        updateStatus: [{ bearerAuth: ['feedback:status'] }]
+    });
+    expect(document.paths['/projects'].get.responses['429'].headers).toHaveProperty('Retry-After');
+    expect(document.paths['/projects'].get.responses['200'].headers).toHaveProperty('RateLimit');
+    expect(document.components.schemas.Error.required).toEqual(['error', 'message', 'resolution']);
+});
 
 test('a review publishes one REST page at Send and protects held direct reads and writes', async () => {
     const f = await fixture();
@@ -125,9 +160,17 @@ test('paging, private feedback and membership changes respect current permission
     const one = await list(), two = await list('&before=' + encodeURIComponent(one.next!));
     expect([...one.items, ...two.items].map(item => item.id).sort()).toEqual([first.id, second.id].sort());
     expect(two.next).toBeNull();
-    expect((await api.listFeedback(request(token, { query: '?limit=101' }), input)).status).toBe(400);
-    expect((await api.getFeedback(request(token), params(f.project.id, hidden.id))).status).toBe(404);
-    expect((await api.reply(request(token, { method: 'POST', body: { text: 'Reply' }, key: randomUUID() }), input)).status).toBe(403);
+    const invalid = await api.listFeedback(request(token, { query: '?limit=101' }), input);
+    expect(invalid.status).toBe(400);
+    expect(await invalid.json()).toMatchObject({ error: 'invalid_request', resolution: expect.any(String) });
+    const inaccessible = await api.getFeedback(request(token), params(f.project.id, hidden.id));
+    expect(inaccessible.status).toBe(404);
+    expect(await inaccessible.json()).toMatchObject({ error: 'not_found', resolution: expect.any(String) });
+    const denied = await api.reply(request(token, { method: 'POST', body: { text: 'Reply' }, key: randomUUID() }), input);
+    expect(denied.status).toBe(403);
+    expect(denied.headers.get('www-authenticate')).toContain('error="insufficient_scope", scope="feedback:reply"');
+    expect(denied.headers.get('ratelimit')).toMatch(/^"rest-token";a=\d+;w=\d+$/);
+    expect(await denied.json()).toMatchObject({ error: 'forbidden', message: expect.stringContaining('feedback:reply'), resolution: expect.any(String) });
     const saved = (await store.get(member.pk, member.id))!;
     await store.replace({ ...member, projects: [] }, saved.etag);
     expect((await api.getFeedback(request(token), input)).status).toBe(404);
@@ -174,18 +217,27 @@ test('retries commit one named reply and preserve subsequent workflow changes', 
     expect((await reply('Revoked', randomUUID())).status).toBe(401);
 });
 
-test('REST rate limits return a retry time and leave a second token usable', async () => {
+test('REST quota headers reflect concurrent requests, exhaustion, the next window and token isolation', async () => {
     const f = await fixture();
     const read = (token: string) => api.listProjects(request(token), params());
-    const now = Date.now();
+    let now = Math.floor(Date.now() / 60_000) * 60_000 + 18_000;
     const clock = mock.method(Date, 'now', () => now);
     try {
-        for (let i = 0; i < apiRequestLimit; i++) expect((await read(f.token)).status).toBe(200);
+        const accepted = await Promise.all(Array.from({ length: apiRequestLimit }, () => read(f.token)));
+        expect(accepted.map(response => response.status)).toEqual(Array<number>(apiRequestLimit).fill(200));
+        expect(accepted.map(response => response.headers.get('ratelimit')).sort()).toEqual(
+            Array.from({ length: apiRequestLimit }, (_, remaining) => `"rest-token";a=${remaining};w=42`).sort()
+        );
         const limited = await read(f.token);
         expect(limited.status).toBe(429);
-        expect(Number(limited.headers.get('retry-after'))).toBeGreaterThan(0);
+        expect(limited.headers.get('ratelimit-policy')).toBe(apiRateLimitPolicy);
+        expect(limited.headers.get('ratelimit')).toBe('"rest-token";a=0;w=42');
+        expect(limited.headers.get('retry-after')).toBe('42');
+        expect(await limited.json()).toMatchObject({ error: 'rate_limited', resolution: expect.stringContaining('Retry-After') });
         const other = await createMcpCredential(f.context, f.grant, 'rest');
-        expect((await read(other.token)).status).toBe(200);
+        expect((await read(other.token)).headers.get('ratelimit')).toBe(`"rest-token";a=${apiRequestLimit - 1};w=42`);
+        now += 42_000;
+        expect((await read(f.token)).headers.get('ratelimit')).toBe(`"rest-token";a=${apiRequestLimit - 1};w=60`);
     } finally { clock.mock.restore(); }
 });
 

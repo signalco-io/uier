@@ -59,7 +59,8 @@ OAuth rules (`src/lib/mcp/oauth/`, `app/api/oauth/`):
   Public JSON, `Access-Control-Allow-Origin: *`, five-minute cache. No root protected-resource document,
   no OpenID configuration. Every 401 from `handleMcp` carries the RFC 9728 challenge
   (`bearerChallenge`): `resource_metadata`, `scope="feedback:read"`, and `error="invalid_token"` when a
-  token was presented.
+  token was presented. The signed-in browser OAuth test uses an SDK client to verify `tools/list`
+  over the running endpoint and checks that a write outside the grant starts scope approval.
 - The issuer is the `appBaseUrl()` origin. The resource is exactly `<origin>/api/mcp`, compared with
   `isMcpResource`, never by prefix; tokens are accepted only for it and never forwarded.
 - `app/api/oauth/{authorize,token,register,revoke}` run through `oauthEndpoint` (RFC 6749 JSON errors,
