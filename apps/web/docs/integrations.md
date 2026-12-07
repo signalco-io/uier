@@ -76,7 +76,8 @@ setting for GitHub, Linear, Azure DevOps and Notion. Notion requires a mapped St
 shares the outbound lease and authority boundary; provider writes are prohibited. Recheck current
 source/version, visibility, destination, toggle and admin before conditionally updating activity,
 notifications and the source marker together. Pending uier edits win; polling never acknowledges
-outbound progress or recreates external objects. Slack has no task-status sync.
+outbound progress or recreates external objects. An unchanged provider cursor skips its replacement.
+Slack has no task-status sync.
 
 `src/lib/integrations/` owns the shared outbox and delivery protocol described in
 [`docs/integrations.md`](../../../docs/integrations.md). Every eligible non-public project mutation
@@ -123,7 +124,8 @@ appear in DTOs. Do not map provider identities to members, infer deletion from l
 blindly resend uncertain creates. Commit incoming status/replies together after the source,
 toggle, binding, destination and admin checks; keep verification-state semantics intact.
 Slack history needs an explicit optional-scope reconnect; Notion needs read/insert comment
-capabilities.
+capabilities. Slack reply polls checkpoint the ledger when the page cursor or original-check offset
+moves. Reply imports and the shared lease still run when both values stay the same.
 
 Slack replies also arrive through the Events API. `slack/events.ts` (route
 `app/api/integrations/slack/events`) verifies Slack's `v0` signature over the raw body with

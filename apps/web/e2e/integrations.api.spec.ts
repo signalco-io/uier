@@ -280,6 +280,15 @@ test('status scan rotates beyond 100 rows and can apply the result of its last b
     const candidate = (await isolated.query<IntegrationSync>({ type: 'github-sync', pk: initial.pk, where: { status: 'accepted' }, limit: 1 }))[0]!;
     await processIntegrationDelivery(candidate, baseUrl, lastRead, { statusOnly: true, maxCalls: 1 });
     expect((await f.comments.get(f.source.domain, f.source.id))!.comment.resolved).toBe(true);
+
+    const emptyScan: AppStore = { ...isolated, async query<T extends AppDoc>(query: DocQuery<T['type']>) {
+        return query.type === 'github-sync' ? [] : isolated.query<T>(query);
+    } };
+    expect((await pollIntegrationStatuses(baseUrl, target, { store: emptyScan })).checked).toBe(0);
+    const reset = (await isolated.get<AppDoc & { afterId?: string }>('integration-status', 'github'))!;
+    expect(reset.doc.afterId).toBeUndefined();
+    expect((await pollIntegrationStatuses(baseUrl, target, { store: emptyScan })).checked).toBe(0);
+    expect((await isolated.get('integration-status', 'github'))!.etag).toBe(reset.etag);
 });
 
 test('partial provider fan-out survives failure and replay without acknowledging early or duplicating work', async () => {

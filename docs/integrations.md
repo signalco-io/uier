@@ -131,8 +131,9 @@ status to be adopted on the next eligible poll, including on copies sent before 
 Polling shares the outbound ledger lease, authority checks, provider budgets and timeouts. A durable
 per-provider id cursor rotates through at most 100 accepted ledgers per turn; reads receive at most
 one quarter of the provider's call/time allowance (20 calls and 30 seconds maximum). Large queues,
-provider limits and cron delays can take multiple runs. Missing, retired, scrubbed and uncertain
-copies are never recreated by polling. Poll failures retain outbound progress and bounded diagnostic
+provider limits and cron delays can take multiple runs. The cursor is replaced only when its saved
+position changes. Missing, retired, scrubbed and uncertain copies are never recreated by polling.
+Poll failures retain outbound progress and bounded diagnostic
 codes in `statusSyncCode`/`statusCheckedAt`; they retry on a later cursor cycle.
 
 Before applying a result, recheck the current binding, toggle, enabled state, connecting admin,
@@ -168,6 +169,8 @@ Notion discussions are not deleted. A batch fills the available thread capacity 
 edits and deletions of existing imports continue when the thread is full. Source
 edits win races; toggle, privacy, destination, binding or admin changes discard in-flight imports.
 Imported status and replies commit together with activity, notifications and source sync markers.
+Slack saves reply-scan progress when its page cursor or original-check offset changes. Polls with
+unchanged progress still import edits and deletions under the same lease.
 A reply keeps a stable identity for its external target across mapping changes. Own copies and
 same-provider imports are filtered to prevent loops; other connected providers receive later source
 changes. Edits create activity, while only new replies create reply notifications.

@@ -23,7 +23,8 @@ export class ReplySyncError extends Error {
 }
 
 /** One bounded page plus a rotating check of known originals catches edits/deletions off that page. */
-export async function readNativeReplies(context: IntegrationDeliveryContext, saved: ReplyCopies, io: Pick<ReplyTransport, 'target' | 'list' | 'get'>, persist: () => Promise<void>) {
+export async function readNativeReplies(context: IntegrationDeliveryContext, saved: ReplyCopies, io: Pick<ReplyTransport, 'target' | 'list' | 'get'>,
+    persist: (progressChanged: boolean) => Promise<void>) {
     if (!context.connection.replySync?.enabled || !context.statusOnly) return;
     const page = await io.list(saved.scanCursor);
     if (page.items.length > 50 || (page.next && (page.next === saved.scanCursor || page.next.length > 2000))) throw new ReplySyncError('invalid_reply_page');
@@ -37,9 +38,11 @@ export async function readNativeReplies(context: IntegrationDeliveryContext, sav
         if (current && !current.own) await context.receiveReplies?.([{ ...current, target: io.target }]);
         else if (!current) await context.receiveReplies?.([{ id: original.externalId, target: io.target, text: '', authorId: 'deleted', authorName: '', createdAt: original.createdAt, deleted: true }]);
     }
+    const checkOffset = originals.length ? (offset + 3) % originals.length : 0;
+    const progressChanged = saved.scanCursor !== page.next || (saved.checkOffset ?? 0) !== checkOffset;
     saved.scanCursor = page.next;
-    saved.checkOffset = originals.length ? (offset + 3) % originals.length : 0;
-    await persist();
+    saved.checkOffset = checkOffset;
+    await persist(progressChanged);
 }
 
 /** Reconcile an uncertain create before the provider's normal attempt handling. Never blindly resend. */

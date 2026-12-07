@@ -2,8 +2,8 @@ import type { FeedbackContext } from '@uier/toolbar/feedback-context';
 import { setIntegrationGroupSessions, setIntegrationReplySync } from '../src/lib/integrations/connection';
 import { createHmac, randomUUID } from 'node:crypto';
 import { expect, test as base } from '@playwright/test';
-import { memberId, projectRefPk, userPk, workspacePk, type DbMember, type DbProject, type DbProjectRef, type DbUser, type DbWorkspace } from '../src/lib/app/model';
-import { getAppStore, updateDoc } from '../src/lib/app/store';
+import { memberId, projectRefPk, userPk, workspacePk, type AppDoc, type DbMember, type DbProject, type DbProjectRef, type DbUser, type DbWorkspace } from '../src/lib/app/model';
+import { getAppStore, updateDoc, type AppStore } from '../src/lib/app/store';
 import { findOrCreateUser } from '../src/lib/app/users';
 import { recordingUploadDocumentId, screenshotDocumentId, type DbComment, type DbCommentRecording, type DbScreenshot } from '../src/lib/db/schema';
 import { getRecordingBlobs, recordingNames } from '../src/lib/recordings/blobStore';
@@ -730,11 +730,30 @@ test('native reply sync upgrades Slack scopes explicitly, syncs thread replies a
     await change(f, { thread: { items: (await source(f)).thread.items.filter(item => item.id !== reply.id) } });
     current = await dispatch(f); expect(slack.messages.has(`${root.channelId}:${copy.ts}`)).toBe(false);
     const ts = (Date.now() / 1000 + 0.01).toFixed(6); slack.human(root.channelId, ts, root.ts, 'Human Slack reply');
-    const poll = () => processIntegrationDelivery(current, baseUrl, slackAdapter, { statusOnly: true });
+    let replacements = 0;
+    const store: AppStore = { ...f.store, replace<T extends AppDoc>(doc: T, etag: string) {
+        if (doc.type === 'slack-sync') replacements++;
+        return f.store.replace(doc, etag);
+    } };
+    const poll = async (expected = 2) => {
+        replacements = 0;
+        await processIntegrationDelivery(current, baseUrl, slackAdapter, { statusOnly: true, store });
+        expect(replacements).toBe(expected);
+    };
     await poll(); expect((await source(f)).thread.items.at(-1)!.text).toBe('Human Slack reply');
     current = await dispatch(f); expect([...slack.messages.values()].filter(message => message.threadTs === root.ts)).toHaveLength(1);
     slack.messages.get(`${root.channelId}:${ts}`)!.payload.text = 'Edited in Slack'; await poll(); expect((await source(f)).thread.items.at(-1)!.text).toBe('Edited in Slack');
     current = await dispatch(f); slack.messages.delete(`${root.channelId}:${ts}`); await poll(); expect((await source(f)).thread.items.at(-1)!.deletedAt).toBeTruthy();
+    current = await dispatch(f);
+    for (let index = 0; index < 50; index++) {
+        const ts = (Number(root.ts) + index + 1).toFixed(6);
+        slack.messages.set(`${root.channelId}:${ts}`, { channel: root.channelId, ts, owner: slack.botId,
+            threadTs: root.ts, payload: { text: 'App-owned message' } });
+    }
+    await poll(3);
+    expect(state(await ledger(f)).root?.replySync?.scanCursor).toBe('50');
+    await poll(3);
+    expect(state(await ledger(f)).root?.replySync?.scanCursor).toBeUndefined();
 });
 
 test('Events API imports Slack thread replies at once and uier replies reach Slack without the worker', async ({ slack }) => {

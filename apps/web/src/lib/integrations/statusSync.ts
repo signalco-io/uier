@@ -25,6 +25,6 @@ export async function pollIntegrationStatuses(baseUrl: string, adapter: Integrat
         afterId = row.id; checked++;
     }
     if (checked === rows.length && rows.length < 100) afterId = undefined;
-    await updateDoc<StatusCursor>(pk, id, current => ({ ...current, afterId }), store);
+    if (afterId !== cursor.afterId) await updateDoc<StatusCursor>(pk, id, current => ({ ...current, afterId }), store);
     return { checked, calls };
 }
