@@ -8,7 +8,7 @@ import { reflowSections } from './ReflowSection';
 import { screenReaderSections } from './ScreenReaderSection';
 import { sharingSections } from './SharingSection';
 import { structuredDataSections } from './StructuredDataSection';
-import { consentSnapshot, consentObservation, securitySnapshot, securityHeaders } from '../SecurityPanel';
+import { consentSnapshot, consentObservation, securitySnapshot, securityHeaders, securityTls } from '../SecurityPanel';
 import type { SectionDefinition } from './sections';
 
 /**
@@ -16,6 +16,6 @@ import type { SectionDefinition } from './sections';
  * file lists its own definitions, so adding one changes only that file.
  */
 export const sectionDefinitions: readonly SectionDefinition[] = [
-    consentSnapshot, consentObservation, securitySnapshot, securityHeaders, ...pageExtrasSections, ...sharingSections, ...structuredDataSections, ...crawlerSections, ...aiSearchSections,
+    consentSnapshot, consentObservation, securitySnapshot, securityHeaders, securityTls, ...pageExtrasSections, ...sharingSections, ...structuredDataSections, ...crawlerSections, ...aiSearchSections,
     ...keyboardSections, ...screenReaderSections, ...altTextSections, ...reflowSections, ...motionSections
 ];

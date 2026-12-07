@@ -47,6 +47,8 @@ test('security evidence, explicit anonymous headers, privacy and quick comments 
     const panel = await openPanel(page);
     expect(anonymous).toEqual([]);
     await showChecksTab(panel, 'security');
+    await expect(panel.locator('[data-uier-tls-checker]')).toHaveAttribute('href', 'https://ismywebsitepostquantum.vercel.app/');
+    await expect(panel.locator('[data-uier-tls-run]')).toHaveCount(0);
     await expect(row(panel, 'https')).toHaveAttribute('data-uier-check-state', 'warn');
     await expect(row(panel, 'sensitive-files')).toHaveAttribute('data-uier-check-state', 'none');
     await expect(row(panel, 'script-integrity')).toHaveAttribute('data-uier-check-state', 'warn');
@@ -78,6 +80,61 @@ test('security evidence, explicit anonymous headers, privacy and quick comments 
         await animationsFinished(panel);
         await expectNoAxeViolations(page, { include: ['#uier-toolbar'] });
     }
+    expect(await panel.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+});
+
+test('public TLS results require a click and leave an external link when unavailable', async ({ page, baseURL }) => {
+    const domain = 'tls-review.example.com';
+    const origin = `https://${domain}`;
+    const checker = 'https://ismywebsitepostquantum.vercel.app';
+    const requestUrl = `${checker}/api/v1/check?domain=${domain}`;
+    let runs = 0;
+    await page.route(`${origin}/**`, async route => {
+        const url = new URL(route.request().url());
+        if (route.request().isNavigationRequest()) return route.fulfill({ contentType: 'text/html', body:
+            '<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>TLS fixture</title></head><body><h1>TLS fixture</h1><script src="/toolbar.js" data-uier-mode="showcase"></script></body></html>' });
+        const response = await route.fetch({ url: new URL(url.pathname + url.search, baseURL).href });
+        return route.fulfill({ response });
+    });
+    await page.context().addCookies([{ url: checker, name: 'checker-session', value: 'private' }]);
+    await page.route(`${checker}/**`, async route => {
+        runs++;
+        const request = route.request();
+        expect(request.method()).toBe('GET');
+        expect(request.url()).toBe(requestUrl);
+        const headers = await request.allHeaders();
+        expect(headers.cookie).toBeUndefined();
+        expect(headers.authorization).toBeUndefined();
+        expect(headers.referer).toBeUndefined();
+        const cors = { 'Access-Control-Allow-Origin': '*' };
+        if (runs > 1) return route.fulfill({ status: 429, headers: cors });
+        return route.fulfill({ headers: cors, json: {
+            domain,
+            raw: { tlsVersion: 'TLSv1.3', minTlsVersion: 'TLSv1.2', keyExchangeGroup: 'X25519MLKEM768', authorized: true, certificatesAvailable: true },
+            chain: [{ role: 'leaf', crypto: { publicKeyLabel: 'RSA-2048' } }],
+        } });
+    });
+    await page.goto(`${origin}/review/private-path?token=private-token#private-fragment`);
+    const panel = await openPanel(page);
+    await showChecksTab(panel, 'security');
+    expect(runs).toBe(0);
+    const report = section(panel, 'tls');
+    const run = report.locator('[data-uier-tls-run]');
+    const link = report.locator('[data-uier-tls-checker]');
+    await expect(link).toHaveAttribute('href', `${checker}/${domain}`);
+    await expect(link).toHaveAttribute('rel', /\bnoreferrer\b/);
+    await run.click();
+    await expect(report.locator('dd')).toHaveText(['TLSv1.3', 'TLSv1.2', 'X25519MLKEM768', 'RSA-2048', 'Trusted by checker']);
+    await animationsFinished(panel);
+    await expectNoAxeViolations(page, { include: ['#uier-toolbar'] });
+    await panel.getByRole('button', { name: 'Check again', exact: true }).click();
+    await expect(report.locator('dd')).toHaveCount(0);
+    expect(runs).toBe(1);
+    await run.click();
+    await expect(report).toContainText('The inline check is unavailable.');
+    await expect(report.locator('dd')).toHaveCount(0);
+    await expect(link).toBeVisible();
+    expect(runs).toBe(2);
     expect(await panel.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
 });
 
