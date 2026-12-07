@@ -11,6 +11,9 @@ website-review checklist and copyable bug-report template
 ([guides](guides.md)). Use the existing `ContentPage` and guide components, snippet generator,
 metadata and social-card helpers; add public routes to SEO, card and footer checks. `SiteStructuredData` connects the homepage `WebSite` to its actual
 signalco publisher. Preserve the homepage Bing verification meta tag after setup.
+`/about` and `/contact` are indexable routes linked from the footer. The publisher's contact
+point uses the public support address and contact page. Its address records the operator's
+country as published in the privacy policy. The short `/privacy` redirect stays out of the sitemap.
 `search-index.mjs` generates the public static-page manifest in the uncached web `build` task,
 after the cacheable `build:compile` task produces the sitemap and HTML. It records the current
 commit even on a compilation cache hit. Toolbar archive retention also runs in finalization;
@@ -33,6 +36,12 @@ and metadata assets. Add public pages outside the prerender inventory through `a
 The status shell now prerenders, but `search-index.mjs` still excludes live health from IndexNow
 content submissions.
 Do not emit build times as `lastmod`; use real content modification dates if they become available.
+
+The developer portal at `/developers` links the REST reference, scoped account tokens, the local
+in-memory sandbox and `/mcp`, the canonical MCP server discovery page. `/guides/mcp` owns detailed
+client setup. The footer links the portal, MCP page and the GitHub organization. `/llms.txt` is a
+plain-text Markdown document with task and connection guidance, the OpenAPI and MCP discovery
+links, and pointers to the maintained protocol references. The sitemap omits this machine-readable file.
 
 App pages, notification preferences and verification/session bridges declare `noindex`. Keep them
 crawlable in `robots.txt` so search engines can read that directive; authentication protects app

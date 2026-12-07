@@ -27,7 +27,20 @@ from MCP with a stored audience and a dedicated bearer prefix. Existing MCP toke
 original audience. Project transfer and removal use the existing project-grant cleanup.
 
 `contract.ts` holds the wire schemas. `openapi.ts` describes the operations and generates their
-JSON shapes from those schemas. `/api/v1/openapi.json` is public. The standalone Scalar bundle is
-copied from the pinned dependency during dev and build and loaded only at `/developers/api`.
+JSON shapes from those schemas. `/api/v1/openapi.json` is public and uses OpenAPI 3.1.1. Each
+operation names its bearer permission, using the same scope map as the handler. Missing scopes
+also appear in the 403 `WWW-Authenticate` challenge. MCP OAuth has its own protected resource
+and publishes its scopes at `/.well-known/oauth-protected-resource/api/mcp`.
+
+REST errors retain `error`, `message` and their existing optional fields. `resolution` gives
+clients a recovery action. Unknown `/api` routes also return a JSON 404 with a link path to the
+OpenAPI document. Each REST operation advertises the per-token quota in `RateLimit-Policy`.
+`RateLimit` uses the atomic counter update to report remaining requests and seconds in the effective
+window. A rejected request includes `Retry-After` when it runs into a request or reply limit.
+The contract tests cover authenticated concurrency, expiry of the current window, token isolation,
+and the response schema of the ordinary public routes.
+
+The standalone Scalar bundle is copied from the pinned dependency during dev and build and
+loaded only at `/developers/api`. The reference publishes the [versioning and deprecation policy](https://uier.io/developers/api#deprecation-policy).
 The interactive client sends requests directly to the same origin with in-memory authentication.
 When changing an operation, update its handler, schemas, OpenAPI description and REST API tests together.

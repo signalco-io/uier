@@ -1,0 +1,43 @@
+import { expect, test } from '@playwright/test';
+import { brand } from '@uier/brand';
+
+test('llms.txt explains when and how to use uier and links to reachable discovery documents', async ({ request }) => {
+    const response = await request.get('/llms.txt');
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toBe('text/plain; charset=utf-8');
+    const body = await response.text();
+    expect(body).toMatch(/^# uier\n\n> /);
+    expect(body).toContain('### When to use uier');
+    expect(body).toContain('`tools/list`');
+    expect(body).toContain('`feedback:read`');
+    expect(body).toContain('`Authorization: Bearer <token>`');
+    expect(body).toMatch(/\n$/);
+
+    const ownLinks = [...body.matchAll(/^- \[[^\]]+\]\((https:\/\/[^)]+)\)$/gm)]
+        .map(match => new URL(match[1]!)).filter(url => url.origin === brand.url);
+    expect(ownLinks.map(url => url.pathname)).toEqual(expect.arrayContaining([
+        '/developers', '/developers/api', '/api/v1/openapi.json', '/mcp', '/guides/mcp',
+        '/api/mcp/server-card', '/.well-known/oauth-protected-resource/api/mcp'
+    ]));
+    for (const url of ownLinks) expect((await request.get(url.pathname)).status(), url.pathname).toBe(200);
+});
+
+test('developer entry points advertise the existing sandbox, permissions and deprecation policy', async ({ request }) => {
+    const portal = await (await request.get('/developers')).text();
+    expect(portal).toContain('Run a local sandbox');
+    expect(portal).toContain(brand.pricing);
+    expect(portal).toContain('href="/app/account/api-tokens"');
+    expect(portal).toContain('http://localhost:4004/api/mcp');
+
+    const api = await (await request.get('/developers/api')).text();
+    expect(api).toContain('uier REST API reference</h1>');
+    expect(api).toContain('id="deprecation-policy"');
+    expect(api).toContain('<code>Deprecation</code>');
+    expect(api).toContain('<code>Sunset</code>');
+
+    const mcp = await (await request.get('/mcp')).text();
+    expect(mcp).toContain('uier MCP server</h1>');
+    expect(mcp).toContain('href="/guides/mcp"');
+    expect(mcp).toContain('href="/api/mcp/server-card"');
+    expect(mcp).toContain('href="/.well-known/oauth-protected-resource/api/mcp"');
+});

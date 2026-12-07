@@ -41,6 +41,7 @@ above and the inventory review date above; the last column records additional cl
 | `/guides/webflow` | Webflow Footer code, plans, roles and publication | P2 | `WebflowGuide`; shared platform data and official source review | Hosted acceptance remains #305; local checks approved |
 | `/guides/shopify` | Online Store theme-layout installation | P2 | `ShopifyGuide`; shared platform data and official source review | Hosted acceptance remains #305; no checkout/editor promise |
 | `/guides/mcp` | Connect an offered coding client and read one thread | P1 | `McpGuide`; shared client/plugin commands and MCP reference | Client OAuth/host qualification remains separate |
+| `/mcp` | Discover the uier MCP server, its permissions and supported workflows | P1 | `McpServer`; [MCP reference](mcp.md) and its public discovery documents | Keep supported scopes and client setup links aligned with production |
 | `/guides/browser-extension` | Set up a supported released extension | P1 | Guide catalog; [extension release record](browser-extension.md) | New browser claims need their own acceptance |
 | `/browser-extension` | Evaluate reviewing without a script embed | P1 | `BrowserExtension`; release source and extension record | Preserve per-browser store/hosted gates |
 | `/compare` | Choose which feedback workflow to evaluate | P1 | `Compare`; comparison ledger and [comparison note](../apps/web/docs/comparison-pages.md) | None; no links to unpublished tools |
@@ -64,7 +65,8 @@ above and the inventory review date above; the last column records additional cl
 | `/features/fix-verification` | Ask a reviewer to check one thread's fix | P1 | `FixVerification`; [verification note](../apps/web/docs/fix-verification.md) | Preserve optional confirmation versus ordinary Done |
 | `/features/page-checks` | Understand in-browser accessibility/SEO checks | P1 | `PageChecks`; [checks note](../apps/web/docs/page-checks.md) | No certification or scheduled-crawler claim |
 | `/integrations` | Choose a feedback destination, connect a coding tool or build a custom integration | P1 | `Integrations`, integration catalog, [activation](integration-activation.md), `McpGuide`, `DeveloperApi` | Maintain dated availability/acceptance records |
-| `/developers/api` | Authenticate and try a project-scoped REST call | P1 | `DeveloperApi`, [REST contract](api.md#public-rest-api-for-custom-integrations) | Keep the downloadable OpenAPI document aligned with the handlers |
+| `/developers` | Choose REST or MCP, issue a scoped credential and run the local sandbox | P1 | `DeveloperTools`; [REST reference](api.md#public-rest-api-for-custom-integrations) and [local setup](development.md#local-development) | Verify installed local tooling and sandbox instructions on setup changes |
+| `/developers/api` | Authenticate and try a project-scoped REST call | P1 | `DeveloperApi`, [REST contract](api.md#public-rest-api-for-custom-integrations) | Keep the downloadable OpenAPI document and deprecation policy aligned with the handlers |
 | `/integrations/github` | Set up the GitHub issue handoff | P1 | `KnownPageLinks.integration('github')`; catalog and activation/publication records | Marketplace approval is separate |
 | `/integrations/linear` | Set up the Linear issue handoff | P1 | `KnownPageLinks.integration('linear')`; catalog and activation/publication records | Directory eligibility is separate |
 | `/integrations/notion` | Set up the Notion page handoff | P1 | `KnownPageLinks.integration('notion')`; catalog and activation/publication records | Submission is not approval |
@@ -75,6 +77,8 @@ above and the inventory review date above; the last column records additional cl
 | `/brand` | Use the product's actual design system | P2 | `Brand`; [BRAND.md](../packages/brand/BRAND.md) and tokens | Brand changes must update both references |
 | `/brand/components` | Review every component in its shipped states | P2 | `BrandComponents`; [component catalog](../apps/web/src/components/brand/catalog/catalog.ts), [brand page note](../apps/web/docs/brand-page.md#components-brandcomponents) | New UI kit and shared app components need an entry |
 | `/status` | Check current service health | P1 | `Status`; [status note](../apps/web/docs/status-page.md) | Dynamic health; no uptime guarantee |
+| `/about` | Understand what uier does and who operates it | P1 | `About`; [legal note](../apps/web/docs/legal-documents.md) and open-source page | Keep operator details aligned with the terms and privacy policy |
+| `/contact` | Find support, privacy and security contacts | P1 | `Contact`; `brand.contact` and [footer note](../apps/web/docs/footer.md) | Use the published contact addresses |
 | `/legal/terms-of-service` | Understand service/use responsibilities | P1 | `LegalTermsOfService`; [legal note](../apps/web/docs/legal-documents.md), product access/retention code | #664 owner-reviewed corrections delivered; owner review for later changes |
 | `/legal/privacy-policy` | Understand collection, sharing and retention | P1 | `LegalPrivacyPolicy`; legal note and source-backed feature disclosures | #664 owner-reviewed corrections delivered; owner review for later changes |
 | `/legal/cookie-policy` | Understand cookies and browser storage | P1 | `LegalCookiePolicy`; cookie names and toolbar storage/session code | #664 owner-reviewed corrections delivered; owner review for later changes |
@@ -97,7 +101,7 @@ installation guide note records those boundaries. Measurement and its unavailabl
 Preserve `/features/pinned-comments` as the annotation canonical and
 `/use-cases/user-acceptance-testing` as the single manual UAT route. Do not add the obsolete planned
 `/features/website-annotation`, `/use-cases/website-annotation` or `/use-cases/website-uat` alternatives.
-Use `/guides/mcp`, with no duplicate `/features/mcp` overview or `/docs` hub. Unknown alternatives
+Use `/mcp` for server discovery and `/guides/mcp` for client setup. Unknown alternatives
 remain real 404s. Only meaningful canonical content enters discovery; account/project/review URLs do not.
 
 ## Registration and maintenance procedure

@@ -5,9 +5,13 @@ website builds and serves the toolbar. See [MCP](mcp.md) for coding tool access.
 
 ## Public REST API for custom integrations
 
-The [Scalar reference](https://uier.io/developers/api) includes an interactive client and the
+The [developer portal](https://uier.io/developers) covers sandbox setup and account tokens. The
+[Scalar reference](https://uier.io/developers/api) includes an interactive client and the
 [downloadable OpenAPI document](https://uier.io/api/v1/openapi.json). Use the versioned base URL
 `https://uier.io/api/v1` from a backend or CI job.
+
+Breaking contract changes use a new major URL version. The [deprecation policy](https://uier.io/developers/api#deprecation-policy)
+describes the reference and OpenAPI notices, `Deprecation` dates and `Sunset` retirement dates.
 
 1. Open **Account → API tokens**, enter the integration name and select projects in the active workspace.
 2. Keep the default read permission, or add reply or status access. Copy the token when it appears
@@ -46,7 +50,18 @@ using an ID from the project's statuses endpoint. Send `{ archived: true }` or
 `statusId` and `archivedAt`, with an optional `archiveStatusId` for a saved archive destination. Retry the same input with the same token, project
 and key. For 30 days the server can recognize the write and return the current thread. Reusing a key
 with different input returns 409. Each token allows 120 requests per minute. Replies also count
-toward the project's reply limits. On 429, wait for the `Retry-After` interval in seconds.
+toward the project's reply limits.
+
+Errors are `application/json` with a stable `error` code, a `message` and a `resolution` hint. A
+403 caused by a missing permission includes `error="insufficient_scope"` and the required `scope`
+in `WWW-Authenticate`. The OpenAPI document lists the required permission in each operation’s security
+requirements. Choose these permissions when you create the REST token in Account.
+
+`RateLimit-Policy: "rest-token";q=120;w=60` declares the quota (`q`) and window in seconds (`w`). After
+the quota check, `RateLimit: "rest-token";a=119;w=42` gives the available requests (`a`) and effective
+window in seconds (`w`). These fields describe the token budget. On 429, wait for the `Retry-After`
+interval in seconds, including when a separate reply limit applies.
+[HTTP RateLimit fields](https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-ratelimit-headers-12)
 
 ## Realtime comment changes
 

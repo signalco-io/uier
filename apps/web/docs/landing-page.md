@@ -110,6 +110,12 @@ Azure DevOps delivery and optional reply-import verification instead of implying
 equally accepted. The integrations FAQ links to the MCP setup guide for coding tools and the REST API reference for custom integrations.
 Preserve the provider qualification details when #300's evidence changes.
 
+The home page serves a Markdown representation for requests that prefer `text/markdown`. Ordinary
+browser navigation still serves prerendered HTML. Keep the summary and links in
+`src/lib/siteMarkdown.ts` in sync with the visible page. The Markdown response sends `Vary: Accept`
+and `Cache-Control: no-store`. The HTML response tells shared caches to revalidate before reuse
+because Next.js sets its own router-specific `Vary` fields. Both responses advertise `/llms.txt`.
+
 `e2e/landing.spec.ts` asserts the title, the `h1`, the "Get started" links, the sections, the
 pricing copy, the FAQ keyboard behaviour and the footer line through the brand constants; update
 the test when you change those on purpose.

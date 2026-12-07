@@ -89,6 +89,7 @@ export default function McpSetupGuide() {
         <PageSection {...sections.revoke} lead="End access from Account → Coding agents.">
             <StepText>Revoke an OAuth connection under Connected apps, or revoke its access token under Access tokens. Revocation blocks subsequent calls; it cannot erase copies already held by a coding tool. A project transfer, removed membership or lost team grant can also end access.</StepText>
             <StepText muted>Use <InlineLink href={reference}>the full MCP reference</InlineLink> for tools, limits, events and qualification receipts. See the <InlineLink href={KnownPages.LegalPrivacyPolicy}>privacy policy</InlineLink> before sharing feedback with another service.</StepText>
+            <InlineLink href={KnownPages.McpServer}>uier MCP server and discovery documents</InlineLink>
             <InlineLink href={KnownPages.Ai}>What a coding agent can do with feedback</InlineLink>
         </PageSection>
     </main>;

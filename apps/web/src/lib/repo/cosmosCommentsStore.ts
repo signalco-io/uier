@@ -77,6 +77,35 @@ export function createCosmosCommentsStore(getContainer: () => Container = cosmos
         }, { partitionKey: domain }), { operation: `comments.${operation}`, container: getContainer().id, partition: 'single' });
         return resources;
     }
+
+    async function updateCounter<T>(domain: string, id: string, limit: number, ttlSeconds: number, result: (count?: number) => T) {
+        const container = getContainer();
+        for (let attempt = 0; attempt < 3; attempt++) {
+            try {
+                const { resource } = await cosmosPoint(() => container.item(id, domain).patch<DbCounter>({
+                    condition: `FROM c WHERE c.count < ${limit}`,
+                    operations: [{ op: 'incr', path: '/count', value: 1 }]
+                }), { operation: 'comments.counter.patch', container: container.id, partition: 'single' });
+                return result(resource?.count);
+            } catch (error) {
+                const code = errorCode(error);
+                if (code === 412) return null;
+                if (code !== 404) throw error;
+            }
+
+            // First write in this window. A 409 means another request created it before this one.
+            try {
+                await cosmosPoint(() => container.items.create<DbCounter>({ id, domain, type: 'counter', count: 1, ttl: ttlSeconds }),
+                    { operation: 'comments.counter.create', container: container.id, partition: 'single' });
+                return limit > 0 ? result(1) : null;
+            } catch (error) {
+                if (errorCode(error) !== 409) throw error;
+            }
+        }
+
+        throw new Error(`Counter ${id} could not be updated`);
+    }
+
     const store: CommentsStore = {
         async reviewSessionRecord<T extends DbReviewSessionRecord>(domain: string, id: string) {
             try {
@@ -628,34 +657,13 @@ export function createCosmosCommentsStore(getContainer: () => Container = cosmos
             }
         },
         async incrementCounter(domain, id, limit, ttlSeconds) {
-            const container = getContainer();
-            for (let attempt = 0; attempt < 3; attempt++) {
-                try {
-                    await cosmosPoint(() => container.item(id, domain).patch<DbCounter>({
-                        condition: `FROM c WHERE c.count < ${limit}`,
-                        operations: [{ op: 'incr', path: '/count', value: 1 }]
-                    }), { operation: 'comments.counter.patch', container: container.id, partition: 'single' });
-                    return true;
-                } catch (error) {
-                    const code = errorCode(error);
-                    if (code === 412)
-                        return false;
-                    if (code !== 404)
-                        throw error;
-                }
-
-                // First write in this window: create the counter (409 = created concurrently, patch again)
-                try {
-                    await cosmosPoint(() => container.items.create<DbCounter>({ id, domain, type: 'counter', count: 1, ttl: ttlSeconds }),
-                        { operation: 'comments.counter.create', container: container.id, partition: 'single' });
-                    return limit > 0;
-                } catch (error) {
-                    if (errorCode(error) !== 409)
-                        throw error;
-                }
-            }
-
-            throw new Error(`Counter ${id} could not be updated`);
+            return (await updateCounter(domain, id, limit, ttlSeconds, () => true)) ?? false;
+        },
+        incrementCounterAndGet(domain, id, limit, ttlSeconds) {
+            return updateCounter(domain, id, limit, ttlSeconds, count => {
+                if (count === undefined) throw new Error('Counter update returned no count.');
+                return count;
+            });
         }
     };
     return store;

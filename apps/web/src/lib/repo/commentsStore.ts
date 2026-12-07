@@ -113,6 +113,8 @@ export type CommentsStore = {
      * (and changes nothing) when the limit is reached. The counter expires after `ttlSeconds`.
      */
     incrementCounter(domain: string, id: string, limit: number, ttlSeconds: number): Promise<boolean>;
+    /** The same atomic increment, returning the new count or null when the limit is reached. */
+    incrementCounterAndGet(domain: string, id: string, limit: number, ttlSeconds: number): Promise<number | null>;
     /** The counter `id`'s count, without changing it; 0 when it does not exist (or expired) */
     getCounter(domain: string, id: string): Promise<number>;
 

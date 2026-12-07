@@ -41,21 +41,25 @@ test('request accounting isolates concurrent calls, includes failed SDK charges 
     }
 });
 
-test('quota accounting includes a missing counter patch and its initial create, without changing limits', async () => {
+test('quota accounting uses the atomic counter result without an extra point read', async () => {
     const usage = { requestCharge: 0, operations: 0 };
     let patches = 0, creates = 0;
     const container = { id: 'comments', item() { return { async patch(input: unknown) {
         expect(input).toMatchObject({ condition: 'FROM c WHERE c.count < 120' });
         if (++patches === 1) throw { code: 404, headers: { 'x-ms-request-charge': '1' } };
-        return { requestCharge: 5 };
+        if (patches === 2) return { requestCharge: 5 };
+        if (patches === 4) throw { code: 412, headers: { 'x-ms-request-charge': '1' } };
+        return { resource: { count: 3 }, requestCharge: 5 };
     } }; }, items: { async create() { creates++; return { requestCharge: 6 }; } } } as unknown as Container;
     const store = createCosmosCommentsStore(() => container);
     await withCosmosRequestUsage(usage, async () => {
         expect(await store.incrementCounter('$mcp', 'private-counter', 120, 120)).toBe(true);
         expect(await store.incrementCounter('$mcp', 'private-counter', 120, 120)).toBe(true);
+        expect(await store.incrementCounterAndGet('$mcp', 'private-counter', 120, 120)).toBe(3);
+        expect(await store.incrementCounterAndGet('$mcp', 'private-counter', 120, 120)).toBeNull();
     });
-    expect({ patches, creates }).toEqual({ patches: 2, creates: 1 });
-    expect(usage).toEqual({ requestCharge: 12, operations: 3 });
+    expect({ patches, creates }).toEqual({ patches: 4, creates: 1 });
+    expect(usage).toEqual({ requestCharge: 18, operations: 5 });
 });
 
 test('scheduled replacement summaries isolate invocations, count failures and keep private values out of the logs', async () => {

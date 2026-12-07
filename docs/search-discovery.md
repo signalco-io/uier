@@ -1,11 +1,12 @@
 # Search discovery and analytics status
 
 Public content lives under `apps/web/app/(rest)/(marketing)`. The homepage publishes connected
-`WebSite` and publisher `Organization` JSON-LD from brand constants. The publisher is signalco;
-there is no invented local business, rating, customer count or uier social profile. The guides at
-`/guides/client-website-reviews`, `/guides/nextjs` and `/guides/browser-extension` describe shipped
-controls. The Next.js example
-uses the same `nextJsSnippet` generator as a project's installation guide.
+`WebSite` and publisher `Organization` JSON-LD. The signalco publisher lists a description,
+the support email and contact page, and the operator's country from the privacy policy.
+`/about` identifies the individual operator and `/contact` publishes support, privacy and security channels.
+The guides at `/guides/client-website-reviews`, `/guides/nextjs` and `/guides/browser-extension`
+describe shipped controls. The Next.js example uses the same `nextJsSnippet` generator as a
+project's installation guide.
 
 ## Search consoles
 

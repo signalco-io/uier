@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { apiPageLimit, apiRequestLimit, apiRoot, replyBody, responses, statusBody } from './contract';
+import { apiPageLimit, apiRateLimitPolicy, apiRequestLimit, apiRoot, operationScopes, replyBody, responses, statusBody } from './contract';
 
-const documentSchema = (schema: z.ZodType) => z.toJSONSchema(schema, { target: 'openapi-3.0' });
+const documentSchema = (schema: z.ZodType) => z.toJSONSchema(schema, { target: 'draft-2020-12' });
 const json = (schema: object) => ({ 'application/json': { schema } });
 const feedback = '/projects/{projectId}/feedback';
 const thread = feedback + '/{feedbackId}';
@@ -17,13 +17,20 @@ const errors = {
     '415': 'Expected application/json', '429': 'Rate limit reached', '500': 'Unexpected server error', '503': 'Temporarily unavailable'
 };
 type ErrorStatus = keyof typeof errors;
+const rateHeaders = {
+    'RateLimit-Policy': { description: 'Fixed-window request quota per REST token. Parameters q and w give the quota and window length in seconds.',
+        schema: { type: 'string' }, example: apiRateLimitPolicy },
+    RateLimit: { description: 'Token budget after this request. Parameters a and w give the available requests and effective window in seconds. Present after the token quota is checked.',
+        schema: { type: 'string' }, example: '"rest-token";a=119;w=42' }
+};
+const bearerChallenge = { schema: { type: 'string' }, description: 'Bearer authentication challenge. When a token lacks the operation permission, scope identifies the required permission.' };
+
 function failure(status: ErrorStatus) {
-    const response = { description: errors[status], content: json({ $ref: '#/components/schemas/Error' }) };
-    if (status === '401') return { ...response, headers: { 'WWW-Authenticate': { schema: { type: 'string' } } } };
-    if (status === '429') return { ...response, headers: {
-        'Retry-After': { description: 'Seconds before retrying.', schema: { type: 'integer' } }
+    return { description: errors[status], content: json({ $ref: '#/components/schemas/Error' }), headers: {
+        ...(status === '401' ? { 'RateLimit-Policy': rateHeaders['RateLimit-Policy'] } : rateHeaders),
+        ...(['401', '403'].includes(status) ? { 'WWW-Authenticate': bearerChallenge } : {}),
+        ...(status === '429' ? { 'Retry-After': { description: 'Seconds before retrying. Takes precedence over RateLimit.', schema: { type: 'integer', minimum: 0 } } } : {})
     } };
-    return response;
 }
 function operation(operationId: keyof typeof responses, summary: string, description: string, parameters: ReturnType<typeof parameter>[] = [], body?: z.ZodType) {
     const failures: ErrorStatus[] = ['401', '403', '429', '500', '503'];
@@ -31,24 +38,25 @@ function operation(operationId: keyof typeof responses, summary: string, descrip
     if (body || parameters.some(parameter => parameter.in === 'query')) failures.push('400');
     if (body) failures.push('409', '413', '415');
     return {
-        operationId, summary, description, parameters,
+        operationId, summary, description, parameters, security: [{ bearerAuth: [operationScopes[operationId]] }],
         ...(body ? { requestBody: { required: true, content: json(documentSchema(body)) } } : {}),
         responses: {
-            '200': { description: 'Success', content: json(documentSchema(responses[operationId])) },
+            '200': { description: 'Success', content: json(documentSchema(responses[operationId])), headers: rateHeaders },
             ...Object.fromEntries(failures.map(status => [status, failure(status)]))
         }
     };
 }
 
 export const openapi = {
-    openapi: '3.0.3',
+    openapi: '3.1.1',
     info: { title: 'uier REST API', version: '1.0.0',
         description: `Use a bearer token from [Account → API tokens](/app/account/api-tokens). Choose projects and permissions when creating it. Feedback endpoints operate on website threads. Access follows current project membership and thread visibility. Each token allows up to ${apiRequestLimit} requests per minute. Replies also use the project’s reply limits. Interactive requests act on real project data.` },
     servers: [{ url: apiRoot }],
+    externalDocs: { description: 'REST API versioning and deprecation policy', url: 'https://uier.io/developers/api#deprecation-policy' },
     security: [{ bearerAuth: [] }],
-    components: { securitySchemes: { bearerAuth: { type: 'http', scheme: 'bearer', description: 'Paste a uier REST API token.' } },
-        schemas: { Error: { type: 'object', required: ['error', 'message'], properties: { error: { type: 'string' }, message: { type: 'string' },
-            reason: { type: 'string' }, usage: { type: 'string' } } } } },
+    components: { securitySchemes: { bearerAuth: { type: 'http', scheme: 'bearer', description: 'Paste a uier REST API token with the permission named on the operation.' } },
+        schemas: { Error: { type: 'object', required: ['error', 'message', 'resolution'], properties: { error: { type: 'string' }, message: { type: 'string' },
+            resolution: { type: 'string' }, reason: { type: 'string' }, usage: { type: 'string' } } } } },
     paths: {
         '/projects': { get: operation('listProjects', 'List projects', 'Requires feedback:read. Returns the selected projects you can still access.') },
         '/projects/{projectId}/statuses': { get: operation('listStatuses', 'List workflow statuses', 'Requires feedback:read. Use these IDs when updating feedback.', [projectId]) },

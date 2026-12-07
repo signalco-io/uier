@@ -9,7 +9,7 @@ third party, a different retention), update the matching document and its effect
 same pull request. The token creation/revocation counter contains no token metadata and expires
 90 days after its last update; creation audit receipts expire after 30 days. The SLA states that there are no service commitments; do not add uptime targets
 or credits before they are decided. `e2e/legal.spec.ts` checks each document, the legal navigation
-and the footer links.
+and the footer links. The short `/privacy` URL redirects to the canonical `/legal/privacy-policy`.
 
 Public contact addresses come from `brand.contact`: privacy requests use privacy@uier.io and
 general questions use contact@uier.io. Keep the displayed addresses and mailto links aligned with the brand constants.

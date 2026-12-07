@@ -453,6 +453,9 @@ export function getMemoryCommentsStore(): CommentsStore {
             return counter && counter.expiresAt > Date.now() ? counter.count : 0;
         },
         async incrementCounter(domain, id, limit, ttlSeconds) {
+            return (await store.incrementCounterAndGet(domain, id, limit, ttlSeconds)) !== null;
+        },
+        async incrementCounterAndGet(domain, id, limit, ttlSeconds) {
             const counters = state().counters;
             const key = `${domain}/${id}`;
             const now = Date.now();
@@ -463,10 +466,11 @@ export function getMemoryCommentsStore(): CommentsStore {
 
             const counter = counters.get(key) ?? { count: 0, expiresAt: now + ttlSeconds * 1000 };
             if (counter.count >= limit)
-                return false;
+                return null;
 
-            counters.set(key, { ...counter, count: counter.count + 1 });
-            return true;
+            const count = counter.count + 1;
+            counters.set(key, { ...counter, count });
+            return count;
         }
     };
     return store;

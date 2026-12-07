@@ -1,4 +1,5 @@
 import { brand } from '@uier/brand';
+import { KnownPages } from '@/src/knownPages';
 
 export const siteStructuredData = {
     '@context': 'https://schema.org',
@@ -17,7 +18,16 @@ export const siteStructuredData = {
         '@id': `${brand.parent.url}/#organization`,
         name: brand.parent.name,
         url: brand.parent.url,
+        description: 'signalco publishes uier, an open-source tool for collecting and managing website review feedback.',
         email: brand.contact.email,
+        contactPoint: {
+            '@type': 'ContactPoint',
+            contactType: 'customer support',
+            email: brand.contact.email,
+            url: `${brand.url}${KnownPages.Contact}`
+        },
+        // The privacy policy identifies Croatia as the operator's location.
+        address: { '@type': 'PostalAddress', addressCountry: 'HR' },
         sameAs: [brand.social.x]
     }]
 };
