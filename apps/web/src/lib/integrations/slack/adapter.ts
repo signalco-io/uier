@@ -9,7 +9,7 @@ import { cleanupSlackFiles, syncSlackFiles } from './files';
 import { slackChangeSummary, slackReplyMessage, slackReviewMessage, slackRootMessage } from './message';
 import { englishSlackI18n, loadSlackI18n } from './i18n';
 import type { SlackConnection, SlackMessage, SlackState, SlackUncertainPost } from './model';
-import { SlackRateWait, withSlackRateLimit } from './rate';
+import { slackHistoryCoolingDown, SlackRateWait, withSlackRateLimit } from './rate';
 import { eligibleChannel } from './settings';
 import { indexSlackThread } from './threads';
 
@@ -44,7 +44,13 @@ export function validSlackLink(url: URL, connection: SlackConnection, root: Slac
 }
 
 export const slackAdapter: IntegrationAdapter = { provider: 'slack', isConfigured: isSlackConfigured, maxRunMs: 3 * 60_000, maxCalls: 60, supportsReplySync: true,
-    supportsSessionGroups: true,
+    supportsSessionGroups: true, minStatusPollCalls: 2,
+    async statusPollCoolingDown(ledger, store) {
+        const { root, suppressed, missing } = ledger.state as SlackState;
+        const appId = process.env.SLACK_APP_ID;
+        return Boolean(appId && root && !suppressed && !missing && slackId(root.teamId)
+            && await slackHistoryCoolingDown({ appId, teamId: root.teamId }, store));
+    },
     reviewParentReady(connection, ledger) {
         const parent = (ledger.state as SlackState).root;
         return Boolean(parent && validMessage(parent) && parent.teamId === connection.config.teamId && parent.channelId === connection.config.channelId);

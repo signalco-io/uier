@@ -368,6 +368,14 @@ sources cover different populations. Azure also sees interactive traffic and SDK
 The aggregate excludes transactional batches, manual recovery and invocations terminated
 before logging. It contains no ids, partition values, documents or provider responses.
 
+Sum all `integration-status` / `slack-sync` rows for the total. Their `purpose` distinguishes
+lease acquisition, lease release and reply progress checkpoints. The optional `slackPoll`
+summary reports candidates checked, provider request attempts, elapsed milliseconds, candidates
+skipped for a known history cooldown, successful source imports and accepted polls with provider
+calls but no change. The nested `cosmos` totals cover measured operations and RU for the full
+Slack polling pass, including reads and writes to other document types. Compare equal schedule
+windows and check the mix of cooldowns and imports when interpreting changes.
+
 ## Reproduce safely
 
 Use Node 26, the locked dependencies, and an authenticated Azure CLI principal with scoped Cosmos

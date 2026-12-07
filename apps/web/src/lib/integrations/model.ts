@@ -1,5 +1,6 @@
 import type { FeedbackExport } from '@uier/toolbar/feedback-context';
 import type { AppDoc, DbProject } from '../app/model';
+import type { AppStore } from '../app/store';
 
 export const integrationProviders = ['notion', 'github', 'linear', 'slack', 'azure-devops'] as const;
 export type IntegrationProviderId = typeof integrationProviders[number];
@@ -160,6 +161,10 @@ export type IntegrationAdapter = {
     maxCalls?: number;
     supportsStatusSync?: boolean;
     supportsReplySync?: boolean;
+    /** Minimum requests needed to reach the first useful read in one scheduled poll. */
+    minStatusPollCalls?: number;
+    /** A persisted provider cooldown can defer a poll before it claims the delivery lease. */
+    statusPollCoolingDown?(ledger: IntegrationSync, store: AppStore): Promise<boolean>;
     supportsSessionGroups?: boolean;
     /** Checkpointed parent reference that can safely accept children. */
     reviewParentReady?(connection: IntegrationConnection, ledger: IntegrationSync): boolean;
