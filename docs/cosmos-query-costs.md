@@ -370,11 +370,13 @@ before logging. It contains no ids, partition values, documents or provider resp
 
 Sum all `integration-status` / `slack-sync` rows for the total. Their `purpose` distinguishes
 lease acquisition, lease release and reply progress checkpoints. The optional `slackPoll`
-summary reports candidates checked, provider request attempts, elapsed milliseconds, candidates
-skipped for a known history cooldown, successful source imports and accepted polls with provider
-calls but no change. The nested `cosmos` totals cover measured operations and RU for the full
-Slack polling pass, including reads and writes to other document types. Compare equal schedule
-windows and check the mix of cooldowns and imports when interpreting changes.
+summary reports candidates checked, provider request attempts, elapsed milliseconds, completed
+cooldown checks, candidates skipped for a known history cooldown, successful source imports and
+accepted polls with provider calls but no change. When the call budget stops a scan, the summary
+includes the remaining number of calls. The nested `cosmos` totals cover measured operations
+and RU for the full Slack polling pass, including reads and writes to other document types.
+Compare equal schedule windows and check the mix of cooldowns and imports when interpreting
+changes.
 
 ## Reproduce safely
 

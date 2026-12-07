@@ -126,7 +126,8 @@ toggle, binding, destination and admin checks; keep verification-state semantics
 Slack history needs an explicit optional-scope reconnect; Notion needs read/insert comment
 capabilities. Scheduled Slack reply polling checks a persisted history cooldown before taking a
 ledger lease. It leaves the next row at the cursor when the remaining budget cannot cover the
-channel and history reads. The regular rate and authority checks still run before provider calls.
+channel and history reads. The deferred adapter in the worker's registry forwards both checks.
+The regular rate and authority checks still run before provider calls.
 Slack reply polls checkpoint the ledger when the page cursor or original-check offset moves.
 Reply imports and the shared lease still run when both values stay the same. A successful poll
 with no incoming replies skips the source import checks because it has nothing to commit.

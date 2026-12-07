@@ -30,11 +30,17 @@ async function poll(baseUrl: string, adapter: IntegrationAdapter, options: Deliv
         limit: 100, orderBy: 'id', ...(cursor.afterId ? { afterId: cursor.afterId } : {}) });
     let checked = 0; let calls = 0; let afterId = cursor.afterId;
     const maxCalls = options.maxCalls ?? 20;
+    const minCalls = adapter.minStatusPollCalls ?? 1;
     for (const row of rows) {
-        if (now() >= (options.deadline ?? Infinity) || maxCalls - calls < (adapter.minStatusPollCalls ?? 1)) break;
+        if (now() >= (options.deadline ?? Infinity)) break;
+        const remainingCalls = maxCalls - calls;
+        if (remainingCalls < minCalls) {
+            if (options.slackPoll) options.slackPoll.remainingCallsOnBudgetStop = remainingCalls;
+            break;
+        }
         try {
             await processIntegrationDelivery(row, baseUrl, adapter, { ...options, statusOnly: true,
-                maxCalls: maxCalls - calls, onRequest: () => { calls++; options.onRequest?.(); } });
+                maxCalls: remainingCalls, onRequest: () => { calls++; options.onRequest?.(); } });
         } catch { /* A failed row must not starve later projects. Its cursor cycles back. */ }
         afterId = row.id; checked++;
     }
