@@ -17,7 +17,9 @@ const MAX_GROUPS = 24;
 type Purpose = 'lease-acquire' | 'lease-release' | 'progress';
 type Group = { phase: string; documentType: string; purpose?: Purpose; attempts: number; failed: number; requestCharge: number; missingCharge: number };
 export type ScheduledSlackPoll = {
-    checked: number; calls: number; elapsedMs: number; cooldownSkipped: number; imported: number; unchanged: number;
+    checked: number; calls: number; elapsedMs: number; cooldownChecks: number; cooldownSkipped: number;
+    remainingCallsOnBudgetStop?: number;
+    imported: number; unchanged: number;
     cosmos: { operations: number; requestCharge: number };
 };
 type Context = {
@@ -46,7 +48,7 @@ export function startScheduledSlackPoll(): ScheduledSlackPoll | undefined {
     const active = context.getStore();
     if (!active) return;
     return active.summary.slackPoll = {
-        checked: 0, calls: 0, elapsedMs: 0, cooldownSkipped: 0, imported: 0, unchanged: 0,
+        checked: 0, calls: 0, elapsedMs: 0, cooldownChecks: 0, cooldownSkipped: 0, imported: 0, unchanged: 0,
         cosmos: { operations: 0, requestCharge: 0 }
     };
 }

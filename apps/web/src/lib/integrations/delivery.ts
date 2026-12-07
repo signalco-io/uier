@@ -90,7 +90,9 @@ export async function processIntegrationDelivery(candidate: IntegrationSync, bas
         || stored.doc.provider !== adapter.provider
         || (stored.doc.lease && Date.parse(stored.doc.lease.until) > now) || deadline <= now) return;
     if (statusOnly && !options.pushedReplies && adapter.statusPollCoolingDown) {
-        if (await adapter.statusPollCoolingDown(stored.doc, store)) {
+        const coolingDown = await adapter.statusPollCoolingDown(stored.doc, store);
+        if (options.slackPoll) options.slackPoll.cooldownChecks++;
+        if (coolingDown) {
             if (options.slackPoll) options.slackPoll.cooldownSkipped++;
             return;
         }

@@ -12,6 +12,11 @@ function deferredAdapter(provider: IntegrationProviderId, resolve: () => Integra
         get maxRunMs() { return resolve().maxRunMs; }, get maxCalls() { return resolve().maxCalls; },
         get supportsStatusSync() { return resolve().supportsStatusSync; },
         get supportsReplySync() { return resolve().supportsReplySync; },
+        get minStatusPollCalls() { return resolve().minStatusPollCalls; },
+        get statusPollCoolingDown() {
+            const adapter = resolve();
+            return adapter.statusPollCoolingDown?.bind(adapter);
+        },
         get supportsSessionGroups() { return resolve().supportsSessionGroups; },
         reviewParentReady: (connection, ledger) => resolve().reviewParentReady?.(connection, ledger) ?? true,
         deliver: context => resolve().deliver(context),

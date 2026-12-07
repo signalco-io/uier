@@ -10,6 +10,7 @@ import { getRecordingBlobs, recordingNames } from '../src/lib/recordings/blobSto
 import { getCommentsStore } from '../src/lib/repo/commentsStore';
 import { processIntegrationDelivery } from '../src/lib/integrations/delivery';
 import { pollIntegrationStatuses } from '../src/lib/integrations/statusSync';
+import { runIntegrationWorker } from '../src/lib/integrations/worker';
 import { logScheduledAppReplacements, withScheduledReplacePhase } from '../src/lib/db/scheduledReplaceDiagnostics';
 import { discoverThreadIntegrationSync, enqueueIntegrationSync, integrationPk, integrationSyncId } from '../src/lib/integrations/discovery';
 import { startIntegrationBackfill, queueIntegrationBackfills } from '../src/lib/integrations/backfill';
@@ -806,6 +807,74 @@ test('scheduled reply polling skips a known history cooldown and resumes with en
         .toMatchObject({ slackPoll: { checked: 1, calls: 2, cooldownSkipped: 0, imported: 1, unchanged: 0, elapsedMs: expect.any(Number) } });
     expect(replacements).toBe(4);
     expect((await source(f)).thread.items.at(-1)?.text).toBe('Reply received during cooldown');
+});
+
+test('the scheduled integration worker honors the Slack poll budget and history cooldown through its registry', async ({ slack }) => {
+    const f = await fixture();
+    expect((await authorize(f, slack, { scopes: 'chat:write,channels:read,groups:read,channels:history,groups:history' })).status).toBe('connected');
+    await saveSlackDestination(await fresh(f), f.owner.id, { channelId: slack.channelId, statusSummaries: false, replySummaries: false });
+    await setIntegrationReplySync(await fresh(f), 'slack', f.owner.id, true);
+    await newThread(f);
+    const first = await dispatch(f);
+    expect(first).toMatchObject({ status: 'accepted', active: false });
+    const root = state(first).root!;
+    const comment = await source(f);
+    const connection = (await rawSlackConnection(f.project))!;
+    const grant = await currentSlackGrant(connection);
+    const ids = [first.id];
+    // Seed existing deliveries so the worker spends its call budget entirely on reply polling.
+    for (let index = 1; index < 8; index++) {
+        const threadId = `${comment.id}_${index}`;
+        const id = integrationSyncId('slack', connection.id, f.project.id, threadId);
+        const ts = (Number(root.ts) + index).toFixed(6);
+        await f.comments.create({ ...comment, id: threadId });
+        slack.messages.set(`${root.channelId}:${ts}`, {
+            channel: root.channelId, ts, owner: slack.botId, payload: { text: 'Existing Slack root' }
+        });
+        await f.store.create<IntegrationSync>({ ...first, id, threadId, state: { ...state(first), root: { ...root, ts } } });
+        ids.push(id);
+    }
+
+    await f.store.delete('integration-status', 'slack');
+    const replaced = new Set<string>();
+    const store: AppStore = { ...f.store,
+        query<T extends AppDoc>(query: Parameters<AppStore['query']>[0]) {
+            if (query.type === 'slack-sync') return f.store.query<T>({ ...query, pk: first.pk });
+            if (query.type === 'slack-connection') return f.store.query<T>({ ...query, pk: connection.pk });
+            return f.store.query<T>(query);
+        },
+        replace<T extends AppDoc>(doc: T, etag: string) {
+            if (doc.type === 'slack-sync') replaced.add(doc.id);
+            return f.store.replace(doc, etag);
+        }
+    };
+    const comments = { ...f.comments, async listSyncPending() { return []; } };
+    const run = async () => {
+        let diagnostics: unknown;
+        const info = console.info;
+        console.info = (tag, json) => {
+            if (tag === '[cosmos-scheduled-app-replace]') diagnostics = JSON.parse(String(json));
+        };
+        try {
+            const result = await logScheduledAppReplacements(old, () => runIntegrationWorker(baseUrl, { store, comments }));
+            return { calls: result.providers.find(item => item.provider === 'slack')!.calls, diagnostics };
+        } finally { console.info = info; }
+    };
+    const last = ids.sort().at(-1)!;
+    expect.soft(await run()).toMatchObject({
+        calls: 14, diagnostics: { slackPoll: { cooldownChecks: 7, remainingCallsOnBudgetStop: 1 } }
+    });
+    expect.soft(replaced.has(last)).toBe(false);
+    expect.soft(await run()).toMatchObject({ calls: 2 });
+    expect.soft(replaced.has(last)).toBe(true);
+
+    await f.store.create<SlackRateBucket>({ type: 'slack-rate', pk: slackRatePk(grant),
+        id: 'method_conversations_replies', nextAt: 0, pausedUntil: Date.now() + 60_000 });
+    replaced.clear();
+    const before = slack.calls.length;
+    expect(await run()).toMatchObject({ calls: 0, diagnostics: { slackPoll: { cooldownChecks: 8, cooldownSkipped: 8 } } });
+    expect(slack.calls).toHaveLength(before);
+    expect(replaced.size).toBe(0);
 });
 
 test('Events API imports Slack thread replies at once and uier replies reach Slack without the worker', async ({ slack }) => {
