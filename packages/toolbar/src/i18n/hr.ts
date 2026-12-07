@@ -1112,6 +1112,8 @@ export const hr: Messages = {
         aiSearch: {
             title: 'AI pretraživanje',
             note: 'Kako je prikazano u ovom pregledniku',
+            isAgentic: 'Provjerite spremnost za AI agente na Is Agentic',
+            isAgenticNote: 'Unesite javni URL. Izvješća su javna.',
             facts: 'Činjenice za citiranje',
             notCopied: 'Kopiranje nije uspjelo. Označite tekst i kopirajte ga.',
             markdownCopied: 'Markdown je kopiran',

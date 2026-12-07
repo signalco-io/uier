@@ -1112,6 +1112,8 @@ export const es: Messages = {
         aiSearch: {
             title: 'Búsqueda con IA',
             note: 'Tal como se muestra en este navegador',
+            isAgentic: 'Comprueba el acceso de agentes de IA en Is Agentic',
+            isAgenticNote: 'Introduce una URL pública. Los informes son públicos.',
             facts: 'Datos citables',
             notCopied: 'No se pudo copiar. Selecciona el texto y cópialo.',
             markdownCopied: 'Markdown copiado',

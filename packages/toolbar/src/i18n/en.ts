@@ -1155,6 +1155,8 @@ export const en = {
         aiSearch: {
             title: 'AI search',
             note: 'As rendered in this browser',
+            isAgentic: 'Check AI agent readiness on Is Agentic',
+            isAgenticNote: 'Enter a public URL. Scan reports are public.',
             facts: 'Citable facts',
             notCopied: 'Couldn’t copy. Select the text and copy it instead.',
             markdownCopied: 'Markdown copied',

@@ -1111,6 +1111,8 @@ export const de: Messages = {
         aiSearch: {
             title: 'KI-Suche',
             note: 'Wie in diesem Browser dargestellt',
+            isAgentic: 'Zugriff für KI-Agenten auf Is Agentic prüfen',
+            isAgenticNote: 'Geben Sie eine öffentliche URL ein. Die Prüfberichte sind öffentlich.',
             facts: 'Zitierbare Fakten',
             notCopied: 'Kopieren nicht möglich. Markieren Sie den Text und kopieren Sie ihn.',
             markdownCopied: 'Markdown kopiert',

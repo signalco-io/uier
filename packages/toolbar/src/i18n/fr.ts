@@ -1111,6 +1111,8 @@ export const fr: Messages = {
         aiSearch: {
             title: 'Recherche IA',
             note: 'Tel qu’affiché dans ce navigateur',
+            isAgentic: 'Tester l’accès des agents IA sur Is Agentic',
+            isAgenticNote: 'Saisissez une URL publique. Les rapports sont publics.',
             facts: 'Faits citables',
             notCopied: 'Copie impossible. Sélectionnez le texte et copiez-le.',
             markdownCopied: 'Markdown copié',
