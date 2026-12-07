@@ -5,7 +5,7 @@ import type { WebVitals } from '../../checks/webVitals';
 import { oneLine } from '../../checks/pageElements';
 import { toolbarConfig } from '../../config';
 import { apiRequest, CommentsApiError } from '../../hooks/api';
-import { reviewApiUrl } from '../../project/ProjectGate';
+import { reviewApiUrl } from '../../project/reviewInfo';
 
 // One page's summary for the project's Page checks view in the app (docs/page-checks-site.md): the
 // counts, the checks' states and the page's title and description, never an element, page text or the

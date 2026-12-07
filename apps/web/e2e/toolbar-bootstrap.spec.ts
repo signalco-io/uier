@@ -7,6 +7,8 @@ import { newVisitor, toolbar } from './support/toolbar';
 
 const reviewBytes = readFileSync(new URL('../../../packages/toolbar/dist/review.js', import.meta.url));
 const reviewPath = `/toolbar/${createHash('sha256').update(reviewBytes).digest('hex')}.js`;
+const croatianBytes = readFileSync(new URL('../../../packages/toolbar/dist/language-hr.js', import.meta.url));
+const croatianPath = `/toolbar/${createHash('sha256').update(croatianBytes).digest('hex')}.js`;
 let site: Awaited<ReturnType<typeof startReviewedSite>>;
 test.beforeAll(async ({ baseURL }) => { site = await startReviewedSite(baseURL!); });
 test.afterAll(async () => { await site.close(); });
@@ -113,6 +115,9 @@ test('review activation preserves in-memory identity when host storage is blocke
     const origin = reviewOrigin(testInfo);
     await signIn(page, uniqueEmail('lazy-storage'));
     const project = await createProject(page, { urls: [origin] });
+    expect((await page.request.post('/api/visitor/language', {
+        headers: { Origin: new URL(baseURL!).origin }, data: { language: 'hr' }
+    })).status()).toBe(200);
     await page.addInitScript(origin => {
         if (location.origin !== origin) return;
         for (const method of ['getItem', 'setItem', 'removeItem']) {
@@ -120,14 +125,24 @@ test('review activation preserves in-memory identity when host storage is blocke
         }
     }, origin);
     let bridges = 0;
-    const memberChecks: Record<string, string>[] = [];
+    const memberChecks: { bearer: boolean; visitor: boolean }[] = [];
+    const infoPath = `/api/review/${project}`;
     page.on('request', request => {
         const path = new URL(request.url()).pathname;
         if (path === '/review-session') bridges++;
-        if (path === `/api/review/${project}` && request.method() === 'GET') memberChecks.push(request.headers());
+        if (path === infoPath && request.method() === 'GET') {
+            const headers = request.headers();
+            memberChecks.push({ bearer: /^Bearer /.test(headers.authorization ?? ''), visitor: Boolean(headers['x-uier-visitor']) });
+        }
     });
+    // The gate waits for the locale before mounting the review. Hold it to measure startup
+    // independently of the expanded toolbar's normal refreshes.
+    let releaseLanguage!: () => void;
+    const languageHeld = new Promise<void>(resolve => { releaseLanguage = resolve; });
+    await page.route(`**${croatianPath}`, async route => { await languageHeld; await route.continue(); });
+    const languageRequested = page.waitForRequest(request => new URL(request.url()).pathname === croatianPath);
     const checked = page.waitForResponse(response => response.url().endsWith(`/api/review/${project}/sso`));
-    await page.goto(`${origin}/${project}/pricing`);
+    await page.goto(`${origin}/${project}/pricing`, { waitUntil: 'domcontentloaded' });
     const status = (await checked).status();
     if (status === 204) {
         // WebKit refuses the Secure SSO cookie on this HTTP fixture. Exercise the real
@@ -135,12 +150,23 @@ test('review activation preserves in-memory identity when host storage is blocke
         await expect(page.locator('iframe[title="uier background sign-in"]')).toHaveCount(0);
         await expect(toolbar(page)).toHaveCount(0);
         expect(memberChecks).toEqual([]);
-        await page.goto(new URL(`/app/review/${project}?url=${encodeURIComponent(`${origin}/${project}/pricing`)}`, baseURL).href);
+        await page.goto(new URL(`/app/review/${project}?url=${encodeURIComponent(`${origin}/${project}/pricing`)}`, baseURL).href, { waitUntil: 'domcontentloaded' });
     } else {
         expect(status).toBe(200);
     }
-    await expect(page.getByRole('button', { name: 'Add comment', exact: true })).toBeVisible();
-    expect(bridges).toBe(1);
-    expect(memberChecks[0]?.authorization).toMatch(/^Bearer /);
-    if (status === 200) expect(memberChecks[0]?.['x-uier-visitor']).toBeUndefined();
+    try {
+        await languageRequested;
+        expect(bridges).toBe(1);
+        expect(memberChecks[0]?.bearer).toBe(true);
+        if (status === 200) expect(memberChecks).toEqual([{ bearer: true, visitor: false }]);
+    } finally { releaseLanguage(); }
+    const addComment = page.getByRole('button', { name: 'Dodaj komentar', exact: true });
+    await expect(addComment).toBeVisible();
+    expect(await addComment.evaluate(button => button.closest('[lang]')?.getAttribute('lang'))).toBe('hr');
+    if (status === 200) {
+        const refreshed = page.waitForRequest(request => new URL(request.url()).pathname === infoPath
+            && request.method() === 'GET' && Boolean(request.headers()['x-uier-visitor']));
+        await page.evaluate(() => window.dispatchEvent(new Event('online')));
+        await refreshed;
+    }
 });

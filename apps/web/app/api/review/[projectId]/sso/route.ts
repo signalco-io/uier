@@ -8,19 +8,27 @@ import { apiErrors, errorResponse, parseJsonBody } from '@/src/lib/comments/http
 import { memberActor, REVIEW_TOKEN_TTL_SECONDS } from '@/src/lib/review/actor';
 import { signToken } from '@/src/lib/app/tokens';
 
+function deny(reason: 'request_origin' | 'fetch_context' | 'project_unavailable' | 'parent_origin'): never {
+    console.info('[review-sso] denied', reason);
+    throw apiErrors.forbidden();
+}
 
 /** Only the uier frame calls this cookie endpoint. The reviewed site receives no app credential. */
 export async function POST(request: Request, { params }: RouteContext<'/api/review/[projectId]/sso'>) {
     let response: Response;
     try {
         const origin = new URL(await appBaseUrl()).origin;
-        if (request.headers.get('origin') !== origin || request.headers.get('sec-fetch-site') === 'cross-site')
-            throw apiErrors.forbidden();
+        if (request.headers.get('origin') !== origin)
+            deny('request_origin');
+        if (request.headers.get('sec-fetch-site') === 'cross-site')
+            deny('fetch_context');
         const input = await parseJsonBody(request, z.object({ origin: z.string().url().max(512) }));
         const { projectId } = await params;
         const project = await findReviewProject(projectId);
-        if (!project || project.access === 'disabled' || !projectOrigins(project).includes(input.origin))
-            throw apiErrors.forbidden();
+        if (!project || project.access === 'disabled')
+            deny('project_unavailable');
+        if (!projectOrigins(project).includes(input.origin))
+            deny('parent_origin');
         const credential = readMigratingCookie(await cookies(), cookieNames.reviewSso, true);
         const session = readReviewSsoSession(credential);
         const actor = session ? await memberActor(project, session.uid) : null;

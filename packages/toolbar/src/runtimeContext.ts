@@ -1,6 +1,7 @@
 import { runtimeAdapters } from './adapters';
 import type { ToolbarConfig, ToolbarMode } from './config';
 import type { ToolbarRequest } from './openFeedback';
+import type { ReviewInfo } from './project/reviewInfo';
 import type { ReviewLink } from './review';
 
 /** `request`: what a `feedback` mode mount opens (its feedback form, or a new comment) */
@@ -10,6 +11,7 @@ type RuntimeContext = {
     config?: ToolbarConfig;
     projectSession?: { memory: Map<string, string>; initialReviewCode: string | null | undefined };
     signIn?: Promise<boolean>;
+    reviewInfo?: { token: string; checkedAt: number; info: ReviewInfo };
     installationCheck?: {
         nonce?: string;
         latest: { stage: 'loaded' | 'api' | 'ready' | 'failed'; code?: string };

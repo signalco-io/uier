@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { createProject, signIn, uniqueEmail } from './support/app';
+import { createProject, setProjectAccess, signIn, uniqueEmail } from './support/app';
 import { startReviewedSite } from './support/reviewedSite';
 import { commentBubble, openThread, toolbar } from './support/toolbar';
 
@@ -70,10 +70,67 @@ test('blocked cookies leave ordinary visitors alone and preserve explicit sign-i
     expect((await attempted).status()).toBe(204);
     await expect(page.locator('iframe[title="uier background sign-in"]')).toHaveCount(0);
     await expect(toolbar(page)).toHaveCount(0);
+    // A cookie-less result must not delay a newly signed-in account on later pages.
+    const nextAttempt = page.waitForResponse(response => response.url().endsWith(`/api/review/${project}/sso`));
+    await page.goto(`${site.origin()}/${project}/next`);
+    expect((await nextAttempt).status()).toBe(204);
     await page.goto(`${site.origin()}/${project}/pricing?toolbar-code=${project}`);
     await expect(toolbar(page)).toContainText('Sign in to see and leave comments.');
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Add comment', exact: true })).toBeVisible();
+});
+
+test('a forbidden handoff backs off only passive checks in the same tab', async ({ page }) => {
+    await signIn(page, uniqueEmail('sso-backoff'));
+    const project = await createProject(page, { urls: [site.origin()] });
+    const url = `${site.origin('unregistered')}/${project}`;
+    const isSso = (entry: { url(): string }) => new URL(entry.url()).pathname === `/api/review/${project}/sso`;
+    const frame = page.locator('iframe[title="uier background sign-in"]');
+    let posts = 0;
+    page.on('request', request => { if (isSso(request) && request.method() === 'POST') posts++; });
+
+    const first = page.waitForResponse(isSso);
+    await page.goto(`${url}/pricing`);
+    expect((await first).status()).toBe(403);
+    await expect(frame).toHaveCount(0);
+    const now = await page.evaluate(() => Date.now());
+    await page.clock.setFixedTime(new Date(now + 1000));
+    const bridge = page.waitForResponse(response => new URL(response.url()).pathname === '/review-session');
+    await page.goto(`${url}/next`);
+    await bridge;
+    await expect(frame).toHaveCount(0);
+    expect(posts).toBe(1);
+
+    await page.clock.setFixedTime(new Date(now + 61_000));
+    const expired = page.waitForResponse(isSso);
+    await page.goto(`${url}/pricing`);
+    expect((await expired).status()).toBe(403);
+    await expect(frame).toHaveCount(0);
+
+    const explicit = page.waitForResponse(isSso);
+    await page.goto(`${url}/pricing?toolbar-code=${project}`);
+    expect((await explicit).status()).toBe(403);
+    expect(posts).toBe(3);
+    await expect(toolbar(page)).toBeVisible();
+});
+
+test('the gate checks the current viewer if the token changes while the review script loads', async ({ page }) => {
+    const origin = site.origin();
+    await signIn(page, uniqueEmail('lazy-changed-viewer'));
+    const project = await createProject(page, { urls: [origin] });
+    const authorization: (string | undefined)[] = [];
+    page.on('request', request => {
+        if (new URL(request.url()).pathname === `/api/review/${project}` && request.method() === 'GET')
+            authorization.push(request.headers().authorization);
+    });
+    await page.route(/\/toolbar\/[a-f0-9]{64}\.js$/, async route => {
+        await page.evaluate(project => localStorage.setItem(`uier:review-token:${project}`, 'expired-token'), project);
+        await route.continue();
+    });
+    await page.goto(`${origin}/${project}/pricing`);
+    await expect(toolbar(page)).toContainText('Sign in to see and leave comments.');
+    expect(authorization[0]).toMatch(/^Bearer /);
+    expect(authorization[1]).toBe('Bearer expired-token');
 });
 
 test('background sign-in rejects messages from another source or with the wrong nonce', async ({ page, baseURL }) => {
@@ -158,6 +215,8 @@ test('SSO requires the companion cookie, current membership, a configured parent
         const denied = await context.request.post(endpoint, invalid);
         expect(denied.status()).toBe(403);
         expect(denied.headers()['access-control-allow-origin']).toBeUndefined();
+        expect(denied.headers()['cache-control']).toBe('no-store');
+        expect(await denied.json()).toEqual({ error: 'forbidden', message: 'Only the author can do this.' });
     }
     // Only an explicit session change writes the companion: an app visit does not bring it back, so a late
     // page response cannot undo a switch or a sign-out. Selecting the account again writes it.
@@ -170,6 +229,13 @@ test('SSO requires the companion cookie, current membership, a configured parent
         headers: { ...headers, 'Sec-Fetch-Site': 'same-origin' }, data: { action: 'switch', userId }
     })).status()).toBe(200);
     expect((await context.request.post(endpoint, { headers, data })).status()).toBe(200);
+    await setProjectAccess(page, project, 'Comments off');
+    const disabled = await context.request.post(endpoint, { headers, data });
+    expect(disabled.status()).toBe(403);
+    expect(await disabled.json()).toEqual({ error: 'forbidden', message: 'Only the author can do this.' });
+    expect(await (await context.request.get(`/api/review/${project}`, { headers: { Authorization: `Bearer ${token}` } })).json())
+        .toMatchObject({ canComment: false, project: { access: 'disabled' } });
+    await setProjectAccess(page, project, 'Invited people');
     // Leave the app before removing its identity: an open app tab reconciles ended sessions.
     await page.goto('about:blank');
     // Another signed-in account cannot use this project's background handoff.

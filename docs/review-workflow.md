@@ -167,6 +167,8 @@ breadcrumbs. uier is free, so there is no billing page; pricing is the landing p
     that active account, clears a former identity when the new account lacks project access, and
     observes the review-only final-sign-out marker. Blocked cookies/frames still use the explicit
     authenticated review link. Native extension credentials retain their separate lifecycle.
+    A forbidden handoff pauses passive checks for 60 seconds in that tab when there is no saved
+    review token. Review links and foreground identity checks can still run immediately.
     Toolbar sign-out disables automatic sign-in on that site until an explicit authenticated review link;
     Exit review suppresses automatic opening in that tab. Pending one-use codes survive host redirects
     in session storage for at most ten minutes and are removed after exchange or definitive rejection.

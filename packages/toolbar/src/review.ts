@@ -73,7 +73,7 @@ function saveSession(session: ReviewLink) {
 
 /** Background member sign-in may start a review, until the reviewer exits it in this tab. */
 export function startBackgroundReview(projectCode: string): ReviewLink | null {
-    try { if (window.sessionStorage.getItem(reviewExitedKey)) return null; } catch { /* Page only. */ }
+    if (backgroundReviewExited()) return null;
     const session = { projectCode };
     saveSession(session);
     return session;
