@@ -1,34 +1,20 @@
-import type { ToolbarFeature } from '../toolbarFeatures';
-import type { FeedbackType } from '../feedbackTypes';
 import { createContext, type PropsWithChildren, useContext, useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toolbarConfig } from '../config';
+import type { ToolbarFeature } from '../toolbarFeatures';
+import type { FeedbackType } from '../feedbackTypes';
 import { apiRequest, advanceReviewerRevision, clearReviewerCache, projectViewerQueryKey, required, CommentsApiError, commentsQueryKeyPrefix } from '../hooks/api';
 import { activityQueryKey } from '../hooks/useComments';
 import { ProjectNotice } from '../components/ProjectNotice';
 import { useAnnounce } from '../components/Announcer';
-import { clearReviewCode, consumeReviewCode, enableBackgroundSignIn, getReviewToken, setReviewToken } from './projectSession';
+import { backgroundSignInDisabled, clearReviewCode, consumeReviewCode, enableBackgroundSignIn, getReviewToken, setReviewToken } from './projectSession';
 import { backgroundSignIn, refreshBackgroundSignIn } from './backgroundSession';
 import { checkInstallationReady } from './installationCheck';
 import { defaultPageStatePolicy, pagePath, type PageStatePolicy } from '../pageState';
 import { applyLanguageInfo, languageReady, useMessages } from '../i18n';
-import type { ToolbarLanguageInfo } from '../languages';
 import type { ReviewSessionView } from './reviewSessionTypes';
-
-/** GET /api/review/<project> (apps/web/src/lib/review/routes.ts) */
-export type ReviewInfo = {
-    project: { verificationEnabled?: boolean; id: string; name: string; access: 'invited' | 'guests' | 'disabled'; brief?: string; feedbackTypes?: FeedbackType[]; toolbarFeatures?: ToolbarFeature[]; pageState?: PageStatePolicy; environments?: { origin: string; label: string; group?: string }[]; environmentOptions?: { id: string; label: string }[] };
-    viewer: { kind: 'member' | 'guest' | 'anonymous'; name?: string; isAdmin?: boolean; draftScope?: string };
-    canComment: boolean;
-    reviewSessionsAvailable?: boolean;
-    reviewSession?: ReviewSessionView;
-    /** Review link of the project on uier: signs in and comes back (add `url`) */
-    signInUrl: string;
-    /** The toolbar's language: the project's default and a member's own choice (older APIs send none: English) */
-    language?: ToolbarLanguageInfo;
-};
-
-export const reviewApiUrl = `${toolbarConfig.apiUrl}/api/review/${toolbarConfig.project}`;
+import { runtimeContext } from '../runtimeContext';
+import { reviewApiUrl, type ReviewInfo } from './reviewInfo';
 
 let reviewCodeExchanged = false;
 
@@ -62,7 +48,13 @@ export async function loadReviewInfo() {
 
     await backgroundSignIn();
 
-    let info = required(await apiRequest<ReviewInfo>(reviewApiUrl));
+    // Both classic scripts use this context's captured project and API URL.
+    const initial = runtimeContext.reviewInfo;
+    runtimeContext.reviewInfo = undefined;
+    let info = initial && !code && initial.token === getReviewToken()
+        && !backgroundSignInDisabled() && Date.now() - initial.checkedAt < 10_000
+        ? initial.info
+        : required(await apiRequest<ReviewInfo>(reviewApiUrl));
     // Before anything renders in it, the notices included
     applyLanguageInfo(info.language);
     if (getReviewToken() && info.viewer.kind !== 'member') {

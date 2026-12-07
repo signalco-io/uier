@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { activityQueryKey, apiRequest, commentsQueryKeyPrefix, currentReviewerRevision, projectViewerQueryKey, required } from '../hooks/api';
-import { reviewApiUrl, type ReviewInfo } from './ProjectGate';
+import { reviewApiUrl, type ReviewInfo } from './reviewInfo';
 import type { ReviewSessionView } from './reviewSessionTypes';
 export type { ReviewSessionComment, ReviewSessionTarget, ReviewSessionView } from './reviewSessionTypes';
 

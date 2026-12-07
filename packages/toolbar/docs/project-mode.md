@@ -15,11 +15,19 @@ id are kept in the reviewed site's `localStorage`.
 `project/backgroundSession.ts` signs a member in silently through `/review-session`:
 
 - exact frame, origin and nonce checks;
-- one three-second attempt per page;
+- a three-second attempt shared by startup and the gate on the page;
 - no popups or storage-access prompts.
 
-The sign-out opt-out and Exit review in this tab take precedence. Only authorized members auto-open the
-toolbar without a review link.
+The sign-out opt-out and Exit review in this tab take precedence. After a bridge POST returns 403,
+the frame pauses passive POSTs for 60 seconds in the same tab, site, API and project when there is
+no saved review token. Review links, foreground identity checks and checks with a saved token run
+immediately. A 204 response or a network failure keeps the usual retry behavior on later pages.
+
+Only authorized members auto-open the toolbar without a review link. The loader's authorized project
+info can initialize the gate once within ten seconds, in memory on the same page, with the same API,
+project and review token. The member response includes the account's language and draft scope.
+The gate still waits for the selected language and fetches fresh info for review-code exchanges,
+identity changes, foreground refreshes and invalidations.
 
 ## Installation check
 

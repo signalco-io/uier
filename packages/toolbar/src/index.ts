@@ -3,7 +3,8 @@ import { getToolbarHost } from './mount';
 import { openFeedbackEvent, readToolbarRequest, startCommentEvent, type ToolbarRequest } from './openFeedback';
 import { backgroundSignIn } from './project/backgroundSession';
 import { startInstallationCheck } from './project/installationCheck';
-import { getReviewToken, setReviewToken } from './project/projectSession';
+import { backgroundSignInDisabled, getReviewToken, setReviewToken } from './project/projectSession';
+import { reviewApiUrl, type ReviewInfo } from './project/reviewInfo';
 import { backgroundReviewExited, resolveReviewSession, startBackgroundReview } from './review';
 import { runtimeContext, runtimeContextKey, type MountToolbar, type RuntimeScript } from './runtimeContext';
 
@@ -22,19 +23,17 @@ function loadToolbar(): Promise<MountToolbar> {
         script.src = new URL(__UIER_REVIEW_PATH__, source?.src || `${toolbarConfig.apiUrl}/toolbar.js`).href;
         script.async = true;
         script.integrity = __UIER_REVIEW_INTEGRITY__;
-        if (script.integrity) script.crossOrigin = 'anonymous';
+        if (__UIER_REVIEW_INTEGRITY__) script.crossOrigin = 'anonymous';
         if (source?.nonce) script.nonce = source.nonce;
         if (source?.referrerPolicy) script.referrerPolicy = source.referrerPolicy;
         script[runtimeContextKey] = runtimeContext;
-        script.onload = () => {
+        const finish = (mount?: MountToolbar) => {
             script.remove();
-            if (runtimeContext.mount) resolve(runtimeContext.mount);
-            else reject(new Error('Review script did not start'));
+            if (mount) resolve(mount);
+            else reject(new Error('Review script failed to load'));
         };
-        script.onerror = () => {
-            script.remove();
-            reject(new Error('Review script did not load'));
-        };
+        script.onload = () => finish(runtimeContext.mount);
+        script.onerror = () => finish();
         document.head.appendChild(script);
     });
     loaders[loaderKey] = pending;
@@ -53,45 +52,44 @@ function openToolbar(mode: Parameters<MountToolbar>[0], review: Parameters<Mount
     whenBodyReady(() => {
         if (getToolbarHost()) return;
         void loadToolbar().then(mount => mount(mode, review, request)).catch(error => {
-            console.warn('uier-toolbar: Could not open the toolbar', error);
+            console.warn('uier-toolbar:', error);
         });
     });
 }
 
-if (toolbarConfig.mode === 'showcase') {
-    const review = resolveReviewSession();
-    openToolbar(review ? 'review' : 'showcase', review);
-} else if (toolbarConfig.mode === 'feedback') {
+if (toolbarConfig.mode === 'feedback') {
     // A toolbar already on the page handles these events itself (CommentsGlobal)
     window.addEventListener(openFeedbackEvent, () => openToolbar('feedback', null, 'feedback'));
     window.addEventListener(startCommentEvent, () => openToolbar('feedback', null, 'comment'));
     openToolbar('feedback', null, readToolbarRequest(source?.dataset.uierOpen));
 } else {
     const review = resolveReviewSession();
-    if (review) {
-        openToolbar('review', review);
+    if (review || toolbarConfig.mode === 'showcase') {
+        openToolbar(review ? 'review' : 'showcase', review);
     } else if (toolbarConfig.project && !backgroundReviewExited()) {
         whenBodyReady(() => {
             // Ordinary visitors get only the bounded account bridge. Fetch the review UI only
             // after the API confirms this identity is a member who can comment.
-            void backgroundSignIn().then(async signedIn => {
-                if (!signedIn) return;
-                const readInfo = async () => {
-                    const response = await fetch(`${toolbarConfig.apiUrl}/api/review/${toolbarConfig.project}`, {
-                        // This check only asks whether a saved/bridged token is still a member.
-                        // Guest identity belongs to the review UI and is not needed here.
-                        credentials: 'omit', headers: { Authorization: `Bearer ${getReviewToken()}` }
-                    });
-                    return response.ok ? response.json() : undefined;
-                };
-                let info = await readInfo();
-                if (info && getReviewToken() && info.viewer?.kind !== 'member') {
+            void backgroundSignIn(true).then(async signedIn => {
+                const token = signedIn && getReviewToken();
+                if (!token) return;
+                const response = await fetch(reviewApiUrl, {
+                    credentials: 'omit', headers: { Authorization: `Bearer ${token}` }
+                });
+                if (!response.ok) return;
+                const info: ReviewInfo = await response.json();
+                if (getReviewToken() !== token || backgroundSignInDisabled()) return;
+                if (info.viewer?.kind !== 'member') {
                     setReviewToken(undefined);
-                    if (await backgroundSignIn()) info = await readInfo();
+                    return;
                 }
-                if (info?.viewer?.kind !== 'member' || info.canComment !== true) return;
+                if (info.canComment !== true) return;
                 const session = startBackgroundReview(toolbarConfig.project!);
-                if (session) openToolbar('review', session);
+                if (session) {
+                    // The API resolves member identity before considering the visitor header.
+                    runtimeContext.reviewInfo = { token, info, checkedAt: Date.now() };
+                    openToolbar('review', session);
+                }
             }).catch(() => { /* Review links remain available if background sign-in is blocked. */ });
         });
     }

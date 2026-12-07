@@ -55,9 +55,17 @@ Upload initialization, completion, private URL reads, byte validation, limits an
   remain rejected. Legacy id/class/child-chain selectors still work on create and reattach.
 
 - `reviewSsoCookie.ts` owns the HttpOnly/Secure/SameSite=None companion, restricted to `/api/review`.
-  Sign-in and first-party app requests seed it with no longer lifetime than the SameSite=Lax app session;
-  sign-out expires both. It cannot authenticate app routes. Browser-blocked handoffs silently retain the
-  explicit review-link fallback. Comment writes continue to require the existing browser verification.
+  Sign-in and explicit account selection set it with no longer lifetime than the SameSite=Lax app
+  session. The final sign-out marker clears the toolbar's active identity on its next check.
+  The companion authenticates only the review handoff. Browser-blocked handoffs retain the explicit
+  review-link fallback. Comment writes continue to require browser verification.
+- The SSO endpoint records one internal `[review-sso] denied` code for a rejected request origin
+  (`request_origin`), cross-site fetch context (`fetch_context`), unavailable or disabled project
+  (`project_unavailable`), or unregistered frame parent (`parent_origin`). The message contains only
+  the code. Each denial returns the same no-store 403, with no CORS headers. The frame remembers the
+  most recent 403 for a short pause on passive retries. The tab's frame storage holds only its timestamp,
+  parent origin and project code. Live project, parent-origin and membership checks remain authoritative
+  for subsequent requests.
 
 - Message edits through the review API compare `expectedText` before changing a thread item; author/admin
   permission checks and etag retries preserve concurrent replies. `editedAt` is shown in the toolbar and app.

@@ -3,8 +3,9 @@
 The app can retain up to five independently signed account sessions; its active session alone
 supplies the review companion. `ProjectGate.loadReviewInfo` asks the bounded background frame on
 foreground identity checks even when a review token is already stored. Concurrent checks share
-the same attempt; ordinary bootstrap remains one attempt. Exact frame source, origin and request
-nonce are required. Native extension adapters keep their independent identity lifecycle.
+the same attempt. [Passive startup](project-mode.md#silent-member-sign-in) can pause briefly after
+a forbidden response. Exact frame source, origin and request nonce are required. Native extension
+adapters keep their independent identity lifecycle.
 
 A valid handoff replaces the old review token. `X-Uier-Active-Account` on the same-origin SSO response
 also tells the bridge when a known active account lacks project access, or an explicit final sign-out
