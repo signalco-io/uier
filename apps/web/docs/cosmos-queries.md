@@ -18,3 +18,7 @@ The two bounded monitor tools (`list_feedback`, `list_feedback_events`) expose t
 attempts. Other tools and streams report no complete billing header; timeout/cancellation omits
 it because storage work may still finish later. TTL cleanup, storage, transfer and hosting are
 excluded. Concurrent requests cannot share charges.
+
+The native scheduled worker logs one bounded app point-replacement summary per invocation.
+It uses an invocation-local accumulator and fixed phase and document type labels. See the
+[production measurement instructions](../../../docs/cosmos-query-costs.md#scheduled-app-replacements).

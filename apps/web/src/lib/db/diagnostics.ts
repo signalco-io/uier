@@ -1,5 +1,6 @@
 import type { CosmosDiagnostics, QueryIterator } from '@azure/cosmos';
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { scheduledReplaceGroup } from './scheduledReplaceDiagnostics';
 
 export type CosmosRequestUsage = { requestCharge: number; operations: number };
 const requestUsage = new AsyncLocalStorage<CosmosRequestUsage>();
@@ -10,7 +11,7 @@ export function withCosmosRequestUsage<T>(usage: CosmosRequestUsage, action: () 
 }
 
 type Response = { requestCharge?: number; diagnostics?: CosmosDiagnostics; code?: number; resource?: unknown; resources?: unknown[]; headers?: Record<string, unknown> };
-type Labels = { operation: string; container: string; partition: 'single' | 'cross' };
+type Labels = { operation: string; container: string; partition: 'single' | 'cross'; replaceDocumentType?: string };
 const containers = new Set(['app', 'app-preview', 'comments', 'comments-preview']);
 let windowStart = 0, emitted = 0;
 
@@ -20,15 +21,19 @@ export function cosmosMeasurement(labels: Labels) {
     const rate = Number.isFinite(configured) ? Math.max(0, Math.min(1, configured)) : 0;
     const sampled = rate > 0 && Math.random() < rate;
     const usage = requestUsage.getStore();
+    const replacement = labels.replaceDocumentType === undefined ? undefined : scheduledReplaceGroup(labels.container, labels.replaceDocumentType);
     const start = performance.now();
     let requestCharge = 0, pages = 0, rows = 0, retries = 0, throttles = 0;
+    let hasCharge = false;
     return {
         add(value: unknown, count: number, page = false) {
-            if ((!sampled && !usage) || !value || typeof value !== 'object') return;
+            if ((!sampled && !usage && !replacement) || !value || typeof value !== 'object') return;
             const response = value as Response;
-            const charge = Number(response.requestCharge ?? response.headers?.['x-ms-request-charge'] ?? 0);
+            const rawCharge = response.requestCharge ?? response.headers?.['x-ms-request-charge'];
+            const charge = Number(rawCharge ?? 0);
             if (Number.isFinite(charge) && charge >= 0) {
                 requestCharge += charge;
+                hasCharge ||= rawCharge != null;
                 if (usage) { usage.requestCharge += charge; usage.operations++; }
             }
             if (!sampled) return;
@@ -40,6 +45,12 @@ export function cosmosMeasurement(labels: Labels) {
             if (response.code === 429) throttles++;
         },
         finish(failed = false) {
+            if (replacement) {
+                replacement.attempts++;
+                if (failed) replacement.failed++;
+                replacement.requestCharge += requestCharge;
+                if (!hasCharge) replacement.missingCharge++;
+            }
             if (!sampled) return;
             const now = Date.now();
             if (now - windowStart >= 60_000) { windowStart = now; emitted = 0; }

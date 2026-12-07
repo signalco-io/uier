@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 import type { AppDoc } from '../src/lib/app/model';
 import { createCosmosAppStore, createMemoryAppStore } from '../src/lib/app/store';
 import { cosmosPoint, cosmosQueryAll, withCosmosRequestUsage } from '../src/lib/db/diagnostics';
+import { logScheduledAppReplacements, withScheduledReplacePhase } from '../src/lib/db/scheduledReplaceDiagnostics';
 import { runIntegrationWorker } from '../src/lib/integrations/worker';
 import { runNotificationWorker, type NotificationDelivery } from '../src/lib/notifications/delivery';
 import { getMemoryCommentsStore } from '../src/lib/repo/memoryCommentsStore';
@@ -55,6 +56,50 @@ test('quota accounting includes a missing counter patch and its initial create, 
     });
     expect({ patches, creates }).toEqual({ patches: 2, creates: 1 });
     expect(usage).toEqual({ requestCharge: 12, operations: 3 });
+});
+
+test('scheduled replacement summaries isolate invocations, count failures and keep private values out of the logs', async () => {
+    const info = console.info;
+    const logs: unknown[][] = [];
+    console.info = (...values) => { logs.push(values); };
+    const container = { id: 'app', item() {
+        return { async replace(doc: AppDoc) {
+            if (doc.id === 'private-conflict') throw { code: 412, headers: { 'x-ms-request-charge': '1.5' }, message: 'private-error' };
+            if (doc.id === 'private-missing-charge') return {};
+            return { requestCharge: 7 };
+        } };
+    } } as unknown as Container;
+    const store = createCosmosAppStore(() => container);
+    const cursor = { type: 'mcp-event-cursor', pk: 'private-partition', id: 'private-cursor' };
+    try {
+        await Promise.all([
+            logScheduledAppReplacements('2026-12-07T14:00:00.000Z', async () => {
+                await withScheduledReplacePhase('mcp-events', async () => {
+                    await expect(store.replace(cursor, 'private-etag')).resolves.toBe('ok');
+                    await expect(store.replace({ ...cursor, id: 'private-conflict' }, 'private-etag')).resolves.toBe('conflict');
+                });
+            }),
+            logScheduledAppReplacements('2026-12-07T14:05:00.000Z', async () => {
+                await withScheduledReplacePhase('private-phase', () => store.replace(
+                    { ...cursor, type: 'private-type', id: 'private-missing-charge' }, 'private-etag'));
+                await cosmosPoint(async () => ({ requestCharge: 15 }), { operation: 'app.get.other', container: 'app', partition: 'single' });
+                await cosmosPoint(async () => ({ requestCharge: 15 }),
+                    { operation: 'app.replace.other', container: 'app-preview', partition: 'single', replaceDocumentType: cursor.type });
+            }),
+            store.replace(cursor, 'private-etag')
+        ]);
+        const summaries = logs.filter(([tag]) => tag === '[cosmos-scheduled-app-replace]').map(([, json]) => JSON.parse(String(json)));
+        expect(summaries).toHaveLength(2);
+        expect(summaries).toEqual(expect.arrayContaining([
+            { scheduledAt: '2026-12-07T14:00:00.000Z', groups: [
+                { phase: 'mcp-events', documentType: 'mcp-event-cursor', attempts: 2, failed: 1, requestCharge: 8.5, missingCharge: 0 }
+            ] },
+            { scheduledAt: '2026-12-07T14:05:00.000Z', groups: [
+                { phase: 'other', documentType: 'other', attempts: 1, failed: 0, requestCharge: 0, missingCharge: 1 }
+            ] }
+        ]));
+        expect(JSON.stringify(logs)).not.toContain('private-');
+    } finally { console.info = info; }
 });
 
 test('complete queries drain empty continuation pages and accumulate safe diagnostics once', async () => {

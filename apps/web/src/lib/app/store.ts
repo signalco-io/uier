@@ -157,8 +157,8 @@ function appQuerySpec({ type, pk, where = {}, limit, orderBy, descending, dueBef
 }
 
 export function createCosmosAppStore(container: () => Container = cosmosDataContainerApp): AppStore {
-    const point = <T>(operation: string, pk: string, call: () => Promise<T>) =>
-        cosmosPoint(call, { operation: `app.${operation}.${appPointOperation(pk)}`, container: container().id, partition: 'single' });
+    const point = <T>(operation: string, pk: string, call: () => Promise<T>, replaceDocumentType?: string) =>
+        cosmosPoint(call, { operation: `app.${operation}.${appPointOperation(pk)}`, container: container().id, partition: 'single', replaceDocumentType });
     return {
         async get<T extends AppDoc>(pk: string, id: string) {
             try {
@@ -253,7 +253,7 @@ export function createCosmosAppStore(container: () => Container = cosmosDataCont
             try {
                 await point('replace', doc.pk, () => container().item(doc.id, doc.pk).replace(doc, {
                     accessCondition: { type: 'IfMatch', condition: etag }
-                }));
+                }), doc.type);
                 return 'ok';
             } catch (error) {
                 const code = errorCode(error);
