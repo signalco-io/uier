@@ -1,4 +1,5 @@
 import { getAppStore, updateDoc } from '../app/store';
+import { withScheduledReplacePhase } from '../db/scheduledReplaceDiagnostics';
 import { getCommentsStore } from '../repo/commentsStore';
 import { discoverIntegrationSync, type DiscoveryOptions } from './discovery';
 import { processIntegrationDelivery, type DeliveryOptions } from './delivery';
@@ -49,9 +50,9 @@ export async function runIntegrationWorker(baseUrl: string, options: Integration
             }
         } catch { deferred++; }
         try {
-            const polled = await pollIntegrationStatuses(baseUrl, adapter, { ...options, store, comments,
+            const polled = await withScheduledReplacePhase('integration-status', () => pollIntegrationStatuses(baseUrl, adapter, { ...options, store, comments,
                 deadline: Math.min(providerDeadline, now() + Math.min(30_000, allowance / 4)),
-                maxCalls: Math.max(0, Math.min(20, Math.floor((adapter.maxCalls ?? 100) / 4), (adapter.maxCalls ?? 100) - calls)) });
+                maxCalls: Math.max(0, Math.min(20, Math.floor((adapter.maxCalls ?? 100) / 4), (adapter.maxCalls ?? 100) - calls)) }));
             calls += polled.calls;
         } catch { deferred++; }
         if (adapter.provider === 'notion' && now() < providerDeadline) {

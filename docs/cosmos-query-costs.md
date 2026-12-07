@@ -349,6 +349,25 @@ the recorded sample rate; group operation counts separately from average RU. Nev
 SDK `debug-unsafe` logging. See the SDK's [FeedResponse contract](https://learn.microsoft.com/en-us/javascript/api/@azure/cosmos/feedresponse?view=azure-node-latest)
 and [diagnostic guidance](https://azuresdkdocs.z19.web.core.windows.net/javascript/azure-cosmos/4.5.1/index.html).
 
+### Scheduled app replacements
+
+The private Vercel schedule emits one `[cosmos-scheduled-app-replace]` event per invocation
+that returns or throws. It records the scheduled time and aggregates direct `app` item
+replacements by worker phase and document type. Status polling has its own phase within
+integrations. Both labels use fixed allowlists, with unknown values grouped as `other`.
+The first 24 groups retain their labels and any additional groups roll up into one
+`overflow` row. This aggregate runs independently of per-operation sampling and requires
+no environment change.
+
+Each row reports logical SDK replacement attempts and failures, including conditional
+conflicts, plus the total RU returned by SDK responses or errors. `missingCharge` counts
+attempts with no usable charge. Compare completed schedule slots with similar work, tally
+separate retry invocations for each slot, and use Azure Monitor for account-level
+`TotalRequests` (Count) and `TotalRequestUnits` (Total) on `app` / `Replace`. The two
+sources cover different populations. Azure also sees interactive traffic and SDK retries.
+The aggregate excludes transactional batches, manual recovery and invocations terminated
+before logging. It contains no ids, partition values, documents or provider responses.
+
 ## Reproduce safely
 
 Use Node 26, the locked dependencies, and an authenticated Azure CLI principal with scoped Cosmos

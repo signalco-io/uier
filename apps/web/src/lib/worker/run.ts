@@ -1,6 +1,7 @@
 import { getCommentsStore } from '../repo/commentsStore';
 import { createCosmosCommentsStore } from '../repo/cosmosCommentsStore';
 import { cosmosDataContainerApp, cosmosDataContainerComments } from '../db/client';
+import { withScheduledReplacePhase } from '../db/scheduledReplaceDiagnostics';
 import { getScreenshotBlobStore } from '../screenshots/blobStore';
 import { getRecordingBlobs } from '../recordings/blobStore';
 import { sweepRecordings } from '../recordings/service';
@@ -139,19 +140,19 @@ export async function runScheduledWorker(options: WorkerOptions = {}, dependenci
     await (dependencies.verify ?? verifyWorkerAccess)(options.previewMaintenance === true);
     if (options.verifyOnly) return { status: 'verified', failed: 0, phases: [] };
     const store = dependencies.store ?? getAppStore();
-    const lease = await acquireWorkerLease(store, startedAt);
+    const lease = await withScheduledReplacePhase('lease-acquire', () => acquireWorkerLease(store, startedAt));
     if (!lease) return { status: 'busy', failed: 0, phases: [] };
     const result: WorkerResult = { status: 'completed', failed: 0, phases: [] };
     try {
         for (const phase of dependencies.phases ?? phasesFor(options, baseUrl, now)) {
             if (now() >= deadline) { result.status = 'deferred'; break; }
             result.phases.push(phase.name);
-            try { result.failed += await phase.run(deadline) || 0; }
+            try { result.failed += await withScheduledReplacePhase(phase.name, () => phase.run(deadline)) || 0; }
             catch (error) {
                 console.error(`[worker] ${phase.name} needs retry (${error instanceof Error ? error.name : 'Error'}).`);
                 result.failed++;
             }
         }
         return result;
-    } finally { await releaseWorkerLease(lease.owner, store, now()); }
+    } finally { await withScheduledReplacePhase('lease-release', () => releaseWorkerLease(lease.owner, store, now())); }
 }
