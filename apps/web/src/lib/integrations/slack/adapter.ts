@@ -189,7 +189,9 @@ export const slackAdapter: IntegrationAdapter = { provider: 'slack', isConfigure
                 }
                 const listing = Object.assign(Object.create(context) as IntegrationDeliveryContext, {
                     receiveReplies: async (replies: IntegrationReply[]) => context.receiveReplies?.(await named(replies as NativeReply[])) });
-                await readNativeReplies(listing, state.root.replySync ??= {}, io, () => context.checkpoint(state));
+                await readNativeReplies(listing, state.root.replySync ??= {}, io, async progressChanged => {
+                    if (progressChanged) await context.checkpoint(state);
+                });
                 return { status: 'accepted' };
             }
             if (context.ledger.attempt?.step === 'create_native_reply') {
