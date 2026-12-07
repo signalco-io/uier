@@ -28,13 +28,7 @@ test('production artifact declares one private native schedule and retains its c
         return files;
     } });
     assert.deepEqual(result, { production: true, files: files.length });
-    const config = await f.config();
-    assert.deepEqual(config.routes, [{ src: '/existing', dest: '/api/existing' }]);
-    assert.deepEqual(config.schedules, { 'review-notifications': workerSchedule });
-    assert.equal(config.schedules['review-notifications'].schedule, '*/5 * * * *');
-    assert.equal('path' in config.schedules['review-notifications'], false);
     const fn = JSON.parse(await readFile(f.functionConfig, 'utf8'));
-    assert.deepEqual(fn.experimentalTriggers, [{ type: 'schedule/v1beta' }]);
     assert.equal(fn.runtime, 'nodejs26.x');
     assert.equal(fn.maxDuration, 800);
     assert.equal(fn.handler, workerHandler);
@@ -42,7 +36,15 @@ test('production artifact declares one private native schedule and retains its c
     assert.deepEqual(fn.filePathMap, Object.fromEntries(files.map(file => [file, file])));
     // The common packager must keep this worker runnable after the checkout is discarded.
     await packagePrebuilt(f.root);
-    for (const source of Object.values(JSON.parse(await readFile(f.functionConfig, 'utf8')).filePathMap))
+    const config = await f.config();
+    assert.deepEqual(config.routes, [{ src: '/existing', dest: '/api/existing' }]);
+    assert.deepEqual(config.schedules, {
+        'review-notifications': { schedule: '*/5 * * * *', timezone: 'UTC', jitter: 1, function: workerFunction }
+    });
+    const packagedFunction = JSON.parse(await readFile(f.functionConfig, 'utf8'));
+    assert.deepEqual(packagedFunction.regions, ['dub1']);
+    assert.deepEqual(packagedFunction.experimentalTriggers, [{ type: 'schedule/v1beta' }]);
+    for (const source of Object.values(packagedFunction.filePathMap))
         assert.equal(existsSync(join(f.root, source)), true);
 });
 

@@ -34,8 +34,9 @@ must retry. Show the generic notice only in the admin invite action. Requested s
 confirmation remain available and clear suppression only on completed mailbox proof. Ledger
 matching is production-gated until live message-id correlation is proven.
 `scripts/scheduled-worker.ts` is a standalone Fetch handler using `@vercel/schedules.handleSchedule`.
-The build-output artifact exposes it only to `schedule/v1beta`, with no public HTTP route. It accepts
-only the fixed static schedule in namespace `default`; environment `production` is a separate
+The build-output artifact sets the worker's execution region to `dub1` (Dublin), close to Cosmos DB
+in Azure West Europe. The function is only accessible to `schedule/v1beta`, with no public HTTP
+route. It accepts only the fixed static schedule in namespace `default`; environment `production` is a separate
 deployment check. Request bodies and query strings cannot select preview access, a retry id or
 different work. Private invocations carry their Azure OIDC assertion in request-scoped
 `AsyncLocalStorage`; never copy assertions into `process.env`. The app's normal credential path

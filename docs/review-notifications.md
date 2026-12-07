@@ -63,8 +63,9 @@ has only the `schedule/v1beta` trigger and no public URL. It needs no public cro
 
 The credential-free build packages the function and static schedule in the Build Output API
 artifact, before the existing archive validation and deployment. This repository deploys prebuilt
-output; adding a schedule only to `apps/web/vercel.json` would not install it. Preview build
-artifacts omit both the function and schedule. The existing production Vercel Cosmos identity
+output; adding a schedule only to `apps/web/vercel.json` would not install it. The private worker's
+`.vc-config.json` explicitly sets `regions: ["dub1"]` (Dublin), close to Cosmos DB in Azure West Europe.
+Preview build artifacts omit both the function and schedule. The existing production Vercel Cosmos identity
 still accesses only `comments` and `app`; it gains no preview or resource-management rights.
 Production Blob operations use the app's existing server-side configuration. Production cleanup,
 project deletion/transfer recovery, notifications, integration sync and MCP event delivery all run
@@ -119,9 +120,10 @@ gh api 'repos/signalco-io/uier/actions/workflows/notifications.yml/runs?event=sc
 The receipt can support a GitHub support escalation, but it is not evidence of a specific
 provider incident or account throttle. No GitHub dispatch credential or Azure permission change
 is needed for the Vercel migration. After deployment, verify the production schedule target,
-cadence and recent execution records in Vercel, and check private-function logs for successful
-data access and completed phases. A configured schedule or successful deployment alone does
-not prove that a scheduled invocation ran.
+cadence and recent execution records in Vercel. Read `functionRegion` from Vercel's function
+invocation logs for actual compute placement, and check worker logs for successful data access and
+completed phases. Measure execution duration separately from scheduled-to-start delay, which
+includes schedule jitter.
 
 ### Manual maintenance and recovery
 
