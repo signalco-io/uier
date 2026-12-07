@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
@@ -71,36 +71,79 @@ test('skipped, active and untracked resolved threads do not produce reply wakes'
     assert.equal(f.found.filter(hit => hit.type === 'reply' || hit.type === 'untracked').length, 0);
 });
 
-test('leases forward supplied desktop links, reattach on URL edits/removal, and keep heartbeat identity', async () => {
-    const context = vm.createContext({ process: { argv: [] }, Date, Set, Map });
+function leaseFixture() {
+    let now = Date.parse('2026-11-10T12:00:00Z');
+    const context = vm.createContext({ process: { argv: [] }, Date: { now: () => now }, Set, Map, randomUUID });
     vm.runInContext(source, context);
-    const calls = [];
-    context.tool = async (_ctx, name, args) => { calls.push({ name, args }); return {}; };
     const lease = { items: ['thread'], agent: 'claude', sessionId: 'thread-id', sessionUrl: 't3-thread://v2/local-env/thread-id', state: 'working' };
     const state = { project: { id: 'project' }, groups: { g190: { agentLease: lease } } };
-    const seen = {}, found = [];
-    const tick = () => context.keepLeases(null, state, seen, found, () => {});
+    const seen = {}, found = [], calls = [];
+    return {
+        lease, seen, found, calls, advance: ms => { now += ms; },
+        replyWith: respond => { context.tool = async (_ctx, name, args) => { calls.push({ name, args }); return respond(name, args); }; },
+        tick: () => context.keepLeases(null, state, seen, found, () => {})
+    };
+}
+
+test('leases attach and start in one call, then renew and stop on the same attachment', async () => {
+    const { lease, seen, found, calls, advance, replyWith, tick } = leaseFixture();
+    replyWith(() => ({ workingLeaseRequested: true, agent: { id: 'attached-agent', workingUntil: '2026-11-10T12:05:00Z' } }));
     await tick();
+    assert.equal(calls.length, 1);
     assert.equal(calls[0].name, 'set_feedback_agent');
+    assert.equal(calls[0].args.startWorking, true);
     assert.equal(calls[0].args.sessionUrl, lease.sessionUrl);
+    assert.equal(seen.agentLeases.thread.working, true);
+    await tick();
+    assert.equal(calls.length, 1);
+
+    advance(120_000);
+    await tick();
     assert.equal(calls[1].name, 'set_feedback_agent_working');
     assert.equal(calls[1].args.sessionId, 'thread-id');
+    assert.equal(calls[1].args.agentId, 'attached-agent');
     assert.equal('sessionUrl' in calls[1].args, false);
-    await tick();
-    assert.equal(calls.length, 2);
+
     lease.sessionUrl = 't3-thread://v2/remote-env/thread-id';
     await tick();
     assert.equal(calls[2].args.sessionUrl, lease.sessionUrl);
+    assert.notEqual(calls[2].args.idempotencyKey, calls[0].args.idempotencyKey);
     delete lease.sessionUrl;
     await tick();
-    assert.equal(calls[4].name, 'set_feedback_agent');
-    assert.equal('sessionUrl' in calls[4].args, false);
+    assert.equal(calls[3].name, 'set_feedback_agent');
+    assert.equal('sessionUrl' in calls[3].args, false);
+
     lease.state = 'done';
+    lease.clear = ['thread'];
     await tick();
-    assert.equal(calls[6].name, 'set_feedback_agent_working');
-    assert.equal(calls[6].args.working, false);
-    assert.equal(calls[6].args.sessionId, 'thread-id');
+    assert.equal(calls[4].name, 'set_feedback_agent_working');
+    assert.equal(calls[4].args.working, false);
+    assert.equal(calls[4].args.sessionId, 'thread-id');
+    assert.equal(calls[4].args.agentId, 'attached-agent');
+    assert.equal(calls[5].name, 'clear_feedback_agent');
+    assert.equal(calls[5].args.agentId, 'attached-agent');
+    assert.equal(calls.length, 6);
     assert.equal(found.length, 0);
+});
+
+test('older servers still get the separate initial lease call', async () => {
+    const { calls, replyWith, tick } = leaseFixture();
+    replyWith(() => ({ agent: { id: 'attached-agent', workingUntil: '2026-11-10T12:01:00Z' } }));
+    await tick();
+    assert.deepEqual(calls.map(call => call.name), ['set_feedback_agent', 'set_feedback_agent_working']);
+    assert.equal(calls[1].args.working, true);
+    assert.equal(calls[1].args.sessionId, 'thread-id');
+});
+
+test('a lost attachment response retries the same key and an acknowledged replay can have no lease', async () => {
+    const { seen, calls, replyWith, tick } = leaseFixture();
+    replyWith(() => { throw new Error('Connection interrupted'); });
+    await tick();
+    replyWith(() => ({ workingLeaseRequested: true, agent: { id: 'attached-agent' } }));
+    await tick();
+    assert.deepEqual(calls.map(call => call.name), ['set_feedback_agent', 'set_feedback_agent']);
+    assert.equal(calls[0].args.idempotencyKey, calls[1].args.idempotencyKey);
+    assert.equal(seen.agentLeases.thread.working, false);
 });
 
 test('check probes each operation without writing: forbidden means missing, not_found means granted', async () => {

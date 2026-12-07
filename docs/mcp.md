@@ -492,7 +492,7 @@ against the live connection.
 | `set_feedback_status` | `feedback:status` | Effective custom ID (`statusId`), Open, In progress or Done (`status`), or the earlier Done/Open switch (`resolved`), using the app's permission checks ([In progress](#in-progress)) |
 | `link_feedback_pull_request` | `feedback:assign` | Attach a PR URL to a visible thread, idempotently |
 | `assign_feedback` | `feedback:assign` | Assign an existing authorized participant, or `null` to unassign |
-| `set_feedback_agent` | `feedback:assign` | Attach the connection as the AI agent working under its owner on feedback assigned to them ([agents](#agents-working-on-feedback)) |
+| `set_feedback_agent` | `feedback:assign` | Attach the connection as the AI agent working under its owner and optionally start its five-minute working lease ([agents](#agents-working-on-feedback)) |
 | `set_feedback_agent_working` | `feedback:assign` | Start, renew or clear a five-minute active-work indicator without changing thread status |
 | `clear_feedback_agent` | `feedback:assign` | Remove the agent working under the connection's owner and end its active-work indicator |
 
@@ -1181,12 +1181,14 @@ attaches itself when it starts working on feedback assigned to its owner:
 
 | Tool | Scope | Input and meaning |
 | --- | --- | --- |
-| `set_feedback_agent` | `feedback:assign` | Thread ids, stable retry key, optional `agent` (`claude`, `codex`, `chatgpt`, `cursor` or `agent`), optional `sessionId` (up to 200 characters), `model` (up to 100) and `reasoning` (the reasoning level or effort, up to 32), optional `assignToMe`. Attaching moves Open feedback to In progress when the connection also has `feedback:status`. Calling it again updates the details; a detail it leaves out is cleared. |
+| `set_feedback_agent` | `feedback:assign` | Thread ids, stable retry key, optional `agent` (`claude`, `codex`, `chatgpt`, `cursor` or `agent`), optional `sessionId` (up to 200 characters), `model` (up to 100) and `reasoning` (the reasoning level or effort, up to 32), optional `assignToMe` and `startWorking`. Set `startWorking: true` to start the five-minute working lease in the same write. Attaching moves Open feedback to In progress when the connection also has `feedback:status`. Calling it again updates the details; a detail it leaves out is cleared. |
 | `set_feedback_agent_working` | `feedback:assign` | Thread ids, stable retry key, `working` boolean, and the attached `sessionId` when present. `true` starts/renews a five-minute working lease; `false` clears only the indicator. Renew every two minutes with a fresh action key. |
 | `clear_feedback_agent` | `feedback:assign` | Thread ids and stable retry key. Removes the agent, for example when the tool stops without finishing. |
 
 All three return `{ actingAs, commentId, assigneeId, assigneeIds, agent, agents, stage }`, `agent` being `{ id, kind, label, model?, reasoning?, sessionId?, setAt, workingUntil? }`
 or `null` and `stage` the thread's status after the write (`open`, `in-progress`, `ready` or `done`).
+On a successful `set_feedback_agent` call with `startWorking: true`, `workingLeaseRequested: true`
+acknowledges the option even if a replay reads back a cleared or expired lease.
 
 `assign_feedback` accepts exactly one form: `assigneeId` (one person, or null to clear everyone),
 or `assigneeIds` (up to 50 distinct people) with optional `mode: "replace"` (default), `"add"` or
@@ -1218,19 +1220,21 @@ caller's agents and all assignee ids. No selector ever changes whose assignment 
   connection). Feedback that is already In progress, Ready to verify or Done keeps its status, and
   updating the details, attaching again or `clear_feedback_agent` never change it. Without
   `feedback:status` the tool only attaches the agent, so a token without that scope never changes status.
-- **Working now is separate.** After attaching, call `set_feedback_agent_working` with `working: true`.
-  A small spinner appears beside the agent's avatar in lists, boards, My work, the thread, the
+- **Working now.** Pass `startWorking: true` when attaching to start the working lease in the same
+  call. If the server's tool schema lacks that option, attach first and call
+  `set_feedback_agent_working` with `working: true`. A small spinner appears beside the agent's avatar in lists, boards, My work, the thread, the
   assignee card and the toolbar. With reduced motion it stays still. The server returns `workingUntil`
   (an ISO timestamp) only while the lease is live; expired/older attachments have none. The client also
   expires it locally, even offline. Renew every two minutes while working, with a fresh idempotency key;
   retry an interrupted action with its original key and input, which never extends that lease.
-  `working: false` clears the indicator while keeping the agent attached. Neither start, renewal, stop
-  nor expiry changes Open/In progress/Ready to verify/Done, unread activity or content timestamps, and
-  they create no activity entry, email, integration signal or `feedback.agent_changed` event.
+  `working: false` clears the indicator while keeping the agent attached. Presence-only changes
+  preserve thread status, unread activity and content timestamps. Attaching or updating agent
+  metadata still records its usual activity and events.
   Only the attached connection under the current assignee, with the matching session id (if any), can
   report work. A stale session or different connection gets `conflict`; attach it first with
   `set_feedback_agent`. Detaching or changing agent kind, session, connection or assignee ends the lease.
-  Updating model/reasoning within the same attached session keeps the lease until renewed or expired.
+  Updating model or reasoning within the same attached session keeps the existing lease unless you
+  explicitly start a new one with a fresh action key.
 - **The kind** is `agent` when given, otherwise inferred from what the connection calls itself (the
   connected app's or access token's name, its client id, the request's user agent): Claude, Codex, ChatGPT
   (or OpenAI) and Cursor, else AI agent. It only chooses a label and an avatar.

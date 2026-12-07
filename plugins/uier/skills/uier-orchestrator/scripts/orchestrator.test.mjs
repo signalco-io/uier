@@ -209,7 +209,7 @@ test('a pause, independent monitor or human stop prevents discovery and launches
     const status = cli(repo, 'status');
     assert.equal(status.projects[id].allowed, false);
     assert.equal(status.running, false);
-    assert.equal(JSON.parse(execFileSync(process.execPath, [monitor, 'version'])).version, '2.0.0');
+    assert.equal(JSON.parse(execFileSync(process.execPath, [monitor, 'version'])).version, '2.0.1');
 });
 
 test('a multi-account enrollment hands off only a saved monitor with the same accounts', () => {

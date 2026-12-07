@@ -5,7 +5,7 @@ description: Recreate monitor.mjs, the watcher and state helper of the uier-moni
 
 # Recreate the uier monitor helper
 
-This skill carries `monitor.mjs` version 2.0.0, sha256 `9a82b3791084f41348c85e122789d281bf48b06e2eb4458dfacb913d3835cb2a`. It also carries the matching SQLite module, `store.mjs`. It needs Node 24 or later
+This skill carries `monitor.mjs` version 2.0.1, sha256 `9df197447d52f277dbfc0bc03a239e00a4ede87b8895de93a3be3daa67ee89b6`. It also carries the matching SQLite module, `store.mjs`. It needs Node 24 or later
 and has no dependencies. The uier-monitor skill runs it as `ROOT/monitor.mjs`, where `ROOT` is
 `$(git rev-parse --path-format=absolute --git-common-dir)/uier-monitor`.
 
@@ -20,8 +20,8 @@ and has no dependencies. The uier-monitor skill runs it as `ROOT/monitor.mjs`, w
    ```
 
 2. Only when this file isn't on disk, write both code blocks to their named files in ROOT.
-3. Check it: `node "$ROOT/monitor.mjs" version` must print version 2.0.0 and sha256
-   `9a82b3791084f41348c85e122789d281bf48b06e2eb4458dfacb913d3835cb2a`. If the hash differs, write the file again; never patch it by hand.
+3. Check it: `node "$ROOT/monitor.mjs" version` must print version 2.0.1 and sha256
+   `9df197447d52f277dbfc0bc03a239e00a4ede87b8895de93a3be3daa67ee89b6`. If the hash differs, write the file again; never patch it by hand.
 
 Don't edit the code here. Its source is `.claude/skills/uier-monitor/scripts/monitor.mjs` in the uier
 repository, and `build-script-skill.mjs` next to it writes this file.
@@ -39,7 +39,7 @@ repository, and `build-script-skill.mjs` next to it writes this file.
 // uier-monitor-script skill, which recreates this file where the scripts folder is missing.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -47,7 +47,7 @@ import { fileURLToPath } from 'node:url';
 
 import { activeGroupCount, addActivity, appendInbox, canonical, clearInbox, databasePath, monitorHome, readConfig, readEntities, readInbox, readRecord, readSlots, readState, registrations, stateSnapshot, transaction, writeRecord, writeSlots, writeState } from './store.mjs';
 
-const VERSION = '2.0.0';
+const VERSION = '2.0.1';
 const DEFAULT_ENDPOINT = 'https://uier.io/api/mcp';
 const KEYCHAIN_SERVICE = 'uier-mcp';
 const BOOLEAN_FLAGS = new Set(['replace', 'screenshots', 'help', 'persistent', 'take', 'detach', 'apply', 'allow-model-polling', 'worker', 'inbox-only', 'recover']);
@@ -1206,7 +1206,7 @@ async function reconcile(ctx, state, seen, found, updates = []) {
 //
 // The orchestrator writes groups.<id>.agentLease = { items, agent, model, reasoning, sessionId, sessionUrl?,
 // state: "working" | "done", clear? } and sleeps while the session builds. The watcher attaches the
-// agent with its own token (set_feedback_agent), renews the five-minute working lease
+// agent and starts its working lease with its own token (set_feedback_agent), renews the five-minute lease
 // (set_feedback_agent_working) and, once the lease is done, clears the spinner (and the agent for
 // items in clear). Its progress per item lives in the watcher checkpoint under agentLeases, never in the monitor state.
 
@@ -1264,30 +1264,46 @@ async function keepLeases(ctx, state, seen, found, log) {
                 const lease = state.groups?.[record.group]?.agentLease;
                 const clear = Array.isArray(lease?.clear) && lease.clear.includes(commentId);
                 const sessionId = JSON.parse(record.sig)[3];
+                const selector = record.agentId ? { agentId: record.agentId } : {};
                 if (record.working && !record.failed) {
-                    await leaseCall(ctx, 'set_feedback_agent_working', { projectId, commentId, idempotencyKey: leaseKey(state, commentId, 'idle'), working: false, ...(sessionId ? { sessionId } : {}) }, ['not_found', 'conflict', 'forbidden']);
+                    await leaseCall(ctx, 'set_feedback_agent_working', { projectId, commentId, idempotencyKey: leaseKey(state, commentId, 'idle'), working: false, ...selector, ...(sessionId ? { sessionId } : {}) }, ['not_found', 'conflict', 'forbidden']);
                     log(`lease ${record.group} ${commentId}: working false`);
                 }
                 if (clear && record.attached && !record.failed) {
-                    await leaseCall(ctx, 'clear_feedback_agent', { projectId, commentId, idempotencyKey: leaseKey(state, commentId, 'clear') }, ['not_found', 'conflict', 'forbidden']);
+                    await leaseCall(ctx, 'clear_feedback_agent', { projectId, commentId, idempotencyKey: leaseKey(state, commentId, 'clear'), ...selector }, ['not_found', 'conflict', 'forbidden']);
                     log(`lease ${record.group} ${commentId}: agent cleared`);
                 }
                 delete records[commentId];
                 continue;
             }
             const { group, lease, sig } = want;
+            const session = lease.sessionId ? { sessionId: String(lease.sessionId) } : {};
+            let working;
             if (step === 'attach') {
-                records[commentId] = { group, sig, attached: false, working: false };
-                await tool(ctx, 'set_feedback_agent', { projectId, commentId, idempotencyKey: leaseKey(state, commentId, 'attach'),
-                    ...(lease.agent ? { agent: lease.agent } : {}), ...(lease.sessionId ? { sessionId: String(lease.sessionId) } : {}),
+                const pending = records[commentId] = record?.group === group && record.sig === sig
+                    ? record : { group, sig, attached: false, working: false };
+                pending.attachKey ??= randomUUID();
+                const attached = await tool(ctx, 'set_feedback_agent', { projectId, commentId, idempotencyKey: pending.attachKey,
+                    startWorking: true, ...session, ...(lease.agent ? { agent: lease.agent } : {}),
                     ...(lease.sessionUrl ? { sessionUrl: String(lease.sessionUrl) } : {}),
                     ...(lease.model ? { model: String(lease.model) } : {}), ...(lease.reasoning ? { reasoning: String(lease.reasoning) } : {}) });
-                Object.assign(records[commentId], { attached: true, attachedAt: Date.now() });
+                Object.assign(pending, { attached: true, attachedAt: Date.now() });
+                delete pending.attachKey;
+                // Older servers ignore startWorking. An acknowledged replay can have no live lease.
+                if (attached.workingLeaseRequested === true) {
+                    working = Boolean(attached.agent?.workingUntil);
+                    if (attached.agent?.id) pending.agentId = attached.agent.id;
+                }
                 (seen.attached ??= {})[commentId] = Date.now();
                 log(`lease ${group} ${commentId}: attached ${lease.agent ?? ''} ${lease.model ?? ''} ${lease.reasoning ?? ''}`);
             }
-            await tool(ctx, 'set_feedback_agent_working', { projectId, commentId, idempotencyKey: leaseKey(state, commentId, 'work'), working: true, ...(lease.sessionId ? { sessionId: String(lease.sessionId) } : {}) });
-            Object.assign(records[commentId], { working: true, renewedAt: Date.now(), renewals: (records[commentId].renewals ?? 0) + 1 });
+            const attached = records[commentId];
+            if (working === undefined) {
+                await tool(ctx, 'set_feedback_agent_working', { projectId, commentId, idempotencyKey: leaseKey(state, commentId, 'work'),
+                    working: true, ...session, ...(attached.agentId ? { agentId: attached.agentId } : {}) });
+                working = true;
+            }
+            Object.assign(attached, { working, renewedAt: Date.now(), renewals: (attached.renewals ?? 0) + 1 });
         } catch (error) {
             if (error.code === 'forbidden' && /needs\W*feedback:assign/i.test(error.message)) {
                 seen.leases = 'unsupported';

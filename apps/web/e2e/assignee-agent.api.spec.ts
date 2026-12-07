@@ -421,6 +421,66 @@ test('the agent kind follows what a coding tool calls itself', () => {
     expect(inferAgentKind('Build bot')).toBe('agent');
 });
 
+test('MCP attaches and starts a working lease atomically, including after an ambiguous retry', async () => {
+    const f = await fixture();
+    const client = await mcpClient(f, 'Codex', ['feedback:read', 'feedback:assign', 'feedback:status']);
+    const readOnly = await mcpClient(f, 'Read only', ['feedback:read']);
+    const other = await mcpClient(f, 'Other assignee', ['feedback:read', 'feedback:assign'], f.b);
+    const call = async (name: string, args: Record<string, unknown>, using = client) => {
+        const response = await using.callTool({ name, arguments: { projectId: f.project.id, commentId: f.comment.id, idempotencyKey: randomUUID(), ...args } });
+        return { error: Boolean(response.isError), data: response.structuredContent as Record<string, any> };
+    };
+    const attach = { assignToMe: true, sessionId: 'initial-session', startWorking: true, idempotencyKey: randomUUID() };
+    try {
+        const tool = (await client.listTools()).tools.find(tool => tool.name === 'set_feedback_agent')!;
+        expect(tool.inputSchema.properties?.startWorking).toMatchObject({ type: 'boolean' });
+        expect(tool.inputSchema.required).not.toContain('startWorking');
+        expect(await call('set_feedback_agent', attach, readOnly)).toMatchObject({ error: true, data: { error: 'forbidden' } });
+        expect(await call('set_feedback_agent', { ...attach, assignToMe: false })).toMatchObject({ error: true, data: { error: 'forbidden' } });
+        expect((await stored(f.comment)).assigneeAgent).toBeUndefined();
+
+        const [started, duplicate] = await Promise.all([call('set_feedback_agent', attach), call('set_feedback_agent', attach)]);
+        expect(started).toMatchObject({ error: false, data: { assigneeId: f.a.id, stage: 'in-progress', workingLeaseRequested: true,
+            agent: { sessionId: 'initial-session', workingUntil: expect.any(String) } } });
+        const { id: agentId, workingUntil } = started.data.agent;
+        expect(Date.parse(workingUntil) - Date.now()).toBeGreaterThan(290_000);
+        expect(Date.parse(workingUntil) - Date.now()).toBeLessThanOrEqual(300_000);
+        expect(duplicate).toEqual(started);
+        const first = await stored(f.comment);
+        expect(first.assigneeAgent).toMatchObject({ id: agentId, workingUntil });
+        expect(first.notificationEvents?.slice(-3).map(event => event.kind)).toEqual(['assignment', 'agent', 'progress-started']);
+        expect(await call('set_feedback_agent', { ...attach, startWorking: false })).toMatchObject({ error: true, data: { error: 'conflict' } });
+        expect(await call('set_feedback_agent', attach, other)).toMatchObject({ error: true, data: { error: 'forbidden' } });
+        expect(await call('set_feedback_agent', { startWorking: true, agentId: 'missing' })).toMatchObject({ error: true, data: { error: 'conflict' } });
+
+        await call('set_feedback_agent_working', { agentId, sessionId: attach.sessionId, working: false });
+        const cleared = await stored(f.comment);
+        const replay = await call('set_feedback_agent', attach);
+        expect(replay).toMatchObject({ error: false, data: { workingLeaseRequested: true } });
+        expect(replay.data.agent).not.toHaveProperty('workingUntil');
+        expect(await stored(f.comment)).toEqual(cleared);
+
+        const restarted = await call('set_feedback_agent', { agentId, sessionId: attach.sessionId, startWorking: true });
+        expect(restarted.data.agent).toMatchObject({ id: agentId, workingUntil: expect.any(String) });
+        const presence = await stored(f.comment);
+        expect(commentRevision(presence)).toBe(commentRevision(cleared));
+        expect(threadActivity(presence)).toEqual(threadActivity(cleared));
+        expect(presence.notificationEvents).toEqual(cleared.notificationEvents);
+        expect(presence.syncVersion).toBe(cleared.syncVersion);
+        expect(presence.updatedAt).toBe(cleared.updatedAt);
+
+        const append = { add: true, startWorking: true, idempotencyKey: randomUUID() };
+        const added = await call('set_feedback_agent', append);
+        expect(added).toMatchObject({ error: false, data: { stage: 'in-progress', agent: { workingUntil: expect.any(String) } } });
+        expect(added.data.agent.id).not.toBe(agentId);
+        expect(added.data.agents[0].workingUntil).toBe(restarted.data.agent.workingUntil);
+        expect(await call('set_feedback_agent', append)).toEqual(added);
+        const legacy = await call('set_feedback_agent', { agentId: added.data.agent.id, sessionId: 'replacement', startWorking: false });
+        expect(legacy.data.agent).not.toHaveProperty('workingUntil');
+        expect(legacy.data).not.toHaveProperty('workingLeaseRequested');
+    } finally { await Promise.all([client.close(), readOnly.close(), other.close()]); }
+});
+
 test('MCP working leases expire, renew and clear without status, unread, integration or notification changes', async () => {
     const f = await fixture();
     const client = await mcpClient(f, 'Claude Code', ['feedback:read', 'feedback:assign']);

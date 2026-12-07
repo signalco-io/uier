@@ -251,6 +251,11 @@ default working selects the unique attached connection/session. Agent results ad
 and the caller's `agents`, each with a stable `id`. Assignment events add current/previous assignees;
 agent events add `agentId`, including removals. See [AI agents](assignee-agents.md).
 
+`set_feedback_agent` accepts `startWorking: true` to attach and start a five-minute lease for the
+selected agent in one write. It acknowledges the option with `workingLeaseRequested: true`,
+including on receipt replays, when the returned agent may no longer have a live lease. The flag
+is part of the receipt fingerprint. Omission and `false` keep the existing fingerprint and behavior.
+
 `set_feedback_agent_working` (`feedback:assign`) reports transient active work after attachment:
 `working: true` starts/renews a server-issued five-minute lease, `false` clears it. Supply the attached
 session id when present; only that connection/session under its owner can change it. Renew every two

@@ -162,10 +162,11 @@ test('secondary-profile replies, me filters and agent attachments use that profi
             authorId: `user:${b.user.id}`, agent: { credentialId: app.identity.connection.id, kind: 'oauth' }
         });
         const attachment = await tool(client, 'set_feedback_agent', {
-            ...args, agent: 'codex', sessionId: 'secondary-session', assignToMe: true, idempotencyKey: randomUUID()
+            ...args, agent: 'codex', sessionId: 'secondary-session', assignToMe: true, startWorking: true, idempotencyKey: randomUUID()
         });
         expect(attachment.error).toBeUndefined();
-        expect(attachment).toMatchObject({ actingAs: { userId: b.user.id }, assigneeId: b.user.id, assigneeIds: [b.user.id] });
+        expect(attachment).toMatchObject({ actingAs: { userId: b.user.id }, assigneeId: b.user.id, assigneeIds: [b.user.id],
+            workingLeaseRequested: true, agent: { workingUntil: expect.any(String) } });
         const assigned = await tool(client, 'list_feedback', { projectId: b.project.id, assignee: 'me' });
         expect(assigned.items.map((item: { id: string }) => item.id)).toContain(b.comment.id);
         const working = await tool(client, 'set_feedback_agent_working', {

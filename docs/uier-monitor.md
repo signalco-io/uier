@@ -97,9 +97,11 @@ While a fix session builds, uier shows a small spinner by the agent's avatar on 
 spinner is a five-minute lease that has to be renewed, and the orchestrator sleeps while sessions
 run, so the watcher keeps it: when a session starts, the orchestrator writes the session's agent,
 model, effort and thread id to the group's `agentLease` in project state. The watcher attaches that
-agent with `set_feedback_agent`, renews `set_feedback_agent_working` every two minutes (checking at
-least every minute while a lease is live), and turns the spinner off when the session reports. The
-agent stays attached until the comment closes. `monitor.mjs status` lists the leases.
+agent and starts its initial lease in one `set_feedback_agent` call with `startWorking: true`.
+Older servers use a separate initial `set_feedback_agent_working` call. The watcher renews every two
+minutes with `set_feedback_agent_working` (checking at least every minute while a lease is live) and
+turns the spinner off when the session reports. The agent stays attached until the comment closes.
+`monitor.mjs status` lists the leases.
 
 An optional `agentLease.sessionUrl` carries the existing desktop session link supplied by the
 harness. The watcher forwards it to `set_feedback_agent`, including when it changes or is removed.
