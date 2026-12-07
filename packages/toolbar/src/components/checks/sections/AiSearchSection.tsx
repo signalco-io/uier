@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { Button } from '@uier/ui-primitives/Button';
 import { IconButton } from '@uier/ui-primitives/IconButton';
 import { cx } from '@uier/ui-primitives/cx';
-import { Copy, Down, LoaderSpinner } from '@uier/ui-icons';
+import { Copy, Down, ExternalLink, LoaderSpinner } from '@uier/ui-icons';
 import { runtimeAdapters } from '../../../adapters';
 import { toolbarConfig } from '../../../config';
 import type { AiSearchDetails } from '../../../checks/lazy/aiSearch';
@@ -32,6 +32,7 @@ const contentChecks = ['ai-content', 'ai-text', 'ai-left-out'];
 
 export function AiSearchSection() {
     const t = useMessages().sections.aiSearch;
+    const isAgenticNoteId = useId();
     const section = useSection(aiSearchSection);
     const { report, path = '' } = section;
     const details = report?.details;
@@ -41,6 +42,14 @@ export function AiSearchSection() {
             {details && <MarkdownPreview markdown={details.markdown} />}
             {/* Packaged clients talk to uier through a closed route contract without this route */}
             {details?.markdown.trim() && !runtimeAdapters() && <PageSuggestions details={details} path={path} />}
+            <li className="flex min-w-0 flex-col items-start gap-1 px-3 py-2">
+                <Button href="https://is-agentic.com/" target="_blank" rel="noopener noreferrer" size="xs" variant="link"
+                    className="h-auto min-h-7 text-left pointer-coarse:min-h-11" aria-describedby={isAgenticNoteId}
+                    endDecorator={<ExternalLink size={14} aria-hidden="true" className="shrink-0" />}>
+                    {t.isAgentic}
+                </Button>
+                <p id={isAgenticNoteId} className="m-0 text-xs text-muted-foreground">{t.isAgenticNote}</p>
+            </li>
         </ReportSection>
         {report && (
             <CheckSection title={t.facts} data-uier-section="aiSearch-facts">

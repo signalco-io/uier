@@ -53,6 +53,11 @@ test('the AI search section shows the main content as Markdown, what it leaves o
     test.setTimeout(120_000);
     const suggestionRequests: Request[] = [];
     page.on('request', request => { if (new URL(request.url()).pathname.endsWith('/page-suggestions')) suggestionRequests.push(request); });
+    const isAgenticRequests: Request[] = [];
+    await page.context().route('https://is-agentic.com/**', async route => {
+        isAgenticRequests.push(route.request());
+        await route.fulfill({ contentType: 'text/html', body: '<title>Is Agentic</title>' });
+    });
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: origin() });
     const { project, panel } = await openSeoPanel(page, 'ai-search');
     const section = panel.locator('[data-uier-section="aiSearch"]');
@@ -81,6 +86,16 @@ test('the AI search section shows the main content as Markdown, what it leaves o
     // Copy as Markdown
     await section.getByRole('button', { name: 'Copy as Markdown' }).click();
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(articleMarkdown);
+
+    // The external audit is opt-in and opens without sharing the reviewed page.
+    const isAgentic = section.getByRole('link', { name: 'Check AI agent readiness on Is Agentic' });
+    await expect(isAgentic).toHaveAccessibleDescription('Enter a public URL. Scan reports are public.');
+    expect(isAgenticRequests).toHaveLength(0);
+    const [auditTab] = await Promise.all([page.waitForEvent('popup'), isAgentic.click()]);
+    await expect(auditTab).toHaveURL('https://is-agentic.com/');
+    expect(isAgenticRequests).toHaveLength(1);
+    expect(await isAgenticRequests[0]!.headerValue('referer')).toBeNull();
+    await auditTab.close();
 
     // Citable facts: an article, with an author, a publisher and a source, and a shown date its structured data disagrees with
     const facts = panel.locator('[data-uier-section="aiSearch-facts"]');
@@ -179,6 +194,7 @@ test('on a phone the section fits the panel and its controls are large enough to
     for (const control of [
         suggestions.getByRole('button', { name: 'Suggest a title' }),
         panel.getByRole('button', { name: 'Copy as Markdown' }),
+        panel.getByRole('link', { name: 'Check AI agent readiness on Is Agentic' }),
         list.getByRole('listitem').first().getByRole('button', { name: 'Copy' }),
         list.getByRole('listitem').first().getByRole('button', { name: 'Comment' })
     ]) {

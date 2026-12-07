@@ -7,8 +7,12 @@ facts about the page and never says what an AI does with them.
 - **Logic**: `src/checks/lazy/aiSearch.ts` (`readPage`), in the audit asset. **View**:
   `components/checks/sections/AiSearchSection.tsx`. One `panel` section (`aiSearch`): it runs when the SEO
   panel opens and on Check again, one synchronous read of the document. Check ids are `ai-*` (type `seo`).
-- The view splits the report into two cards: **AI search** (what an AI reads, the Markdown, AI suggestions)
+- The view splits the report into two cards: **AI search** (what an AI reads, the Markdown, AI suggestions and Is Agentic)
   and **Citable facts**. Its note says "As rendered in this browser".
+
+[Is Agentic](https://is-agentic.com/) runs an external audit of how AI agents can access and use a
+public site. The link opens its homepage in a new tab without passing the reviewed URL or a referrer.
+The reviewer enters the public URL there. Scan reports are public.
 
 ## What an AI reads
 
@@ -92,5 +96,6 @@ the citable facts with the date disagreement and its comment, no suggestion requ
 the request's body, three titles, Copy, a title posted as a comment with its check (the other titles then
 reported), questions without Comment and the focus kept on their button, axe on the open panel, and the
 suggestions kept after the panel closes; `?no-main`: the body without its chrome, and every fact a note.
+The Is Agentic link opens the external homepage without a referrer.
 Mobile Chrome: the section fits the panel and its controls are 44 px high. The API is in
 `page-suggestions.api.spec.ts`.
