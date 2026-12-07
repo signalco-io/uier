@@ -70,7 +70,7 @@ export async function packageSchedules(directory, { production = false, build = 
     await mkdir(functionDirectory, { recursive: true });
     await writeFile(join(functionDirectory, '.vc-config.json'), `${JSON.stringify({
         runtime: 'nodejs26.x', handler: workerHandler, launcherType: 'Nodejs', maxDuration: 800,
-        experimentalTriggers: [{ type: 'schedule/v1beta' }], filePathMap
+        regions: ['dub1'], experimentalTriggers: [{ type: 'schedule/v1beta' }], filePathMap
     }, null, 2)}\n`);
     config.schedules = { ...config.schedules, [scheduleName]: workerSchedule };
     await writeFile(configFile, `${JSON.stringify(config, null, 2)}\n`);
