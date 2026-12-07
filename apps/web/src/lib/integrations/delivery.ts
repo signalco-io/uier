@@ -5,6 +5,7 @@ import { memberId, userPk, workspacePk, type DbMember, type DbProject, type DbUs
 import { getAppStore, updateDoc, type AppStore } from '../app/store';
 import { sha256Hex } from '../app/tokens';
 import { isUierFeedbackProject } from '../comments/publicProject';
+import { withScheduledSlackPollPurpose, type ScheduledSlackPoll } from '../db/scheduledReplaceDiagnostics';
 import { canSyncThread } from './source';
 import { proofThreadHandoff } from '../proofs/threadHandoff';
 import { withSyncMark } from './syncSignal';
@@ -34,6 +35,7 @@ export type DeliveryOptions = {
     maxCalls?: number;
     onRequest?: () => void;
     statusOnly?: boolean;
+    slackPoll?: ScheduledSlackPoll;
     /** Status-only: verified provider event replies, received instead of a listing read. */
     pushedReplies?: IntegrationReply[];
     exportFeedback?: typeof projectFeedbackExport;
@@ -87,9 +89,16 @@ export async function processIntegrationDelivery(candidate: IntegrationSync, bas
         || stored.doc.attempt || stored.doc.deletion || stored.doc.tombstoned : !stored.doc.active || Date.parse(stored.doc.nextAttemptAt) > now)
         || stored.doc.provider !== adapter.provider
         || (stored.doc.lease && Date.parse(stored.doc.lease.until) > now) || deadline <= now) return;
+    if (statusOnly && !options.pushedReplies && adapter.statusPollCoolingDown) {
+        if (await adapter.statusPollCoolingDown(stored.doc, store)) {
+            if (options.slackPoll) options.slackPoll.cooldownSkipped++;
+            return;
+        }
+        if (deadline <= clock()) return;
+    }
     const lease = { id: randomUUID(), until: new Date(Math.min(deadline + 30_000, now + 5 * 60_000)).toISOString() };
     let ledger: IntegrationSync = { ...stored.doc, lease };
-    if (await store.replace(ledger, stored.etag) !== 'ok') return;
+    if (await withScheduledSlackPollPurpose('lease-acquire', () => store.replace(ledger, stored.etag)) !== 'ok') return;
     const ownsLease = (current: IntegrationSync) => current.lease?.id === lease.id && Date.parse(current.lease.until) > clock();
     const update = async (change: (current: IntegrationSync) => IntegrationSync) => {
         const saved = await updateDoc<IntegrationSync>(ledger.pk, ledger.id, current => {
@@ -100,11 +109,11 @@ export async function processIntegrationDelivery(candidate: IntegrationSync, bas
         ledger = saved;
         return saved;
     };
-    const finish = async (patch: Partial<IntegrationSync>) => update(current => {
+    const finish = async (patch: Partial<IntegrationSync>) => withScheduledSlackPollPurpose('lease-release', () => update(current => {
         const { lease: _lease, ...next } = current;
         // A failed poll must not mark outbound delivery complete, failed or suppressed.
         return statusOnly ? { ...next, statusCheckedAt: new Date(clock()).toISOString(), statusSyncCode: patch.lastCode } : { ...next, ...patch };
-    });
+    }));
     let snapshot: Awaited<ReturnType<typeof authority>>;
     let through = ledger.requestedVersion;
     const requestRevision = ledger.requestRevision;
@@ -251,8 +260,9 @@ export async function processIntegrationDelivery(candidate: IntegrationSync, bas
             },
             async receiveReplies(replies) {
                 if (!statusOnly || !connection.replySync?.enabled || !adapter.supportsReplySync || project.access === 'disabled') return;
-                await boundary(true, false);
                 if (!Array.isArray(replies) || incomingReplies.length + replies.length > 100) throw new Error('Reply batch too large');
+                if (!replies.length) return;
+                await boundary(true, false);
                 incomingReplies.push(...replies);
             },
             async read<T>(send: (signal: AbortSignal) => Promise<T>) {
@@ -286,17 +296,18 @@ export async function processIntegrationDelivery(candidate: IntegrationSync, bas
                 return send(signal());
             },
             async checkpoint(state: IntegrationState, checkpointOptions = {}) {
-                await update(current => ({ ...current, state: structuredClone(state),
+                await withScheduledSlackPollPurpose('progress', () => update(current => ({ ...current, state: structuredClone(state),
                     ...(reviewParent ? { reviewGroupId: reviewParent.id,
                         reviewGroupFallback: checkpointOptions.reviewGroupFallback
                             ?? (current.reviewGroupId === reviewParent.id && current.reviewGroupFallback === true) } : {}),
-                    ...(checkpointOptions.clearAttempt ? { attempt: undefined } : {}) }));
+                    ...(checkpointOptions.clearAttempt ? { attempt: undefined } : {}) })));
             }
         };
         const result = await adapter.deliver(context);
         if (statusOnly) {
             let full = false;
-            if (result.status === 'accepted') {
+            let importedChanges = false;
+            if (result.status === 'accepted' && (incomingStatus !== undefined || incomingReplies.length)) {
                 await boundary(true, false);
                 const current = await comments.get(`project:${project.id}`, ledger.threadId);
                 if (!current || (current.comment.syncVersion ?? 0) !== sourceVersion || !await canSyncThread(project, current.comment, store, comments)) throw new IntegrationControlError('projection_changed');
@@ -307,7 +318,12 @@ export async function processIntegrationDelivery(candidate: IntegrationSync, bas
                     await boundary(true, false);
                     if (await comments.replace(withSyncMark(project, current.comment, { ...changed, updatedAt: at }), current.etag) !== 'ok')
                         throw new IntegrationControlError('projection_changed');
+                    importedChanges = true;
                 }
+            }
+            if (options.slackPoll && result.status === 'accepted') {
+                if (importedChanges) options.slackPoll.imported++;
+                else if (calls && !full) options.slackPoll.unchanged++;
             }
             await finish({ lastCode: full ? 'integration_thread_full' : result.code });
             return;

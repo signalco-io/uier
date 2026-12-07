@@ -1,6 +1,6 @@
 import type { AppDoc } from '../../app/model';
 import { randomUUID } from 'node:crypto';
-import { getAppStore, updateDoc } from '../../app/store';
+import { getAppStore, updateDoc, type AppStore } from '../../app/store';
 import { sha256Hex } from '../../app/tokens';
 import { SlackApiError, type SlackMethod } from './client';
 
@@ -11,18 +11,27 @@ export class SlackRateWait extends Error {
     constructor(public readonly retryAt: string) { super('Slack requests must wait.'); this.name = 'SlackRateWait'; }
 }
 export const slackRatePk = (identity: Identity) => `slack-rate:${sha256Hex(`${identity.appId}:${identity.teamId}`)}`;
+const methodBucketId = (method: SlackMethod) => `method_${method.replaceAll('.', '_')}`;
+
+export async function slackHistoryCoolingDown(identity: Identity, store: AppStore) {
+    const bucket = (await store.get<SlackRateBucket>(slackRatePk(identity), methodBucketId('conversations.replies')))?.doc;
+    return !!bucket && bucket.pausedUntil > Date.now();
+}
 
 /** Cross-process buckets are app/workspace scoped, so sibling projects cannot evade a cooldown. */
 export async function withSlackRateLimit<T>(identity: Identity, method: SlackMethod, channelId: string | undefined,
     send: () => Promise<T>, deadline = Date.now() + 20_000) {
     const store = getAppStore(); const pk = slackRatePk(identity);
     let channelLease: { id: string; nonce: string } | undefined;
-    const methodId = `method_${method.replaceAll('.', '_')}`;
-    const methodBucket = (await store.get<SlackRateBucket>(pk, methodId))?.doc;
-    if (methodBucket?.requiresReview) throw new SlackApiError(429, 'rate_limit_requires_review', undefined, true, method);
-    if ((methodBucket?.pausedUntil ?? 0) > Date.now()) throw new SlackRateWait(new Date(methodBucket!.pausedUntil).toISOString());
+    const methodId = methodBucketId(method);
+    async function checkMethodBucket() {
+        const bucket = (await store.get<SlackRateBucket>(pk, methodId))?.doc;
+        if (bucket?.requiresReview) throw new SlackApiError(429, 'rate_limit_requires_review', undefined, true, method);
+        if (bucket && bucket.pausedUntil > Date.now()) throw new SlackRateWait(new Date(bucket.pausedUntil).toISOString());
+    }
     // A shared file is a message in the channel too, so it takes the same posting slot.
     if ((method === 'chat.postMessage' || method === 'files.completeUploadExternal') && channelId) {
+        await checkMethodBucket();
         const id = `channel_${channelId}`;
         const nonce = randomUUID();
         await store.create<SlackRateBucket>({ type: 'slack-rate', pk, id, nextAt: 0, pausedUntil: 0 });
@@ -40,9 +49,7 @@ export async function withSlackRateLimit<T>(identity: Identity, method: SlackMet
     }
     try {
         if (Date.now() >= deadline) throw new SlackRateWait(new Date(Date.now() + 1000).toISOString());
-        const latest = (await store.get<SlackRateBucket>(pk, methodId))?.doc;
-        if (latest?.requiresReview) throw new SlackApiError(429, 'rate_limit_requires_review', undefined, true, method);
-        if ((latest?.pausedUntil ?? 0) > Date.now()) throw new SlackRateWait(new Date(latest!.pausedUntil).toISOString());
+        await checkMethodBucket();
         return await send();
     }
     catch (error) {

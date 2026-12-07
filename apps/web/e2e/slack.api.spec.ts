@@ -9,6 +9,8 @@ import { recordingUploadDocumentId, screenshotDocumentId, type DbComment, type D
 import { getRecordingBlobs, recordingNames } from '../src/lib/recordings/blobStore';
 import { getCommentsStore } from '../src/lib/repo/commentsStore';
 import { processIntegrationDelivery } from '../src/lib/integrations/delivery';
+import { pollIntegrationStatuses } from '../src/lib/integrations/statusSync';
+import { logScheduledAppReplacements, withScheduledReplacePhase } from '../src/lib/db/scheduledReplaceDiagnostics';
 import { discoverThreadIntegrationSync, enqueueIntegrationSync, integrationPk, integrationSyncId } from '../src/lib/integrations/discovery';
 import { startIntegrationBackfill, queueIntegrationBackfills } from '../src/lib/integrations/backfill';
 import { syncPendingKey } from '../src/lib/integrations/syncSignal';
@@ -754,6 +756,56 @@ test('native reply sync upgrades Slack scopes explicitly, syncs thread replies a
     expect(state(await ledger(f)).root?.replySync?.scanCursor).toBe('50');
     await poll(3);
     expect(state(await ledger(f)).root?.replySync?.scanCursor).toBeUndefined();
+});
+
+test('scheduled reply polling skips a known history cooldown and resumes with enough call budget', async ({ slack }) => {
+    const f = await fixture();
+    expect((await authorize(f, slack, { scopes: `${fileScopes},channels:history,groups:history` })).status).toBe('connected');
+    await saveSlackDestination(await fresh(f), f.owner.id, { channelId: slack.channelId, statusSummaries: false, replySummaries: false });
+    await setIntegrationReplySync(await fresh(f), 'slack', f.owner.id, true);
+    await newThread(f);
+    const current = await dispatch(f);
+    const root = state(current).root!;
+    const connection = (await rawSlackConnection(f.project))!;
+    const grant = await currentSlackGrant(connection);
+    let replacements = 0;
+    const store: AppStore = { ...f.store,
+        async query<T extends AppDoc>(query: Parameters<AppStore['query']>[0]) {
+            return (await f.store.query<T>(query)).filter(row => row.type !== 'slack-sync' || row.id === current.id);
+        },
+        replace<T extends AppDoc>(doc: T, etag: string) {
+            if (doc.type === 'slack-sync') replacements++;
+            return f.store.replace(doc, etag);
+        }
+    };
+    const poll = (maxCalls: number) => pollIntegrationStatuses(baseUrl, slackAdapter, { store, maxCalls });
+    expect(await poll(1)).toEqual({ checked: 0, calls: 0 });
+    expect(replacements).toBe(0);
+
+    slack.fault('conversations.replies', 'rate', '60');
+    expect(await poll(2)).toEqual({ checked: 1, calls: 2 });
+    expect(replacements).toBe(2);
+    expect((await ledger(f)).statusSyncCode).toBe('ratelimited');
+
+    const ts = (Date.now() / 1000 + 0.01).toFixed(6);
+    slack.human(root.channelId, ts, root.ts, 'Reply received during cooldown');
+    const before = slack.calls.length;
+    expect(await poll(2)).toEqual({ checked: 1, calls: 0 });
+    expect(slack.calls).toHaveLength(before);
+    expect(replacements).toBe(2);
+    expect((await ledger(f)).lease).toBeUndefined();
+
+    await updateDoc<SlackRateBucket>(slackRatePk(grant), 'method_conversations_replies', row => ({ ...row, pausedUntil: 0 }));
+    const messages: unknown[][] = [];
+    const info = console.info;
+    try {
+        console.info = (...values) => { messages.push(values); };
+        await logScheduledAppReplacements(old, () => withScheduledReplacePhase('integration-status', () => poll(2)));
+    } finally { console.info = info; }
+    expect(JSON.parse(String(messages.find(([tag]) => tag === '[cosmos-scheduled-app-replace]')?.[1])))
+        .toMatchObject({ slackPoll: { checked: 1, calls: 2, cooldownSkipped: 0, imported: 1, unchanged: 0, elapsedMs: expect.any(Number) } });
+    expect(replacements).toBe(4);
+    expect((await source(f)).thread.items.at(-1)?.text).toBe('Reply received during cooldown');
 });
 
 test('Events API imports Slack thread replies at once and uier replies reach Slack without the worker', async ({ slack }) => {
