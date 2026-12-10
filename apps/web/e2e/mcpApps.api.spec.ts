@@ -57,7 +57,7 @@ for (const modern of [false, true]) {
                 annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
                 _meta: { ui: { resourceUri: THREAD_CARD_URI } }
             });
-            expect(tools.find(tool => tool.name === 'get_feedback')?._meta).toBeUndefined();
+            expect(tools.find(tool => tool.name === 'get_feedback')?._meta?.ui).toBeUndefined();
             expect((await client.listResources()).resources).toContainEqual(expect.objectContaining({ uri: THREAD_CARD_URI, mimeType: THREAD_CARD_MIME }));
             const resource = (await client.readResource({ uri: THREAD_CARD_URI })).contents[0]!;
             expect(resource).toMatchObject({ uri: THREAD_CARD_URI, mimeType: THREAD_CARD_MIME,

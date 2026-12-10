@@ -189,8 +189,11 @@ test('the Server Card and the AI Catalog are public and point to the endpoint', 
     expect(await card.json()).toMatchObject({ name: 'io.uier/uier', remotes: [{ type: 'streamable-http', url: `${origin}/api/mcp`,
         supportedProtocolVersions: expect.arrayContaining(['2026-07-28']) }] });
     expect((await request.get(entry!.url, { headers: { 'If-None-Match': card.headers().etag! } })).status()).toBe(304);
-    // The endpoint itself still asks for sign-in.
-    expect((await request.post('/api/mcp', { data: { jsonrpc: '2.0', id: 1, method: 'tools/list' } })).status()).toBe(401);
+    // The catalog points to public tool definitions and authenticated tool execution.
+    const headers = { Accept: 'application/json, text/event-stream' };
+    expect((await request.post('/api/mcp', { headers, data: { jsonrpc: '2.0', id: 1, method: 'tools/list' } })).status()).toBe(200);
+    expect((await request.post('/api/mcp', { headers, data: { jsonrpc: '2.0', id: 2, method: 'tools/call',
+        params: { name: 'list_projects', arguments: {} } } })).status()).toBe(401);
 });
 
 test('a file-only token reads a published proof through the built MCP endpoint and its browser permalink', async ({ page, baseURL, playwright }) => {

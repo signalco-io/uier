@@ -122,7 +122,7 @@ export function eventNameHeaderRejection(headers: Headers, message: { id?: unkno
 /** Registers the event methods on this request's server. `post` is for tests. */
 export function registerMcpEvents(server: McpServer, identity: McpIdentity, log?: McpRequestLog, options: { post?: WebhookPost; baseUrl?: string; stream?: StreamOptions } = {}) {
     const baseUrl = options.baseUrl;
-    server.server.registerCapabilities({ extensions: { [MCP_EVENTS_EXTENSION]: {} }, events: {} } as never);
+    registerMcpEventCapabilities(server);
     log?.watchEvents(mcpEventNames);
     const params = { params: z.unknown() };
     const observe = <R>(handler: (params: unknown, context: ServerContext) => Promise<R>) => log ? log.inRequest(handler) : handler;
@@ -155,4 +155,8 @@ export function registerMcpEvents(server: McpServer, identity: McpIdentity, log?
         const { name, arguments: args, delivery } = parsed.data;
         return complete(await unsubscribeFromMcpEvent(identity, { name, arguments: args, delivery }));
     })));
+}
+
+export function registerMcpEventCapabilities(server: McpServer) {
+    server.server.registerCapabilities({ extensions: { [MCP_EVENTS_EXTENSION]: {} }, events: {} } as never);
 }

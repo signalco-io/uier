@@ -58,7 +58,7 @@ class TestOAuthProvider implements OAuthClientProvider {
 async function startSignIn(baseURL: string | undefined, name: string) {
     const serverUrl = new URL('/api/mcp', baseURL);
     const challenge = await fetch(serverUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
-        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) });
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'list_projects', arguments: {} } }) });
     expect(challenge.status).toBe(401);
     const { resourceMetadataUrl, scope } = extractWWWAuthenticateParams(challenge);
     expect(scope).toBe('feedback:read');

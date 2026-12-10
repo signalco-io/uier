@@ -8,7 +8,8 @@ test('llms.txt explains when and how to use uier and links to reachable discover
     const body = await response.text();
     expect(body).toMatch(/^# uier\n\n> /);
     expect(body).toContain('### When to use uier');
-    expect(body).toContain('`tools/list`');
+    expect(body).toContain('Call `tools/list` before signing in');
+    expect(body).toContain('Tool calls require browser OAuth or an account-issued MCP token.');
     expect(body).toContain('`feedback:read`');
     expect(body).toContain('`Authorization: Bearer <token>`');
     expect(body).toMatch(/\n$/);
@@ -38,7 +39,7 @@ test('developer entry points advertise the existing sandbox, permissions and dep
     expect(portal).toContain('http://localhost:4004/api/v1/projects');
     expect(portal).toContain('UIER_API_TOKEN');
     expect(portal).toContain('http://localhost:4004/api/mcp');
-    expect(portal).toContain('<code>tools/list</code>');
+    expect(portal).toContain('<code>tools/list</code> before signing in');
 
     const api = await (await request.get('/developers/api')).text();
     expect(api).toContain('uier REST API reference</h1>');
@@ -48,6 +49,8 @@ test('developer entry points advertise the existing sandbox, permissions and dep
 
     const mcp = await (await request.get('/mcp')).text();
     expect(mcp).toContain('uier MCP server</h1>');
+    expect(mcp).toContain('read the public tool definitions before signing in');
+    expect(mcp).toContain('Authorize access when you call a tool.');
     expect(mcp).toContain('href="/guides/mcp"');
     expect(mcp).toContain('href="/.well-known/ai-catalog.json"');
     expect(mcp).toContain('href="/api/mcp/server-card"');

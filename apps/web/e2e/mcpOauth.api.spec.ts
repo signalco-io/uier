@@ -211,7 +211,9 @@ async function mcpRequest(value?: string, headers: Record<string, string> = {}) 
     return await handleMcp(new Request(resource, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...(value === undefined ? {} : { Authorization: `Bearer ${value}` }), ...headers },
-        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'oauth-test', version: '1.0.0' } } })
+        body: JSON.stringify(value === undefined
+            ? { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'list_projects', arguments: {} } }
+            : { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'oauth-test', version: '1.0.0' } } })
     }), base, { emit: quiet });
 }
 
@@ -256,7 +258,9 @@ test('the MCP endpoint challenges with RFC 9728 discovery and both metadata docu
     const issuer = new URL(baseURL!).origin;
     const initialize = { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } };
     const headers = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' };
-    const anonymous = await request.post('/api/mcp', { headers, data: initialize });
+    const anonymous = await request.post('/api/mcp', { headers, data: {
+        jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'list_projects', arguments: {} }
+    } });
     expect(anonymous.status()).toBe(401);
     expect(anonymous.headers()['www-authenticate']).toBe(`Bearer realm="uier MCP", resource_metadata="${issuer}/.well-known/oauth-protected-resource/api/mcp", scope="feedback:read"`);
     expect(await anonymous.json()).toMatchObject({ error: 'sign_in_required', message: expect.stringContaining('Sign in again from your coding tool') });
@@ -343,7 +347,7 @@ test('in process the challenge marks unknown, expired, revoked, refresh, code an
     expect((await mcpRequest(undefined, { Origin: 'https://attacker.example' })).status).toBe(403);
 });
 
-test('with OAuth turned off discovery and the OAuth endpoints are gone and the challenge is the old one', async () => {
+test('with OAuth turned off public tools still list, OAuth metadata is unavailable and tools keep the bearer challenge', async () => {
     process.env.UIER_MCP_OAUTH = 'off';
     try {
         expect((await protectedResourceRoute()).status).toBe(404);
@@ -352,6 +356,13 @@ test('with OAuth turned off discovery and the OAuth endpoints are gone and the c
         expect((await token({ grant_type: 'refresh_token' })).status).toBe(404);
         expect((await register({ redirect_uris: ['http://127.0.0.1/callback'] })).status).toBe(404);
         expect((await mcpRequest()).headers.get('www-authenticate')).toBe('Bearer realm="uier MCP"');
+        const listed = await handleMcp(new Request(resource, { method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
+            body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) }), base, { emit: quiet });
+        expect(listed.status).toBe(200);
+        const { result: { tools } } = await listed.json() as { result: { tools: { _meta?: { securitySchemes?: unknown } }[] } };
+        expect(tools.length).toBeGreaterThan(0);
+        expect(tools.every(tool => tool._meta?.securitySchemes === undefined)).toBe(true);
     } finally { restoreEnv(['UIER_MCP_OAUTH']); }
     const metadata = OAuthMetadataSchema.parse(await (await authorizationServerRoute()).json());
     expect(metadata.issuer).toBe(base);
@@ -1160,17 +1171,21 @@ test('the official SDK client discovers, registers, signs in, refreshes and lose
         callbackParams = callback.searchParams;
     });
     const transport = () => new StreamableHTTPClientTransport(new URL(resource), { authProvider: provider, fetch: inProcessFetch });
-    const first = transport();
-    await expect(new Client({ name: 'sdk-oauth', version: '1.0.0' }).connect(first)).rejects.toBeInstanceOf(UnauthorizedError);
-    expect(provider.information?.client_id).toMatch(/^uier_client_/);
-    expect(callbackParams?.get('code')).toBeTruthy();
-    // The client checks the callback's `iss` against the issuer it discovered (RFC 9207) before it uses the code.
-    await first.finishAuth(callbackParams!);
-    expect(provider.saved).toMatchObject({ token_type: 'Bearer', scope: 'feedback:read feedback:reply', refresh_token: expect.stringMatching(/^uier_rt\./) });
-
+    const connection = transport();
     const client = new Client({ name: 'sdk-oauth', version: '1.0.0' });
-    await client.connect(transport());
+    await client.connect(connection);
     try {
+        const catalog = await client.listTools();
+        expect(catalog.tools.some(tool => tool.name === 'list_projects')).toBe(true);
+        expect(provider.redirects).toHaveLength(0);
+        await expect(client.callTool({ name: 'list_projects', arguments: {} })).rejects.toBeInstanceOf(UnauthorizedError);
+        expect(provider.information?.client_id).toMatch(/^uier_client_/);
+        expect(callbackParams?.get('code')).toBeTruthy();
+        // The client checks the callback's `iss` against the issuer it discovered (RFC 9207) before it uses the code.
+        await connection.finishAuth(callbackParams!);
+        expect(provider.saved).toMatchObject({ token_type: 'Bearer', scope: 'feedback:read feedback:reply', refresh_token: expect.stringMatching(/^uier_rt\./) });
+        expect(await client.listTools()).toEqual(catalog);
+
         const listed = await callTool(client, 'list_projects', { limit: 25 });
         expect(listed.items.map((item: { id: string }) => item.id)).toEqual([USER_FEEDBACK_PROJECT_ID, own.id, shared.id]);
         expect(listed.actingAs).toMatchObject({ credential: 'SDK agent', connection: { kind: 'oauth' } });
@@ -1218,13 +1233,13 @@ test('a signed-in tool that lacks an operation is challenged, asks the person fo
         const request = new Request(input, init);
         return new URL(request.url).pathname === '/api/mcp' ? handleMcp(request, base, { emit: event => { events.push(event); } }) : inProcessFetch(request);
     } });
-    const first = transport();
-    await expect(new Client({ name: 'sdk-step-up', version: '1.0.0' }).connect(first)).rejects.toBeInstanceOf(UnauthorizedError);
-    await first.finishAuth(callbackParams!);
     const active = transport();
     const client = new Client({ name: 'sdk-step-up', version: '1.0.0' });
     await client.connect(active);
     try {
+        expect(requested).toEqual([]);
+        await expect(client.callTool({ name: 'list_projects', arguments: {} })).rejects.toBeInstanceOf(UnauthorizedError);
+        await active.finishAuth(callbackParams!);
         const grantId = (await authenticateMcp(bearer(provider.saved!.access_token), base)).connection.id;
         expect((await callTool(client, 'list_projects')).items.map((item: { id: string }) => item.id)).toEqual([reviewed.id]);
 

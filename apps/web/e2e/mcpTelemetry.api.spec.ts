@@ -156,7 +156,7 @@ test('rejected requests log the reason before and after authentication', async (
     const f = await fixture();
     const { events, handle } = recorder();
     const list = { jsonrpc: '2.0', id: 1, method: 'tools/list' };
-    expect((await handle(post(list))).status).toBe(401);
+    expect((await handle(post({ ...list, method: 'tools/call', params: { name: 'list_projects', arguments: {} } }))).status).toBe(401);
     expect((await handle(post(list, { Authorization: `Bearer uier_mcp.PRIVATE.${'x'.repeat(32)}` }))).status).toBe(401);
     expect((await handle(post(list, { Authorization: `Bearer ${f.token}`, Origin: 'https://other.example' }))).status).toBe(403);
     expect((await handle(new Request(`${base}/api/mcp`, { headers: { Authorization: `Bearer ${f.token}` } }))).status).toBe(405);
@@ -172,7 +172,7 @@ test('rejected requests log the reason before and after authentication', async (
         { httpMethod: 'POST', status: 400, outcome: 'rejected', error: 'invalid_request', connected: true },
         { httpMethod: 'POST', status: 406, outcome: 'rejected', error: 'transport_error', connected: true },
     ]);
-    // Bodies are read only after authentication; a rejected prompt still names what it asked for.
+    // Rejected unauthenticated bodies are never added to the call log. A rejected prompt with a credential still names what it asked for.
     expect(events.slice(0, 4).every(event => event.calls.length === 0)).toBe(true);
     expect(events[4]!.calls).toEqual([{ method: 'prompts/get', name: 'triage-feedback', arguments: { projectId: { type: 'number' } }, outcome: 'unanswered' }]);
 });

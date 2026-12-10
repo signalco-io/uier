@@ -4,6 +4,7 @@ import { authenticateMcp, McpAuthenticationError } from '@/src/lib/mcp/credentia
 import { mcpOauthEnabled } from '@/src/lib/mcp/oauth/config';
 import { bearerChallenge, scopeChallenge } from '@/src/lib/mcp/oauth/metadata';
 import { mcpScopes } from '@/src/lib/mcp/scopes';
+import { initialToolScopes } from '@/src/lib/mcp/toolScopes';
 import { createFeedbackMcpServer } from '@/src/lib/mcp/server';
 import { feedbackSkills } from '@/src/lib/mcp/skills';
 import { eventNameHeaderRejection, isEventStreamRequest } from '@/src/lib/mcp/events/protocol';
@@ -23,6 +24,7 @@ import { withCosmosRequestUsage } from '@/src/lib/db/diagnostics';
  */
 
 const promptRequestSchema = z.object({ params: z.object({ arguments: z.record(z.string(), z.string()).optional() }) });
+const anonymousDiscovery = z.object({ method: z.enum(['initialize', 'notifications/initialized', 'ping', 'server/discover', 'tools/list']) });
 
 type McpOptions = {
     /** Deadline for the answer, inside the route's limit; a push stream that has opened has its own lifetime instead */
@@ -93,16 +95,26 @@ export async function handleMcp(request: Request, allowedOrigin: string, { deadl
 
 async function respond(request: Request, allowedOrigin: string, deadlineMs: number, log: McpRequestLog, held: (() => void)[], stream?: StreamOptions) {
     let response: Response;
+    let parsedBody: unknown;
     try {
         const origin = request.headers.get('origin');
         if (origin && origin !== allowedOrigin) throw apiErrors.forbidden('Origin is not allowed.');
-        const identity = await authenticateMcp(request, allowedOrigin);
-        log.authenticated(identity);
-        const window = Math.floor(Date.now() / 60_000);
-        if (!await getCommentsStore().incrementCounter('$mcp', `counter_${keyedHash('mcp-request', `${identity.user.id}:${window}`)}`, 120, 120))
-            throw apiErrors.rateLimited('MCP request limit reached. Try again in one minute.', 60, 'too_fast');
-        if (request.method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST', 'Cache-Control': 'no-store' } });
-        const parsedBody = await parseJsonBody(request, z.unknown(), 16_384);
+        // A supplied credential must validate even on discovery. The optional legacy GET stream
+        // is unsupported, so returning 405 lets a client finish connecting without starting OAuth.
+        const identity = request.headers.has('authorization') ? await authenticateMcp(request, allowedOrigin) : undefined;
+        if (identity) {
+            log.authenticated(identity);
+            const window = Math.floor(Date.now() / 60_000);
+            if (!await getCommentsStore().incrementCounter('$mcp', `counter_${keyedHash('mcp-request', `${identity.user.id}:${window}`)}`, 120, 120))
+                throw apiErrors.rateLimited('MCP request limit reached. Try again in one minute.', 60, 'too_fast');
+        }
+        if (request.method !== 'POST') return new Response(null, { status: 405, headers: {
+            Allow: 'POST', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff'
+        } });
+        parsedBody = await parseJsonBody(request, z.unknown(), 16_384);
+        // Authorize by the parsed message, never by routing headers. A legacy batch requires
+        // authentication as a unit, so mixing discovery and calls cannot execute any member.
+        if (!identity && !anonymousDiscovery.safeParse(parsedBody).success) throw new McpAuthenticationError(false);
         log.received(parsedBody);
         // Registers the tools and prompts, so a rejected request below still names what it called.
         const server = createFeedbackMcpServer(identity, request, allowedOrigin, log, { stream, skills: await feedbackSkills() });
@@ -165,7 +177,7 @@ async function respond(request: Request, allowedOrigin: string, deadlineMs: numb
         // handler has run and refused (the check is its first step), so nothing was changed. Access
         // tokens cannot gain operations, and older clients keep the tool error that says what to do.
         const missing = log.missingScopes;
-        if (missing.length && !streaming && !Array.isArray(parsedBody) && identity.connection.kind === 'oauth'
+        if (missing.length && !streaming && !Array.isArray(parsedBody) && identity?.connection.kind === 'oauth'
             && (request.headers.get('mcp-protocol-version') ?? '') >= STEP_UP_SINCE) {
             const wanted = mcpScopes.filter(scope => identity.scopes.includes(scope) || missing.includes(scope));
             const message = `This connection needs ${missing.join(' and ')}. Allow it when your coding tool asks, or reconnect and choose it.`;
@@ -183,7 +195,7 @@ async function respond(request: Request, allowedOrigin: string, deadlineMs: numb
         // The challenge points OAuth clients to discovery (RFC 9728); allowedOrigin is the issuer.
         if (error instanceof ApiError && error.status === 401)
             response.headers.set('WWW-Authenticate', mcpOauthEnabled()
-                ? bearerChallenge(allowedOrigin, error instanceof McpAuthenticationError && error.tokenPresented)
+                ? bearerChallenge(allowedOrigin, error instanceof McpAuthenticationError && error.tokenPresented, initialToolScopes(parsedBody))
                 : 'Bearer realm="uier MCP"');
     }
     // A stream also tells intermediaries not to buffer or re-encode it.

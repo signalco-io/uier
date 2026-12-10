@@ -62,9 +62,9 @@ OAuth rules (`src/lib/mcp/oauth/`, `app/api/oauth/`):
   lists `scopes_supported` and links to the MCP setup page at `/mcp` via `resource_documentation`.
   No root protected-resource document,
   no OpenID configuration. Every 401 from `handleMcp` carries the RFC 9728 challenge
-  (`bearerChallenge`): `resource_metadata`, `scope="feedback:read"`, and `error="invalid_token"` when a
-  token was presented. The signed-in browser OAuth test uses an SDK client to verify `tools/list`
-  over the running endpoint and checks that a write outside the grant starts scope approval.
+  (`bearerChallenge`): `resource_metadata`, the initial scope options selected for the call by
+  `initialToolScopes`, and `error="invalid_token"` when an unusable token was presented.
+  The signed-in browser OAuth test checks that a write outside the grant starts scope approval.
   The access-token browser test lists tools with a read-only token and checks that a reply is
   refused for lack of the write grant.
 - The issuer is the `appBaseUrl()` origin. The resource is exactly `<origin>/api/mcp`, compared with
@@ -154,11 +154,19 @@ both: never register a tool for one generation only. The SDK entry answers `serv
 the standard headers and stamps `resultType`; `initialize` is the 2025 path. Don't replace the
 hand-wired 2025 path with the entry's default fallback: it answers every request as an SSE stream.
 
+- Anonymous POST supports one `server/discover` or `tools/list` message, plus the legacy
+  `initialize`, `notifications/initialized` and `ping` messages. The unsupported GET stream returns
+  405 without starting OAuth. Dispatch uses the parsed body. Batches, tool calls, prompts, resources,
+  skills and events need authentication. A supplied credential is always validated.
+- The tool catalog comes from the same registrations for anonymous and signed-in clients.
+  `toolScopes.ts` declares alternative OAuth grants in each descriptor's `_meta.securitySchemes`.
+  The HTTP gate and each handler's identity, scope and current access checks enforce authorization.
+  Anonymous discovery uses the static definitions without a project, account or quota-store lookup.
 - Capabilities end with `listChanged: false` for tools, prompts and resources (set after the
   registrations, which turn it on). With that, the SDK acknowledges `subscriptions/listen` empty and
   closes it; a `true` would hold a stream open for notifications that can never be sent.
 - `cacheHints` let a `2026-07-28` client keep `server/discover` and the lists for five minutes
-  (`private`). They depend only on the connection's operations.
+  (`private`). HTTP responses use `private, no-store`.
 - Errors are `ProtocolError` with `ProtocolErrorCode` (the wire message has no `MCP error <code>:`
   prefix any more). A tool that does not exist is a JSON-RPC `-32602`, not a tool result.
 - The SDK checks `Mcp-Name` for its own methods only. `eventNameHeaderRejection` (`events/protocol.ts`)
