@@ -607,9 +607,12 @@ references. [Daily report](mcp.md#daily-report) describes each field.
 
 ## Rewrite usage and costs
 
-[Rewrite accounting and evaluation](rewrite-costs.md) documents the `rewrite_usage` server-log event,
-UTC daily report command, missing usage and retry/fallback coverage, price maintenance and provider
-reconciliation. Use the existing hosting log export before its retention expires; no paid log drain or
-observability upgrade is required. Keep provider invoice/Cost Report totals separate from application
-estimates. The current evidence gap and unchanged Opus model decision are recorded there; no real-model
-comparison or Anthropic charges have been measured in this implementation session.
+Sonnet 5.5 is the production default for rewrites. The [bounded live comparison](rewrite-evaluation-2026-11-02.md)
+recorded token-based estimates and provisional quality scores. The [accounting runbook](rewrite-costs.md)
+explains the `rewrite_usage` log event, UTC daily report, pricing schedule and coverage limits. Export
+the hosting logs before retention expires and record provider charges separately from app estimates.
+
+[#277](https://github.com/signalco-io/uier/issues/277) tracks the remaining
+[independent scoring](rewrite-costs.md#independent-quality-scoring) of the saved synthetic outputs and
+[reconciliation](rewrite-costs.md#reconcile-anthropic-usage-and-charges) with authorized Anthropic Usage
+and Cost exports.
