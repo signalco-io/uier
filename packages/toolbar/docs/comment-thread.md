@@ -113,7 +113,7 @@ their own, at the right, rather than cover the status. `e2e/toolbar-thread.spec.
 - Add reaction, Copy and Thread options are 24 px buttons with 14 px icons (Thread options' is 16 px); a coarse
   pointer still gets its 44 px hit area.
 - Then **Thread options** (`CommentThreadMenu.tsx`), the thread's one menu: first the first message's Edit and
-  Reattach comment, then the triage and email controls each person may use: assign (the people open under the line: Unassign, the people, Done; until the people load, two outlines of a
+  Reattach, then the triage and email controls each person may use: assign (the people open under the line: Unassign, the people, Done; until the people load, two outlines of a
   person's row hold their place, `aria-hidden`, and a visually hidden `role="status"` says "Loading people…"),
   priority, Request verification ([fix verification](fix-verification.md)),
   Follow / Unfollow thread, Mute project emails and, once read, Mark as unread, Open in app, and last the first message's
@@ -122,6 +122,9 @@ their own, at the right, rather than cover the status. `e2e/toolbar-thread.spec.
   (`e2e/toolbar-thread.spec.ts`). The first message's items are
   left out while it is edited, and wait while it saves. No menu when there is none, and none on a comment still
   on its way.
+  Its items say what they do without repeating "comment" (Reattach, Archive, Restore): the menu is the thread's, and
+  their accessible names keep it ("Reattach comment"), which contain the visible words. Icons sit 10 px from their
+  labels ([uier #529](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_p-rx4F4ej0SS5Lx67cbIA)).
   Members (the project's viewer is a member, `useProjectViewer`) also get Open in app: a link to the thread in the
   app's inbox (`/app/projects/<code>?comment=<id>`, as in [the app's inbox](../../../apps/web/docs/comments-inbox.md)) in
   a new tab ([uier #445](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fz9tjlbn647k1&comment=comment_z-D8sz84XrnMwNuGLXLMF)).

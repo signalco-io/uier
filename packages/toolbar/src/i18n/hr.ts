@@ -271,6 +271,9 @@ export const hr: Messages = {
         unmute: 'Uključi e-poštu projekta',
         archive: "Arhiviraj komentar",
         restore: "Vrati komentar",
+        /** Thread options' visible words: the menu says what they act on; the names (`archive`, `restore`) keep it */
+        archiveMenu: 'Arhiviraj',
+        restoreMenu: 'Vrati',
         archived: "Komentar je arhiviran.",
         restored: "Komentar je vraćen.",
         archivedLabel: "Arhivirano",
@@ -307,6 +310,7 @@ export const hr: Messages = {
             ? `Više mogućnosti za ${own ? 'vaš' : 'ovaj'} komentar`
             : `Više mogućnosti za ${own ? 'vaš' : 'ovaj'} odgovor`,
         reattach: 'Ponovno pričvrsti komentar',
+        reattachMenu: 'Ponovno pričvrsti',
         deleteMenu: 'Izbriši…'
     },
     agents: {

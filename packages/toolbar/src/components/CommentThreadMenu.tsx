@@ -46,7 +46,7 @@ export type ThreadMenuActions = {
 
 function MenuButton({ icon, buttonRef, onClick, disabled, label, href, title, className, children }: { icon?: ReactNode; buttonRef?: Ref<HTMLButtonElement>; onClick: () => void; disabled?: boolean; label?: string; href?: string; title?: string; className?: string; children: ReactNode }) {
     return (
-        <Button ref={buttonRef} variant="plain" size="sm" fullWidth className={cx('justify-start', className)}
+        <Button ref={buttonRef} variant="plain" size="sm" fullWidth className={cx('justify-start gap-2.5', className)}
             startDecorator={icon && <span className="flex size-4 shrink-0 items-center justify-center" aria-hidden="true">{icon}</span>}
             aria-label={label} title={title} disabled={disabled} onClick={onClick}
             // A link opens in a new tab, like Options → View project
@@ -151,7 +151,7 @@ export function CommentThreadMenu({ className, actions, triggerRef }: { classNam
                     <MenuButton buttonRef={takeFirst()} icon={<Edit size={16} />} disabled={message?.disabled} onClick={() => { leaveFocus.current = true; run(edit); }}>{t.common.edit}</MenuButton>
                 )}
                 {reattach && (
-                    <MenuButton buttonRef={takeFirst()} icon={<MyLocation size={16} />} disabled={message?.disabled} onClick={() => { leaveFocus.current = true; run(reattach); }}>{t.thread.reattach}</MenuButton>
+                    <MenuButton buttonRef={takeFirst()} icon={<MyLocation size={16} />} label={t.thread.reattach} disabled={message?.disabled} onClick={() => { leaveFocus.current = true; run(reattach); }}>{t.thread.reattachMenu}</MenuButton>
                 )}
                 {assign && (
                     // The visible words are part of the name: "Assigned to you. Change assignee"
@@ -194,8 +194,9 @@ export function CommentThreadMenu({ className, actions, triggerRef }: { classNam
                     </MenuButton>
                 )}
                 {archive && (
-                    <MenuButton buttonRef={takeFirst()} icon={archive.archived ? <Undo size={16} /> : <ArrowDownToLine size={16} />} disabled={archive.pending} onClick={() => run(archive.onToggle)}>
-                        {archive.archived ? t.thread.restore : t.thread.archive}
+                    <MenuButton buttonRef={takeFirst()} icon={archive.archived ? <Undo size={16} /> : <ArrowDownToLine size={16} />} label={archive.archived ? t.thread.restore : t.thread.archive}
+                        disabled={archive.pending} onClick={() => run(archive.onToggle)}>
+                        {archive.archived ? t.thread.restoreMenu : t.thread.archiveMenu}
                     </MenuButton>
                 )}
                 {archive?.destinations?.map(destination => (
