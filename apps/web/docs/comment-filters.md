@@ -27,7 +27,10 @@
   the group's 3 px padding around 38 px tabs; uier #277. The search is 16rem; the row stays one line from `sm`, the
   search giving up its room first, down to 6rem (its placeholder then ends in an ellipsis), then the tabs, which scroll
   sideways. This replaces uier #355, #384 and #398, where the search (with the tabs after it) took the first column's
-  width; nothing measures the column any more. The filters in effect and the count
+  width; nothing measures the column any more. The search's one clear button is its own (Clear search): the app's
+  `Input` hides the browser's native search cancel button on every `type="search"` field, so Edge and Chrome do not show
+  a second one ([uier #520](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fz9tjlbn647k1&comment=comment_RQEKGUF1HgzIDGSZfMQ9A)).
+  The filters in effect and the count
   line sit right-aligned against Filter. The status tabs
   (list only, `StatusTabs`: Active, Done and All, with counts) start the row; on a phone, below `sm`, the search shares
   the row with Filter, Group by and List/Board, taking the room they leave, and the tabs take their own line under the
