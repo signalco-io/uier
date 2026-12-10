@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useId, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Popper } from '@uier/ui-primitives/Popper';
 import { IconButton } from '@uier/ui-primitives/IconButton';
@@ -34,6 +34,20 @@ import { destructiveTextClassName, floatingShadowClassName, type CommentItem } f
  */
 export const ThreadRecordingContext = createContext<RecordingState | undefined>(undefined);
 
+/** One way to add evidence, as Thread options lists it (uier #528) */
+export type AttachMenuItem = { key: string; label: string; icon: ReactNode; describedBy?: string; disabled?: boolean; onChoose: () => void };
+
+type AttachProps = {
+    comment: CommentItem;
+    panel: HTMLElement | null;
+    disabled?: boolean;
+    /**
+     * Lays out what may be added somewhere else instead of the paperclip and its menu: the thread's header puts
+     * them in Thread options. Called with none when the person may not edit the comment.
+     */
+    children?: (items: AttachMenuItem[]) => ReactNode;
+};
+
 /** Whether a capture is being chosen or is running: the thread stays open so Stop stays in reach */
 export const isCapturing = (recording: RecordingState) => recording.phase === 'choosing' || recording.phase === 'recording';
 
@@ -41,8 +55,8 @@ export const isCapturing = (recording: RecordingState) => recording.phase === 'c
 class CaptureFailed extends Error {}
 
 /**
- * Attach, among the first message's actions in the thread's header line (uier #473): one paperclip whose menu
- * adds what the saved comment does not have yet, for those who may edit it (its author, or a project's admin).
+ * Attach to comment (uier #473): what the saved comment does not have yet, among Thread options in the thread's
+ * header line (uier #528, laid out by `children`), else one paperclip with its menu. It adds what is missing, for those who may edit it (its author, or a project's admin).
  * It replaces the "No screenshot · Upload image · Paste image" row, so a thread without evidence has no row for it.
  * - An image, while there is no screenshot: Take screenshot (the commented part of the page as it is now, only
  *   on the comment's own page at the address it was left on), Attach image and Paste image. Each is saved like a replaced screenshot, under
@@ -52,13 +66,13 @@ class CaptureFailed extends Error {}
  * With nothing left to add, the button goes. What is being saved and what failed show in `panel` too, a
  * slot under the message that takes no room while it is empty.
  */
-export function CommentAttach({ comment, panel, disabled }: { comment: CommentItem; panel: HTMLElement | null; disabled?: boolean }) {
+export function CommentAttach({ comment, panel, disabled, children }: AttachProps) {
     // Project DTOs carry the permission; public comments belong to their author
-    if (comment.pending || !(comment.permissions?.edit ?? comment.isMine)) return null;
-    return <AttachControl comment={comment} panel={panel} disabled={disabled} />;
+    if (comment.pending || !(comment.permissions?.edit ?? comment.isMine)) return children ? children([]) : null;
+    return <AttachControl comment={comment} panel={panel} disabled={disabled}>{children}</AttachControl>;
 }
 
-function AttachControl({ comment, panel, disabled }: { comment: CommentItem; panel: HTMLElement | null; disabled?: boolean }) {
+function AttachControl({ comment, panel, disabled, children }: AttachProps) {
     const t = useMessages();
     const announce = useAnnounce();
     const { rootElement, path } = useContext(CommentsBootstrapperContext);
@@ -165,49 +179,19 @@ function AttachControl({ comment, panel, disabled }: { comment: CommentItem; pan
         if (recording.error && !recording.clip && !recording.busy) recording.discard();
         action();
     };
-    const itemClassName = 'justify-start gap-2 font-normal';
-    const items = [
-        offerImage && onSourcePage && (
-            <Button key="capture" variant="plain" size="sm" fullWidth type="button" className={itemClassName}
-                aria-describedby={captureId} disabled={imageDisabled}
-                startDecorator={<CameraIcon />}
-                onClick={choose(() => void takeScreenshot())}>
-                {t.screenshot.take}
-            </Button>
-        ),
-        offerImage && (
-            <Button key="image" variant="plain" size="sm" fullWidth type="button" className={itemClassName}
-                aria-describedby={imageLimitsId} disabled={imageDisabled}
-                startDecorator={<Paperclip size={16} aria-hidden="true" />}
-                onClick={choose(() => imageInput.current?.click())}>
-                {t.attachments.attachImage}
-            </Button>
-        ),
-        offerImage && (
-            <Button key="paste" variant="plain" size="sm" fullWidth type="button" className={itemClassName}
-                aria-describedby={imageLimitsId} disabled={imageDisabled}
-                startDecorator={<PasteIcon />}
-                onClick={choose(() => void supplyImage(() => readClipboardImage(t)))}>
-                {t.screenshot.paste}
-            </Button>
-        ),
-        offerCapture && (
-            <Button key="record" variant="plain" size="sm" fullWidth type="button" className={itemClassName}
-                aria-describedby={recordingLimitsId} disabled={recordingDisabled}
-                startDecorator={<RecordingIcon />}
-                onClick={choose(() => void recording.start())}>
-                {t.recording.record}
-            </Button>
-        ),
-        offerRecording && (
-            <Button key="upload" variant="plain" size="sm" fullWidth type="button" className={itemClassName}
-                aria-describedby={recordingLimitsId} disabled={recordingDisabled}
-                startDecorator={<Upload size={16} aria-hidden="true" />}
-                onClick={choose(() => recordingInput.current?.click())}>
-                {t.recording.upload}
-            </Button>
-        )
-    ].filter(Boolean);
+    const candidates: (AttachMenuItem | false)[] = [
+        offerImage && onSourcePage && { key: 'capture', label: t.screenshot.take, icon: <CameraIcon />, describedBy: captureId,
+            disabled: imageDisabled, onChoose: choose(() => void takeScreenshot()) },
+        offerImage && { key: 'image', label: t.attachments.attachImage, icon: <Paperclip size={16} aria-hidden="true" />, describedBy: imageLimitsId,
+            disabled: imageDisabled, onChoose: choose(() => imageInput.current?.click()) },
+        offerImage && { key: 'paste', label: t.screenshot.paste, icon: <PasteIcon />, describedBy: imageLimitsId,
+            disabled: imageDisabled, onChoose: choose(() => void supplyImage(() => readClipboardImage(t))) },
+        offerCapture && { key: 'record', label: t.recording.record, icon: <RecordingIcon />, describedBy: recordingLimitsId,
+            disabled: recordingDisabled, onChoose: choose(() => void recording.start()) },
+        offerRecording && { key: 'upload', label: t.recording.upload, icon: <Upload size={16} aria-hidden="true" />, describedBy: recordingLimitsId,
+            disabled: recordingDisabled, onChoose: choose(() => recordingInput.current?.click()) }
+    ];
+    const items = candidates.filter((item): item is AttachMenuItem => Boolean(item));
 
     const status = stage === 'capturing' ? t.attachments.capturing : stage === 'reading' ? t.attachments.reading
         : savingImage ? t.screenshot.saving : attachRecording.isPending ? t.recording.attaching : '';
@@ -220,11 +204,13 @@ function AttachControl({ comment, panel, disabled }: { comment: CommentItem; pan
         </>}
         {!hasRecording && <span id={recordingLimitsId} className="sr-only">{t.recording.limits} {t.recording.navigation}</span>}
         {/* An image pasted with the keyboard while Attach or its menu has the focus (events come up the React tree) */}
-        {items.length > 0 && <span className="contents" onPaste={event => {
-            if (!offerImage || imageDisabled) return;
+        <span className="contents" onPaste={event => {
+            if (!items.length || !offerImage || imageDisabled) return;
+            // In Thread options: only while Attach to comment or one of its items has the focus
+            if (children && !(event.target instanceof Element && event.target.closest('[data-uier-attach-evidence]'))) return;
             const file = [...event.clipboardData.files][0];
             if (file) { event.preventDefault(); setOpen(false); void supplyImage(async () => file); }
-        }}>{tip.tooltip}<Popper
+        }}>{children ? children(items) : items.length > 0 && <>{tip.tooltip}<Popper
             container={container}
             open={open}
             onOpenChange={setOpen}
@@ -245,8 +231,13 @@ function AttachControl({ comment, panel, disabled }: { comment: CommentItem; pan
                     <Paperclip size={14} aria-hidden="true" />
                 </IconButton>
             )}>
-            <Stack>{items}</Stack>
-        </Popper></span>}
+            <Stack>{items.map(item => (
+                <Button key={item.key} variant="plain" size="sm" fullWidth type="button" className="justify-start gap-2 font-normal"
+                    aria-describedby={item.describedBy} disabled={item.disabled} startDecorator={item.icon} onClick={item.onChoose}>
+                    {item.label}
+                </Button>
+            ))}</Stack>
+        </Popper></>}</span>
         {offerImage && <input ref={imageInput} type="file" accept={screenshotContentTypes.join(',')} aria-label={t.screenshot.uploadInput}
             className="hidden" disabled={imageDisabled}
             onChange={event => {

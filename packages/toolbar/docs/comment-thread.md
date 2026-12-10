@@ -4,7 +4,9 @@ A saved comment is a pin on the page with its thread in a popover (`components/C
 `CommentThread*.tsx`, `PinParticipants.tsx`); the inbox shows the same thread. Where the pin and its popover go,
 the people beside a pin, the hover preview and the new comment's form are in [popovers](composer-popovers.md).
 
-The app's `CommentCard` follows the same layout, icons and words: change both together. One difference: the app's
+The app's `CommentCard` follows the same layout, icons and words: change both together. The header's kind,
+first avatar, number link, check icon, and Copy and Attach in Thread options ([the header](#the-header)) are the
+toolbar's only for now: the app's card has its own title row and Copy menu. One difference: the app's
 thread has its title and details between its top line and the messages, so its first message keeps its own header
 line (author, time, device, Add reaction; its options are already in the thread's More actions).
 
@@ -44,7 +46,7 @@ Checked in `apps/web/e2e/toolbar-thread.spec.ts`.
 - No thread activity (who changed what): that history is in the app only (uier #374).
 - A saved screenshot is a thumbnail ([saved images](screenshots.md#saved-images)).
 - Without a screenshot there is no row for one: its author adds one with **Attach to comment** in
-  [the header](#the-header) ([uier #473](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects&comment=comment_qLw4Rx21hSb1QWTtYlSeN)).
+  Thread options ([the header](#the-header)) ([uier #473](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects&comment=comment_qLw4Rx21hSb1QWTtYlSeN)).
 
 ## Reviewing a saved suggestion
 
@@ -97,26 +99,26 @@ their own, at the right, rather than cover the status. `e2e/toolbar-thread.spec.
   has no chevron, the outlined badge alone ([uier #501](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fz9tjlbn647k1&comment=comment_a7dt7dpFEV6aNbnjhWEeD)).
   Pressing the button again while the menu is closing reopens it. A deferred outside-press event from the same
   shadow-root trigger leaves the reopened menu in place.
-- `#id`, then the blue unread dot, which marks the thread read.
+- `#id`. For members it is a link to the thread in the app, as Thread options' Open in app, in a new tab, named "Open in
+  app" by its tooltip ([uier #531](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_QaM1WoETKl4RG6kmn9194)); for everyone else it is text.
+- For a thread posted from a page check (`comment.check`), that check's icon (`checks/CheckOrigin.tsx`): its panel's icon
+  in Options, Accessibility, SEO (also Core Web Vitals, in its panel) or Security and compliance, named "From page check:
+  SEO" ([uier #532](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_vkHZ74yzTHSLHjnx4MB2l)).
+- Then the blue unread dot, which marks the thread read.
 - A priority other than Normal.
-- The first message's author (no avatar), "via" its agent and its time.
+- The first message's author with their avatar, as a reply's ([uier #530](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_2UTC0bKZJ6s0O12a53m6m)), "via" its agent, its time and then
+  its kind ("Bug report", `CommentKindLabel`), so the kind takes no line of its own ([uier #525](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_PfOcs_KyXke12t-KzUQu9)).
 - At the right: the assignee's avatar from `CommentAssignment.tsx`, with the AI agent working under them stacked on it (the
   marks from `agents.ts`), named by its tooltip ("Assigned to you, with Claude").
 - The first message's device marks ([device details](device-details.md)).
 - Add reaction to the first message ([reactions](reactions.md)), hidden while it is edited.
-- **Attach to comment** (`CommentAttach.tsx`, [uier #473](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects&comment=comment_qLw4Rx21hSb1QWTtYlSeN)): a paperclip
-  the size of Add reaction, for those who may edit the comment, while it has no screenshot or no recording. Its menu
-  adds a screenshot of the page, an image or a recording ([saved images](screenshots.md#saved-images)); what is
-  being saved, a capture and its clip show under the first message's text. Hidden while the message is edited.
-- Then **Copy**: a menu with Copy issue ([feedback export](feedback-export.md)) and Copy link (`?uier-comment=`,
-  `src/review.ts`), each described.
-- Add reaction, Copy and Thread options are 24 px buttons with 14 px icons (Thread options' is 16 px); a coarse
-  pointer still gets its 44 px hit area.
+- Add reaction and Thread options are 24 px buttons with 14 px and 16 px icons; a coarse pointer still gets its 44 px
+  hit area. Attach to comment and Copy are in Thread options ([uier #528](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_6hSfRv6SK5sV7gpAG_ECe)).
 - Then **Thread options** (`CommentThreadMenu.tsx`), the thread's one menu: first the first message's Edit and
   Reattach, then the triage and email controls each person may use: assign (the people open under the line: Unassign, the people, Done; until the people load, two outlines of a
   person's row hold their place, `aria-hidden`, and a visually hidden `role="status"` says "Loading people…"),
   priority, Request verification ([fix verification](fix-verification.md)),
-  Follow / Unfollow thread, Mute project emails and, once read, Mark as unread, Open in app, and last the first message's
+  Follow / Unfollow thread, Mute project emails and, once read, Mark as unread, Copy issue and Copy link, Open in app, and last the first message's
   Delete… (destructive), which asks in the menu what deleting does before Delete. The menu is no taller than the
   window's room on its side and scrolls inside, so Delete stays reachable by touch and End on a 480×320 screen
   (`e2e/toolbar-thread.spec.ts`). The first message's items are
@@ -125,6 +127,14 @@ their own, at the right, rather than cover the status. `e2e/toolbar-thread.spec.
   Its items say what they do without repeating "comment" (Reattach, Archive, Restore): the menu is the thread's, and
   their accessible names keep it ("Reattach comment"), which contain the visible words. Icons sit 10 px from their
   labels ([uier #529](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_p-rx4F4ej0SS5Lx67cbIA)).
+  - **Attach to comment** (`CommentAttach.tsx`, [uier #473](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects&comment=comment_qLw4Rx21hSb1QWTtYlSeN), in Thread options since [uier #528](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_6hSfRv6SK5sV7gpAG_ECe)),
+    after Reattach comment, for those who may edit the comment, while it has no screenshot or no recording. It opens
+    its ways under it like Priority: a screenshot of the page, an image, a paste or a recording
+    ([saved images](screenshots.md#saved-images)); a keyboard paste on it or them attaches an image. What is being
+    saved, a capture and its clip show under the first message's text. Hidden while the message is edited.
+    `CommentAttach` lays out its items through `children` and keeps its file inputs and that panel in the thread.
+  - **Copy issue** ([feedback export](feedback-export.md)) and **Copy link** (`?uier-comment=`, `src/review.ts`),
+    each described, for everyone, so a guest has Thread options too. "Issue copied." shows under Thread options.
   Members (the project's viewer is a member, `useProjectViewer`) also get Open in app: a link to the thread in the
   app's inbox (`/app/projects/<code>?comment=<id>`, as in [the app's inbox](../../../apps/web/docs/comments-inbox.md)) in
   a new tab ([uier #445](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fz9tjlbn647k1&comment=comment_z-D8sz84XrnMwNuGLXLMF)).

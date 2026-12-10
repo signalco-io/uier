@@ -39,25 +39,34 @@ test('thread attachments: one Attach button adds a screenshot of the page and a 
     await openLanding(page, origin, { dismissHint: true });
     const id = await savedFeedback(page);
     const thread = page.getByRole('dialog', { name: 'Comment thread' });
-    const attach = thread.getByRole('button', { name: 'Attach to comment', exact: true });
-    const menu = page.getByRole('dialog', { name: 'Attach to comment', exact: true });
+    // Attach to comment is in Thread options (uier #528), its ways under it
+    const options = thread.getByRole('button', { name: 'Thread options', exact: true });
+    const menu = page.getByRole('dialog', { name: 'Thread options', exact: true });
+    const attach = menu.getByRole('button', { name: 'Attach to comment', exact: true });
+    const items = menu.getByRole('group', { name: 'Attach to comment', exact: true });
+    const openAttach = async () => { await options.click(); await attach.click(); await expect(items).toBeVisible(); };
+    const expectNoAttach = async () => {
+        await options.click();
+        await expect(menu).toBeVisible();
+        await expect(attach).toHaveCount(0);
+        await page.keyboard.press('Escape');
+        await expect(menu).toBeHidden();
+    };
 
-    // No row of its own (uier #473): the paperclip is among the first message's actions
-    await expect(attach).toBeVisible();
+    // No row of its own (uier #473), and no paperclip in the header: it is in Thread options (uier #528)
+    await expect(thread.locator('[data-uier-attach-evidence]')).toHaveCount(0);
     await expect(thread.getByText('No screenshot', { exact: true })).toHaveCount(0);
     await expect(thread.getByRole('region', { name: 'Screenshot evidence' })).toHaveCount(0);
     await expect(thread.locator('[data-uier-attach-panel]')).toBeHidden();
-    const [paperclip, reaction] = await Promise.all([attach.boundingBox(), thread.getByRole('button', { name: 'Add reaction', exact: true }).first().boundingBox()]);
-    expect(Math.abs(paperclip!.y + paperclip!.height / 2 - (reaction!.y + reaction!.height / 2))).toBeLessThan(2);
 
-    await attach.click();
+    await openAttach();
     for (const name of ['Take screenshot', 'Attach image', 'Paste image', 'Upload recording'])
-        await expect(menu.getByRole('button', { name, exact: true })).toBeVisible();
+        await expect(items.getByRole('button', { name, exact: true })).toBeVisible();
     await expectNoAxeViolations(page);
     await page.screenshot({ path: testInfo.outputPath('attach-menu.png') });
 
     // An after-comment screenshot: the toolbar's own capture of the commented part of the page
-    await menu.getByRole('button', { name: 'Take screenshot', exact: true }).click();
+    await items.getByRole('button', { name: 'Take screenshot', exact: true }).click();
     await expect(menu).toBeHidden();
     const thumbnail = thread.getByRole('button', { name: 'Screenshot of the commented part of the page' });
     await expect(thumbnail).toBeVisible();
@@ -66,10 +75,10 @@ test('thread attachments: one Attach button adds a screenshot of the page and a 
     expect((await saved(page, id))?.screenshot?.width).toBeGreaterThan(100);
 
     // With an image saved, the menu offers only what is still missing
-    await attach.click();
-    await expect(menu.getByRole('button', { name: 'Upload recording', exact: true })).toBeVisible();
+    await openAttach();
+    await expect(items.getByRole('button', { name: 'Upload recording', exact: true })).toBeVisible();
     for (const name of ['Take screenshot', 'Attach image', 'Paste image'])
-        await expect(menu.getByRole('button', { name, exact: true })).toHaveCount(0);
+        await expect(items.getByRole('button', { name, exact: true })).toHaveCount(0);
     await page.keyboard.press('Escape');
     await expect(menu).toBeHidden();
     await expect(thread).toBeVisible();
@@ -87,9 +96,9 @@ test('thread attachments: one Attach button adds a screenshot of the page and a 
     const load = thread.getByRole('button', { name: /^Load recording/ });
     await expect(load).toBeVisible();
     await expect(preview).toHaveCount(0);
-    // Nothing left to add: the button goes, and the new recording takes the focus it had
-    await expect(attach).toHaveCount(0);
+    // Nothing left to add: the new recording takes the focus, and Thread options has no Attach to comment
     await expect(load).toBeFocused();
+    await expectNoAttach();
     expect((await saved(page, id))?.recording?.duration).toBeGreaterThan(0.5);
     await load.click();
     await expect(thread.locator('video[aria-label="Screen recording"]')).toBeVisible();
@@ -98,7 +107,7 @@ test('thread attachments: one Attach button adds a screenshot of the page and a 
     await page.locator(`[data-uier-comment="${id}"]`).click();
     await expect(thumbnail).toBeVisible();
     await expect(load).toBeVisible();
-    await expect(attach).toHaveCount(0);
+    await expectNoAttach();
 
     // Someone else's comment has no Attach
     const other = await newVisitor(browser, testInfo);
@@ -106,7 +115,10 @@ test('thread attachments: one Attach button adds a screenshot of the page and a 
     await other.page.locator(`[data-uier-comment="${id}"]`).click();
     const theirs = other.page.getByRole('dialog', { name: 'Comment thread' });
     await expect(theirs.getByText('Add the evidence later.')).toBeVisible();
-    await expect(theirs.getByRole('button', { name: 'Attach to comment', exact: true })).toHaveCount(0);
+    await theirs.getByRole('button', { name: 'Thread options', exact: true }).click();
+    const theirOptions = other.page.getByRole('dialog', { name: 'Thread options', exact: true });
+    await expect(theirOptions.getByRole('button', { name: /^Copy link/ })).toBeVisible();
+    await expect(theirOptions.getByRole('button', { name: 'Attach to comment', exact: true })).toHaveCount(0);
     await other.context.close();
     await context.close();
 });
@@ -131,14 +143,25 @@ test('thread attachments: a screen capture keeps the thread open, and a recordin
     await openLanding(page, isolatedOrigin(testInfo), { dismissHint: true });
     const id = await savedFeedback(page, pngImage);
     const thread = page.getByRole('dialog', { name: 'Comment thread' });
-    const attach = thread.getByRole('button', { name: 'Attach to comment', exact: true });
-    const menu = page.getByRole('dialog', { name: 'Attach to comment', exact: true });
+    // Attach to comment is in Thread options (uier #528), its ways under it
+    const options = thread.getByRole('button', { name: 'Thread options', exact: true });
+    const menu = page.getByRole('dialog', { name: 'Thread options', exact: true });
+    const attach = menu.getByRole('button', { name: 'Attach to comment', exact: true });
+    const items = menu.getByRole('group', { name: 'Attach to comment', exact: true });
+    const openAttach = async () => { await options.click(); await attach.click(); await expect(items).toBeVisible(); };
+    const expectNoAttach = async () => {
+        await options.click();
+        await expect(menu).toBeVisible();
+        await expect(attach).toHaveCount(0);
+        await page.keyboard.press('Escape');
+        await expect(menu).toBeHidden();
+    };
     const panel = thread.locator('[data-uier-attach-panel]');
 
     // The comment has its screenshot: Attach offers the recording only
-    await attach.click();
-    await expect(menu.getByRole('button', { name: 'Attach image', exact: true })).toHaveCount(0);
-    await menu.getByRole('button', { name: 'Record screen', exact: true }).click();
+    await openAttach();
+    await expect(items.getByRole('button', { name: 'Attach image', exact: true })).toHaveCount(0);
+    await items.getByRole('button', { name: 'Record screen', exact: true }).click();
     await expect(menu).toBeHidden();
     const stop = panel.getByRole('button', { name: 'Stop recording', exact: true });
     await expect(stop).toBeFocused();
@@ -172,7 +195,7 @@ test('thread attachments: a screen capture keeps the thread open, and a recordin
     await panel.getByRole('button', { name: 'Attach recording', exact: true }).click();
     await expect(thread.getByRole('button', { name: /^Load recording/ })).toBeVisible();
     await expect(preview).toHaveCount(0);
-    await expect(attach).toHaveCount(0);
+    await expectNoAttach();
     expect((await saved(page, id))?.recording?.id).toEqual(expect.any(String));
     await context.close();
 });
@@ -203,16 +226,22 @@ test('thread attachments: addresses that share feedback take a screenshot only f
     await expect(settings.getByRole('status')).toContainText('Saved.');
 
     const thread = page.getByRole('dialog', { name: 'Comment thread' });
-    const menu = page.getByRole('dialog', { name: 'Attach to comment', exact: true });
-    const capture = menu.getByRole('button', { name: 'Take screenshot', exact: true });
+    const menu = page.getByRole('dialog', { name: 'Thread options', exact: true });
+    const items = menu.getByRole('group', { name: 'Attach to comment', exact: true });
+    const capture = items.getByRole('button', { name: 'Take screenshot', exact: true });
+    const openAttach = async () => {
+        await thread.getByRole('button', { name: 'Thread options', exact: true }).click();
+        await menu.getByRole('button', { name: 'Attach to comment', exact: true }).click();
+        await expect(items).toBeVisible();
+    };
     // On the alias, the same path is another document: a capture of it is not this comment's evidence
     await page.goto(`/app/review/${projectId}?url=${encodeURIComponent(`${alias}${path}`)}`);
     await expect(page).toHaveURL(new RegExp('alias\\.localhost'));
     await page.locator(`[data-uier-comment="${id}"]`).click();
     await expect(thread.getByText('Left on production', { exact: true })).toBeVisible();
-    await thread.getByRole('button', { name: 'Attach to comment', exact: true }).click();
-    await expect(menu.getByRole('button', { name: 'Attach image', exact: true })).toBeVisible();
-    await expect(menu.getByRole('button', { name: 'Upload recording', exact: true })).toBeVisible();
+    await openAttach();
+    await expect(items.getByRole('button', { name: 'Attach image', exact: true })).toBeVisible();
+    await expect(items.getByRole('button', { name: 'Upload recording', exact: true })).toBeVisible();
     await expect(capture).toHaveCount(0);
     await page.keyboard.press('Escape');
 
@@ -220,7 +249,7 @@ test('thread attachments: addresses that share feedback take a screenshot only f
     await page.goto(`/app/review/${projectId}?url=${encodeURIComponent(`${production}${path}`)}`);
     await expect(page).toHaveURL(new RegExp('production\\.localhost'));
     await page.locator(`[data-uier-comment="${id}"]`).click();
-    await thread.getByRole('button', { name: 'Attach to comment', exact: true }).click();
+    await openAttach();
     await capture.click();
     const thumbnail = thread.getByRole('button', { name: 'Screenshot of the commented part of the page' });
     await expect(thumbnail).toBeVisible();

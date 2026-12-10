@@ -178,9 +178,9 @@ test('uier pages can comment on an open thread: it stays open, and the comment o
     // Add comment keeps the thread open, and its parts can be pointed at like the page
     await toolbar(page).getByRole('button', { name: 'Add comment' }).click();
     await expect(thread).toBeVisible();
-    const copy = thread.getByRole('button', { name: 'Copy', exact: true });
+    const copy = thread.getByRole('button', { name: 'Thread options', exact: true });
     await pointAt(page, copy);
-    await expect(page.getByRole('dialog', { name: 'Copy', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('dialog', { name: 'Thread options', exact: true })).toHaveCount(0);
     await expect(thread).toBeVisible();
     const comment = await send(page, 'Name what Copy copies.');
     expect(comment.position.selector).toMatch(/^#uier-toolbar>>>div\.uier-thread>/);
@@ -292,18 +292,19 @@ test('uier pages can comment on a menu inside an open thread, and the comment op
     await page.mouse.click(...await middleOf(page.getByRole('heading', { level: 1 })));
     const first = await send(page, 'The heading could be shorter.');
     const thread = threadWith(page, 'The heading could be shorter.');
-    const copy = thread.getByRole('button', { name: 'Copy', exact: true });
+    // Copy issue is in Thread options (uier #528)
+    const copy = thread.getByRole('button', { name: 'Thread options', exact: true });
     await copy.click();
-    const copyMenu = page.getByRole('dialog', { name: 'Copy', exact: true });
+    const copyMenu = page.getByRole('dialog', { name: 'Thread options', exact: true });
     const copyIssue = copyMenu.getByRole('button', { name: /^Copy issue/ });
     await expect(copyIssue).toBeVisible();
     await animationsFinished(copyMenu);
 
-    // Both the thread and its Copy menu stay open while Copy issue is pointed at and commented on
+    // Both the thread and its Thread options stay open while Copy issue is pointed at and commented on
     await toolbar(page).getByRole('button', { name: 'Add comment' }).click();
     await pointAt(page, copyIssue);
     const comment = await send(page, 'Say where the issue is copied to.');
-    expect(comment.position.selector).toMatch(/^#uier-toolbar>>>div\.uier-copy-menu>/);
+    expect(comment.position.selector).toMatch(/^#uier-toolbar>>>div\.uier-thread-menu>/);
     expect(comment.position.layer).toEqual({
         opener: `#uier-toolbar>>>#uier-pin-${first.id}`,
         label: `Comment #${first.number}`,
@@ -327,7 +328,7 @@ test('uier pages can comment on a menu inside an open thread, and the comment op
     await expect(thread).toHaveCount(0);
     await expectBeside(pin, page.locator(`[data-uier-comment="${first.id}"]`));
 
-    // A link to the comment opens the thread, then its Copy menu, then the comment on Copy issue
+    // A link to the comment opens the thread, then its Thread options, then the comment on Copy issue
     await page.goto(`${origin}/?uier-comment=${comment.id}`);
     await expect(thread).toBeVisible();
     await expect(copyMenu).toBeVisible();

@@ -11,6 +11,8 @@ own look. It never changes the thread's status: the reviewer still confirms or r
   open on the page (and environment) it was posted on: a pin's popover, an inline thread, or the inbox
   card of a comment of this page. Not for another page's comments, and not in the app (it is not on the
   reviewed page).
+- Every thread with a `check`, on any page and in the inbox, shows that check's icon in its header
+  (`components/checks/CheckOrigin.tsx`, [the header](comment-thread.md#the-header), [uier #532](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_vkHZ74yzTHSLHjnx4MB2l)).
 - One compact line with **Check again**: "Accessibility check: image-alt" until it runs, "Checking…"
   while it runs, then the result: "Still found on this page." with the short reason (axe-core's first
   failure line, the SEO check's reason or the element's summary), "No longer found on this page.", or for

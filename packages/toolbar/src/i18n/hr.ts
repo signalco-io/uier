@@ -256,6 +256,7 @@ export const hr: Messages = {
         prioritySet: (priority: string) => `Prioritet: ${priority}`,
         linkCopied: 'Poveznica je kopirana',
         commentNumberPrefix: 'Komentar ',
+        fromCheck: (check: string) => `Iz provjere stranice: ${check}`,
         requestNewCheck: 'Zatraži novu provjeru',
         requestVerification: 'Zatraži provjeru',
         linkNotCopied: 'Poveznica nije kopirana. Kopirajte je odavde:',

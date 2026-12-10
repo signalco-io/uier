@@ -255,6 +255,7 @@ export const fr: Messages = {
         prioritySet: (priority: string) => `Priorité définie sur ${priority}`,
         linkCopied: 'Lien copié',
         commentNumberPrefix: 'Commentaire ',
+        fromCheck: (check: string) => `Depuis la vérification de la page : ${check}`,
         requestNewCheck: 'Demander une nouvelle vérification',
         requestVerification: 'Demander une vérification',
         linkNotCopied: 'Le lien n’a pas pu être copié. Copiez-le ici :',

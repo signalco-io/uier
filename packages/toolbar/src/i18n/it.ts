@@ -256,6 +256,7 @@ export const it: Messages = {
         prioritySet: (priority: string) => `Priorità impostata su ${priority}`,
         linkCopied: 'Link copiato',
         commentNumberPrefix: 'Commento ',
+        fromCheck: (check: string) => `Dal controllo della pagina: ${check}`,
         requestNewCheck: 'Richiedi un nuovo controllo',
         requestVerification: 'Richiedi verifica',
         linkNotCopied: 'Non è stato possibile copiare il link. Copialo da qui:',

@@ -262,6 +262,8 @@ export const en = {
         prioritySet: (priority: string) => `Priority set to ${priority}`,
         linkCopied: 'Link copied',
         commentNumberPrefix: 'Comment ',
+        /** The page check a comment was posted from, on its icon: "From page check: SEO" */
+        fromCheck: (check: string) => `From page check: ${check}`,
         requestNewCheck: 'Request a new check',
         requestVerification: 'Request verification',
         linkNotCopied: 'The link could not be copied. Copy it from here:',

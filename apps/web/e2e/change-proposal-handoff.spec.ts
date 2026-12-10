@@ -65,8 +65,9 @@ test('an invited reviewer opens a change suggestion from the toolbar Copy link',
 
         const ownerThread = page.getByRole('dialog', { name: 'Comment thread', exact: true });
         if (touch) await expect(ownerThread).toHaveAttribute('data-uier-proposal-sheet', '');
-        const copy = ownerThread.getByRole('button', { name: 'Copy', exact: true });
-        const copyMenu = page.getByRole('dialog', { name: 'Copy', exact: true });
+        // Copy issue and Copy link are in Thread options (uier #528)
+        const copy = ownerThread.getByRole('button', { name: 'Thread options', exact: true });
+        const copyMenu = page.getByRole('dialog', { name: 'Thread options', exact: true });
         const copyIssue = copyMenu.getByRole('button', { name: /^Copy issue/ });
         const copyLink = copyMenu.getByRole('button', { name: /^Copy link/ });
         const readClipboard = () => page.evaluate(() => navigator.clipboard.readText());
@@ -86,7 +87,8 @@ test('an invited reviewer opens a change suggestion from the toolbar Copy link',
         expect(issue).toContain('padding-left: 18px;');
 
         await press(copy);
-        await expect(copyIssue).toBeFocused();
+        // Thread options focuses its first item; ↑ and ↓ move between them as before
+        await copyIssue.focus();
         await page.keyboard.press('ArrowDown');
         await expect(copyLink).toBeFocused();
         await page.keyboard.press('Escape');

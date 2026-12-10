@@ -37,9 +37,16 @@ test('a new thread shows its comment and reply box; triage and email controls ar
     for (const name of [/Change priority/, /Change assignee/, /^Request verification$/, /follow thread$/i, /project emails$/, /^Copy issue$/, /^Copy link$/])
         await expect(thread.getByRole('button', { name })).toHaveCount(0);
     await expect(thread).not.toContainText('Priority: Normal');
-    // The header: the status menu, number, then Copy and Thread options (no separate Mark as done)
-    for (const name of ['Status: Open. Change status', 'Copy', 'Thread options'])
+    // The header: the status menu, number, then Thread options (no separate Mark as done; Copy is in Thread options, uier #528)
+    for (const name of ['Status: Open. Change status', 'Thread options'])
         await expect(thread.getByRole('button', { name, exact: true })).toBeVisible();
+    await expect(thread.getByRole('button', { name: 'Copy', exact: true })).toHaveCount(0);
+    // A member opens the thread in the app from its number (uier #531), in a new tab
+    const number = thread.getByRole('link', { name: /^Comment #\d+$/ });
+    await expect(number).toHaveAttribute('href', /\/app\/projects\/[^/?]+\?comment=comment_/);
+    await expect(number).toHaveAttribute('target', '_blank');
+    // The first message's author has their avatar, as a reply's does (uier #530)
+    await expect(thread.locator('[data-uier-thread-author]').getByRole('img', { name: /\(you\)$/ })).toBeVisible();
     await expect(thread.getByRole('button', { name: /^(Mark as done|Reopen)$/ })).toHaveCount(0);
 
     // The status menu: every status, as in the app, the current one pressed and focused
@@ -67,8 +74,8 @@ test('a new thread shows its comment and reply box; triage and email controls ar
     await expect(options).toBeHidden();
     await expect(thread.getByRole('button', { name: 'Thread options', exact: true })).toBeFocused();
 
-    await thread.getByRole('button', { name: 'Copy', exact: true }).click();
-    const copy = page.getByRole('dialog', { name: 'Copy', exact: true });
+    // Copy issue and Copy link are in Thread options too, each saying what it copies (uier #528)
+    const copy = await threadOptions(page, thread);
     await expect(copy.getByRole('button', { name: /^Copy issue/ })).toContainText('for an issue or a coding tool');
     await expect(copy.getByRole('button', { name: /^Copy link/ })).toContainText('Opens this page at the thread');
 });
@@ -84,7 +91,7 @@ test('on a phone the header\'s actions never cover the status, and Thread option
         const status = thread.getByRole('button', { name: 'Status: In progress. Change status', exact: true });
         await expect(status).toBeVisible();
         // Every control stays on screen, and every point of the status (its right end too) is the status: the actions wrap instead of covering it
-        for (const name of ['Copy', 'Add reaction', 'Thread options'])
+        for (const name of ['Add reaction', 'Thread options'])
             await expect(thread.getByRole('button', { name, exact: true })).toBeInViewport();
         const hits = await status.evaluate(element => {
             const box = element.getBoundingClientRect();

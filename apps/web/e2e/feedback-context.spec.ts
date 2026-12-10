@@ -19,10 +19,10 @@ async function clipboard(page: import('@playwright/test').Page) {
 async function copyWithConfirmation(page: Page, thread: Locator, testInfo: TestInfo, screenshot: string) {
     await animationsFinished(thread);
     const originalHeight = (await thread.boundingBox())!.height;
-    // Copy issue is in the Copy menu; the confirmation shows under the Copy button
-    const button = thread.getByRole('button', { name: 'Copy', exact: true });
+    // Copy issue is in Thread options (uier #528); the confirmation shows under its button
+    const button = thread.getByRole('button', { name: 'Thread options', exact: true });
     await copyFromThread(page, thread, 'Copy issue');
-    const confirmation = button.locator('..').getByText('Issue copied.', { exact: true });
+    const confirmation = thread.getByText('Issue copied.', { exact: true });
     await expect(confirmation).toBeVisible();
     await animationsFinished(confirmation);
     const buttonBox = (await button.boundingBox())!;
