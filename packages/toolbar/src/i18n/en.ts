@@ -277,6 +277,9 @@ export const en = {
         unmute: 'Unmute project emails',
         archive: "Archive comment",
         restore: "Restore comment",
+        /** Thread options' visible words: the menu says what they act on; the names (`archive`, `restore`) keep it */
+        archiveMenu: 'Archive',
+        restoreMenu: 'Restore',
         archived: "Comment archived.",
         restored: "Comment restored.",
         archivedLabel: "Archived",
@@ -311,6 +314,7 @@ export const en = {
         replyOptions: 'Reply options',
         moreOptionsFor: (own: boolean, kind: 'comment' | 'reply') => `More options for ${own ? 'your' : 'this'} ${kind}`,
         reattach: 'Reattach comment',
+        reattachMenu: 'Reattach',
         deleteMenu: 'Delete…'
     },
     agents: {

@@ -438,6 +438,12 @@ test('inbox: Show on page only where the pin can be placed; Show all counts like
     // No pin for #1, so no way to show it on the page; #2's pin is there
     await expect(thisPage.getByRole('article', { name: 'Comment #2' }).getByRole('button', { name: 'Show on page' })).toBeVisible();
     await expect(thisPage.getByRole('article', { name: 'Comment #1' }).getByRole('button', { name: 'Show on page' })).toHaveCount(0);
+    // One bottom row: Reply on the left, Show on page on the right (uier #527)
+    const shown = thisPage.getByRole('article', { name: 'Comment #2' });
+    const replyBox = (await shown.getByRole('button', { name: 'Reply', exact: true }).boundingBox())!;
+    const showBox = (await shown.getByRole('button', { name: 'Show on page' }).boundingBox())!;
+    expect(Math.abs(replyBox.y + replyBox.height / 2 - (showBox.y + showBox.height / 2))).toBeLessThan(2);
+    expect(replyBox.x).toBeLessThan(showBox.x);
 
     // Two messages, like its pin ("Comment deleted" is not one)
     const card = thisPage.getByRole('article', { name: 'Comment #2' });
@@ -493,7 +499,11 @@ test('reply in inbox shares the pin draft and answers page-level and missing-anc
             await expect(card.getByRole('button', { name: 'Post reply' })).toBeEnabled();
             await expect(input).toHaveText('Keep newer text', { useInnerText: true });
         } finally { release(); }
-        await card.getByRole('button', { name: 'Close reply' }).click();
+        // Close reply is a cross in the text box, left of Send (uier #526), and gives the focus back to Reply
+        const closeReply = card.getByRole('button', { name: 'Close reply', exact: true });
+        expect((await closeReply.boundingBox())!.x).toBeLessThan((await card.getByRole('button', { name: 'Post reply' }).boundingBox())!.x);
+        await closeReply.click();
+        await expect(card.getByRole('button', { name: 'Reply', exact: true })).toBeFocused();
         await chooseInboxPages(visitor.page, /^All pages/);
         for (const [index, text] of [[1, 'Other page feedback'], [2, 'Missing anchor feedback']] as const) {
             const other = inbox.getByRole('article').filter({ hasText: text });

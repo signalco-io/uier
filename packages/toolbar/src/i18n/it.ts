@@ -271,6 +271,9 @@ export const it: Messages = {
         unmute: 'Riattiva le email del progetto',
         archive: "Archivia commento",
         restore: "Ripristina commento",
+        /** Thread options' visible words: the menu says what they act on; the names (`archive`, `restore`) keep it */
+        archiveMenu: 'Archivia',
+        restoreMenu: 'Ripristina',
         archived: "Commento archiviato.",
         restored: "Commento ripristinato.",
         archivedLabel: "Archiviato",
@@ -307,6 +310,7 @@ export const it: Messages = {
             ? `Altre opzioni per ${own ? 'il tuo' : 'questo'} commento`
             : `Altre opzioni per ${own ? 'la tua' : 'questa'} risposta`,
         reattach: 'Ancora di nuovo il commento',
+        reattachMenu: 'Ancora di nuovo',
         deleteMenu: 'Elimina…'
     },
     agents: {

@@ -8,7 +8,7 @@ import { IconButton } from '@uier/ui-primitives/IconButton';
 import { Button } from '@uier/ui-primitives/Button';
 import { Input } from '@uier/ui-primitives/Input';
 import { cx } from '@uier/ui-primitives/cx';
-import { Check, Close, Send } from '@uier/ui-icons';
+import { Check, Close, Delete, Send } from '@uier/ui-icons';
 import { useParticipants, type Participant } from '../hooks/useParticipants';
 import { MarkdownEditor, type MarkdownEditorHandle, type MentionQuery } from '../editor/MarkdownEditor';
 import type { EditorMention } from '../editor/markdownDoc';
@@ -112,6 +112,11 @@ type CommentComposerProps = {
     onImageDrop?: (file: File) => void;
     /** Shows a "Discard" button while there is text (new comments) */
     onDiscard?: () => void;
+    /**
+     * Closes the form, keeping its draft (a reply opened from an inbox card): a cross left of Send, named `label`.
+     * Discard then shows as a bin, so the two buttons don't look alike.
+     */
+    close?: { label: string; onClose: () => void };
     /** Discard shows without text too (a drawing's comment: the drawing is something to discard) */
     discardable?: boolean;
     /**
@@ -126,7 +131,7 @@ type CommentComposerProps = {
  * box styled like the kit's `Input` (bordered, radius 8, blue focus ring), with its hint or counter and buttons.
  * Enter sends, Shift+Enter adds a new line; Markdown typed and Ctrl/⌘+B, I, E format the text.
  */
-export function CommentComposer({ ref, label, placeholder, submitLabel, submitIcon, allowEmpty = false, draftKey, quote, autoFocus, pending, holdSubmit = false, submitBlocked, waiting = false, image, recording, attachments, beforeText, tall = false, error, onSubmit, alternativeSubmit, onImageDrop, onDiscard, discardable = false, stickyBox = false, initialText, initialMentions, commentId, onCancel }: CommentComposerProps) {
+export function CommentComposer({ ref, label, placeholder, submitLabel, submitIcon, allowEmpty = false, draftKey, quote, autoFocus, pending, holdSubmit = false, submitBlocked, waiting = false, image, recording, attachments, beforeText, tall = false, error, onSubmit, alternativeSubmit, onImageDrop, onDiscard, discardable = false, close, stickyBox = false, initialText, initialMentions, commentId, onCancel }: CommentComposerProps) {
     holdSubmit = holdSubmit || Boolean(recording?.busy);
     const formRef = useRef<HTMLFormElement>(null);
     const editorRef = useRef<MarkdownEditorHandle>(null);
@@ -394,9 +399,18 @@ export function CommentComposer({ ref, label, placeholder, submitLabel, submitIc
                                 aria-label={t.composer.discard}
                                 disabled={busy}
                                 onClick={handleDiscard}>
-                                <Close size={14} />
+                                {close ? <Delete size={14} /> : <Close size={14} />}
                             </IconButton></IconTooltip>
                         )}
+                        {!onCancel && close && <IconTooltip label={close.label}><IconButton
+                            variant="plain"
+                            size="xs"
+                            type="button"
+                            className="size-7 rounded-md pointer-coarse:size-11"
+                            aria-label={close.label}
+                            onClick={close.onClose}>
+                            <Close size={14} />
+                        </IconButton></IconTooltip>}
                         {alternativeSubmit?.icon && <IconTooltip label={alternativeSubmit.label}>
                             <IconButton variant="plain" size="xs" type="button"
                                 className="size-7 rounded-md pointer-coarse:size-11"
