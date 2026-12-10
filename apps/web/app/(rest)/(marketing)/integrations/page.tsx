@@ -6,6 +6,7 @@ import { SuggestIntegrationButton } from '../../../../src/components/marketing/S
 import { IntegrationLogo } from '../../../../src/components/app/integrations/IntegrationLogo';
 import { KnownPageLinks, KnownPages } from '../../../../src/knownPages';
 import { integrationCatalog, type IntegrationCatalogEntry, type IntegrationCatalogKey } from '../../../../src/lib/integrations/catalog';
+import { slackFileSharingAvailability } from '../../../../src/lib/integrations/publication';
 import { IntegrationsCover } from './IntegrationsCover';
 
 export const metadata = publicPageMetadata('/integrations', { title: 'Integrations', description: 'Connect website feedback to Notion, GitHub, Linear, Azure DevOps and Slack, or build a custom integration with MCP or the REST API.' });
@@ -43,12 +44,13 @@ export default function IntegrationsPage() {
                         <div className="flex flex-col gap-1.5">
                             <h3 className="text-base font-semibold">{integration.name}</h3>
                             <p className="text-sm leading-relaxed text-muted-foreground">{integration.description}</p>
+                            {key === 'slack' && <p className="text-sm leading-relaxed text-muted-foreground">{slackFileSharingAvailability}</p>}
                         </div>
                         <div className="mt-auto flex flex-col gap-5">
                             <div className="flex flex-col gap-2">
                                 <span className="text-xs text-muted-foreground">Optional</span>
                                 <ul aria-label={`Optional for ${integration.name}`} className="flex flex-wrap gap-2">
-                                    {integration.features.filter(feature => feature.optional).map(feature => <li key={feature.key}><Chip>{feature.title}</Chip></li>)}
+                                    {integration.features.filter(feature => feature.optional && !feature.appOnly).map(feature => <li key={feature.key}><Chip>{feature.title}</Chip></li>)}
                                 </ul>
                             </div>
                             <a href={KnownPageLinks.integration(key)} className={tileLink}>Set up {integration.name}{tileArrow}</a>
@@ -61,7 +63,7 @@ export default function IntegrationsPage() {
                     </span>
                     <div className="flex flex-col gap-1.5">
                         <h3 className="text-base font-semibold">Model Context Protocol (MCP)</h3>
-                        <p className="text-sm leading-relaxed text-muted-foreground">Read feedback in Claude Code, Codex or Cursor. Choose which projects your tool can access and whether it can reply or update a thread’s status.</p>
+                        <p className="text-sm leading-relaxed text-muted-foreground">Read feedback in Claude Code, Codex or Grok Build. Choose which projects your tool can access and whether it can reply or update a thread’s status.</p>
                     </div>
                     <a href={KnownPages.McpGuide} className={`mt-auto ${tileLink}`}>Set up MCP{tileArrow}</a>
                 </li>

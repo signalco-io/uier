@@ -1,8 +1,7 @@
 import { brand } from '@uier/brand';
 import type { WorkflowKind } from './WorkflowPicture';
 
-const originalReview = { date: '2026-11-11', label: '11 November 2026' };
-const currentReview = { date: '2026-11-15', label: '15 November 2026' };
+const currentReview = { date: '2026-12-10', label: '10 December 2026' };
 const editingReview = { date: '2026-11-19', label: '19 November 2026' };
 const proofingReview = { date: '2026-11-19', label: '19 November 2026' };
 type Review = { date: string; label: string };
@@ -67,11 +66,14 @@ export const uier: Product = {
         confirmation: fact('limited', 'Named reviewer per thread', 'A project admin enables fix verification. A member can request a named reviewer’s check on one thread. Ordinary Done and admin overrides remain separate.', '/features/fix-verification'),
         approval: fact('yes', 'Named reviewers per version', 'Required reviewers each approve or request changes on the whole file version. Set an optional deadline for the round. Each new version starts with fresh decisions. Fix verification is a separate check on one thread.', uierProofSources.approvals),
         mcp: fact('yes', 'Read and approved actions', 'Coding tools can work with feedback. An agent cannot confirm a fix.', '/features/ai'),
-        checks: fact('limited', 'In-browser page checks', 'Accessibility and SEO checks on reviewed pages; no site-wide scheduled crawler or compliance certification.', '/features/page-checks')
+        checks: {
+            ...fact('limited', 'In-browser page checks', 'Accessibility and SEO checks on reviewed pages. You can also run a TLS and certificate check for eligible public hostnames. No site-wide scheduled crawler or compliance certification.', '/features/page-checks'),
+            additionalSource: { label: 'TLS and certificate check scope', url: `${brand.repository}/blob/main/packages/toolbar/docs/page-checks-security.md#tls-and-certificates` }
+        }
     },
     setup: 'Create a project and use the script, a review link or the desktop extension. Guest commenting depends on the project’s access settings. Test the chosen route on your site, including its login and content security policy.',
     pricing: brand.pricing, pricingUrl: '/#pricing',
-    integrations: 'Send shared feedback to GitHub, Linear, Azure DevOps, Notion or Slack. Sync options depend on the destination. Connect Claude Code, Codex or Cursor through MCP, or use the project-scoped REST API for a custom integration.',
+    integrations: 'Send shared feedback to GitHub, Linear, Notion or Slack. Hosted Azure DevOps delivery still needs verification. Connect Claude Code, Codex or Grok Build (formerly Cursor) through MCP, or use the project-scoped REST API for a custom integration.',
     integrationUrl: '/integrations',
     sources: [
         { label: 'uier review workflow and limits', url: `${brand.repository}/blob/main/docs/review-workflow.md` },
@@ -80,6 +82,7 @@ export const uier: Product = {
         { label: 'Custom statuses and labels', url: `${brand.repository}/blob/main/apps/web/docs/project-settings.md#custom-statuses` },
         { label: 'Paged project search and bulk selection', url: `${brand.repository}/blob/main/apps/web/docs/comments-inbox.md#paged-project-comments` },
         { label: 'Drawings and protected reply images', url: `${brand.repository}/blob/main/docs/feedback-context.md` },
+        { label: 'TLS and certificate check scope', url: `${brand.repository}/blob/main/packages/toolbar/docs/page-checks-security.md#tls-and-certificates` },
         { label: 'uier features and pricing', url: '/#features' },
         { label: 'On-page text and style previews', url: '/features/pinned-comments#preview-a-change', reviewed: editingReview },
         { label: 'File viewer and version links', url: uierProofSources.viewer, reviewed: proofingReview },
@@ -93,17 +96,27 @@ const bugherdSources = {
     video: 'https://bugherd.com/video-feedback-tool', board: 'https://bugherd.com/use-case/website-qa-tool',
     mcp: 'https://bugherd.com/feature/mcp', editing: 'https://bugherd.com/feature/suggest-text-edits',
     setup: 'https://support.bugherd.com/en/articles/11424313-get-feedback-from-clients-on-websites-and-files',
-    versions: 'https://support.bugherd.com/en/articles/17594088-asset-versioning-beta'
+    versions: 'https://support.bugherd.com/en/articles/17594088-manage-design-versions',
+    prototypes: 'https://support.bugherd.com/en/articles/18708047-create-and-share-prototypes-with-ai-agents-beta',
+    versionRelease: 'https://updates.bugherd.com/release/v0F4U-introducing-design-versions',
+    replayRelease: 'https://updates.bugherd.com/release/CbDGX-session-replays-console-logs-are-here',
+    replay: 'https://support.bugherd.com/en/articles/18485901-session-replay'
 };
 const markerSources = {
     pricing: 'https://marker.io/pricing', integrations: 'https://marker.io/integrations',
     annotation: 'https://marker.io/website-design-feedback',
     replay: 'https://help.marker.io/en/articles/6673880-session-replay-videos',
     handoff: 'https://help.marker.io/en/articles/14430683-why-are-console-logs-network-requests-and-replays-linked-instead-of-attached',
-    statuses: 'https://help.marker.io/en/articles/13645268-issue-statuses'
+    statuses: 'https://help.marker.io/en/articles/13645268-issue-statuses',
+    recording: 'https://help.marker.io/en/articles/952693-how-to-record-videos-or-gifs',
+    extension: 'https://help.marker.io/en/articles/6495644-browser-extensions',
+    widget: 'https://help.marker.io/en/articles/18692164-how-marker-io-works',
+    mcp: 'https://help.marker.io/en/articles/14034657-mcp-integration-model-context-protocol',
+    mcpPlans: 'https://marker.io/mcp-use-case-library',
+    checks: 'https://help.marker.io/en/articles/18692134-content-quality-checks'
 };
 const usersnapSources = {
-    features: 'https://usersnap.com/features', pricing: 'https://usersnap.com/pricing', integrations: 'https://usersnap.com/integrations',
+    features: 'https://usersnap.com/product-feedback', pricing: 'https://usersnap.com/pricing', integrations: 'https://usersnap.com/integrations',
     recording: 'https://help.usersnap.com/docs/feedback-with-a-screen-recording',
     annotation: 'https://help.usersnap.com/docs/feedback-with-a-screenshot',
     diagnostics: 'https://help.usersnap.com/docs/console-recorder-feature', mcp: 'https://usersnap.com/integrations/mcp'
@@ -115,7 +128,7 @@ const pastelSources = {
     files: 'https://help.usepastel.com/en/articles/5395323-review-pdfs-and-image-files-in-pastel',
     html: 'https://help.usepastel.com/en/articles/17629923-get-feedback-on-html-files-upload-directly-from-your-ai-agent',
     mcp: 'https://help.usepastel.com/en/articles/16399713-connect-your-ai-agent-to-pastel-mcp-server',
-    approvals: 'https://usepastel.com/blog/approvals'
+    approvals: 'https://help.usepastel.com/en/articles/5899720-approvals-for-pastel-canvases-finish-review-button'
 };
 const userbackSources = {
     features: 'https://userback.io/features/', pricing: 'https://userback.io/pricing/',
@@ -131,31 +144,36 @@ const ruttlSources = {
     comments: 'https://www.ruttl.com/features/comment-on-website',
     webApps: 'https://www.ruttl.com/features/review-web-applications',
     editing: 'https://www.ruttl.com/blog/marker-io-alternatives-best-web-annotation-bug-reporting-tools',
-    approvals: 'https://v3-website.ruttl.com/support/using-ruttl',
+    bugReports: 'https://www.ruttl.com/blog/how-to-write-a-visual-bug-report-examples-downloadable-template',
+    recording: 'https://www.ruttl.com/blog/video-feedback-record-website',
+    approvals: 'https://www.ruttl.com/support/using-ruttl',
     integrations: 'https://www.ruttl.com/features/integrations', mcp: 'https://www.ruttl.com/mcp'
 };
 
 export const competitors = {
     bugherd: {
-        name: 'BugHerd', reviewed: originalReview, kind: 'board', focus: 'Visual reports → a custom task board',
+        name: 'BugHerd', reviewed: currentReview, kind: 'board', focus: 'Visual reports → a custom task board',
         bestFor: 'Website and design feedback that needs recorded explanations and a customizable Kanban workflow.',
         facts: {
             website: fact('yes', 'Element-pinned feedback', 'Website comments and suggested text replacements.', bugherdSources.features),
             editing: fact('limited', 'Text replacement in a pinned task', 'Select text on the page and propose a replacement. The pinned task saves both the original and the replacement. On-page previews of the new text or CSS are unverified.', bugherdSources.editing),
             context: fact('yes', 'Screenshot and metadata', 'Browser, OS, resolution and element context.', bugherdSources.features),
             recording: fact('yes', 'Video with audio', 'Short screen recordings; the video guide describes a one-minute timer.', bugherdSources.video),
-            replay: unverified(bugherdSources.features),
-            diagnostics: unverified(bugherdSources.features),
-            assets: fact('yes', 'Files and Figma', 'PDFs, images and Figma designs alongside websites.', bugherdSources.pricing),
+            replay: fact('limited', 'Replay on Premium and above', 'Up to 20 seconds of activity leading up to a report, retained for 30 days. Capture requires the site snippet or browser extension.', bugherdSources.replay),
+            diagnostics: fact('limited', 'Console logs on Premium and above', 'BugHerd documents console logs for Premium and higher plans. Network request capture remains unverified.', bugherdSources.pricing),
+            assets: {
+                ...fact('yes', 'Files, Figma and design versions', 'PDFs, images and Figma designs support versions on all plans. A separate beta lets selected organizations publish interactive HTML prototypes through MCP, collect pinned feedback and retain earlier versions.', bugherdSources.versions),
+                additionalSource: { label: 'Interactive HTML prototype beta', url: bugherdSources.prototypes }
+            },
             research: unverified(bugherdSources.features),
             workflow: fact('yes', 'Custom Kanban columns', 'Assignment, priority and due dates on a project board.', bugherdSources.board),
             confirmation: unverified(bugherdSources.board),
-            approval: fact('unknown', 'Version approval unverified', 'BugHerd documents file versions and feedback tied to those versions in beta. Approval decisions per version are unverified.', bugherdSources.versions),
-            mcp: fact('yes', 'MCP, currently beta', 'Read task context, update tasks and add comments; included for subscribers.', bugherdSources.mcp),
+            approval: fact('unknown', 'Version approval unverified', 'BugHerd documents design versions and the feedback tied to each one. Approval decisions per version are unverified.', bugherdSources.versions),
+            mcp: fact('yes', 'Project and task tools', 'Read project and task context, update tasks and add comments. MCP is included on all plans and trials.', bugherdSources.mcp),
             checks: unverified(bugherdSources.features)
         },
         setup: 'Install the site script, browser extension or WordPress plugin. With extension-only setup, reviewers also need the extension. Shared-link feedback asks for a name and email on first submission and creates a guest account.',
-        pricing: 'Paid plans bundle member seats with unlimited clients and projects. Integrations and controls depend on the plan; check entitlements before switching.',
+        pricing: 'Paid plans bundle member seats with unlimited clients and projects. Replay and console logs start at Premium. Integration access varies by plan.',
         pricingUrl: bugherdSources.pricing,
         integrations: 'Slack, Trello and GitHub on Standard. Jira, Asana, Linear, ClickUp and Monday.com are listed as Premium integrations.',
         integrationUrl: bugherdSources.pricing,
@@ -164,43 +182,59 @@ export const competitors = {
             { label: 'Kanban workflow', url: bugherdSources.board }, { label: 'Plans, files and integrations', url: bugherdSources.pricing },
             { label: 'Client access and setup', url: bugherdSources.setup }, { label: 'BugHerd MCP', url: bugherdSources.mcp },
             { label: 'Text replacement suggestions', url: bugherdSources.editing, reviewed: editingReview },
-            { label: 'Asset versions in beta', url: bugherdSources.versions, reviewed: proofingReview }
+            { label: 'Design versions', url: bugherdSources.versions },
+            { label: 'Design version release and plan availability', url: bugherdSources.versionRelease },
+            { label: 'Prototype beta and version history', url: bugherdSources.prototypes },
+            { label: 'Replay capture, retention and scope', url: bugherdSources.replay },
+            { label: 'Replay and console logs release', url: bugherdSources.replayRelease }
         ]
     },
     'marker-io': {
-        name: 'Marker.io', reviewed: originalReview, kind: 'diagnostics', focus: 'Bug report → reproduction evidence',
+        name: 'Marker.io', reviewed: currentReview, kind: 'diagnostics', focus: 'Bug report → reproduction evidence',
         bestFor: 'Developer bug reports that need session replay, console and network evidence, or a wider choice of issue trackers.',
         facts: {
             website: fact('yes', 'Visual website reports', 'Annotated screenshots with an embedded widget or extension.', markerSources.pricing),
             editing: fact('unknown', 'On-page edits not verified', 'Marker.io documents annotating a captured screenshot to explain design or copy feedback. On-page text and CSS previews are unverified.', markerSources.annotation),
             context: fact('yes', 'Screenshot and metadata', 'Browser, OS, viewport and page URL.', markerSources.pricing),
-            recording: fact('unknown', 'Recording not verified', 'The replay guide distinguishes replay from video recording, described as under development.', markerSources.replay),
+            recording: fact('no', 'No built-in screen recording', 'Reporters can attach video from a separate recorder.', markerSources.recording),
             replay: fact('limited', 'Selected paid plans', 'Up to 2.5 minutes before submission; canvas, WebGL and Shadow DOM have limitations. Team, Business and eligible Agency plans include replay.', markerSources.replay),
             diagnostics: fact('limited', 'Selected paid plans', 'Console logs and network requests. Full diagnostics stay in Marker.io and are linked from the ticket.', markerSources.handoff),
             assets: unverified(markerSources.pricing),
             research: unverified(markerSources.pricing),
             workflow: fact('yes', 'Issue-tracker handoff', 'Route reports into a connected task tool. Integration availability depends on the plan.', markerSources.integrations),
-            confirmation: unverified(markerSources.pricing),
+            confirmation: fact('limited', 'Issue review status', 'Waiting for Approval can hand an issue to a client or QA reviewer. A recorded decision from a named reviewer is unverified.', markerSources.statuses),
             approval: fact('unknown', 'Version approval unverified', 'Marker.io documents a review status for individual issues. Approval decisions per file version are unverified.', markerSources.statuses),
-            mcp: fact('yes', 'MCP listed', 'The current plan matrix includes AI and MCP capabilities; check the selected plan.', markerSources.pricing),
-            checks: fact('limited', 'Scheduled monitoring', 'Accessibility and content checks are listed. The matrix marks broken links and SEO as coming soon, although the FAQ describes broken links as current; verify that availability.', markerSources.pricing)
+            mcp: {
+                ...fact('yes', 'Issue and monitoring tools', 'All customers can use MCP to read issue reports and evidence, update status or assignees and add comments. Monitoring tools depend on project access.', markerSources.mcp),
+                additionalSource: { label: 'MCP availability', url: markerSources.mcpPlans }
+            },
+            checks: {
+                ...fact('limited', 'Scheduled monitoring', 'Accessibility and content checks run on monitored pages. Help and the pricing FAQ describe broken-link detection as available, while the pricing table marks it coming soon. Dedicated SEO and GEO checks are listed as coming soon.', markerSources.checks),
+                additionalSource: { label: 'Pricing table and FAQ', url: markerSources.pricing }
+            }
         },
-        setup: 'Use the JavaScript snippet, desktop browser extension or WordPress plugin. Reporters can submit without a Marker.io account. Check the capture route on private or authenticated pages.',
+        setup: 'Embed the widget with the JavaScript snippet or WordPress plugin for account-free guest reporting. The desktop extension requires each reporter to install it, sign in and have project access. Check the capture route on private or authenticated pages.',
         pricing: 'Paid plans. Session replay, console/network diagnostics and Jira are included in Team, Business and eligible Agency plans. Reporting and internal team access have different roles.',
         pricingUrl: markerSources.pricing,
         integrations: 'Includes Jira, GitHub, GitLab, Linear, Azure DevOps, Asana, Trello, ClickUp, Notion and Slack. Some marketplace entries are coming soon; verify your destination and plan.',
         integrationUrl: markerSources.integrations,
         sources: [
             { label: 'Current plans, capture, MCP and monitoring', url: markerSources.pricing },
-            { label: 'Session replay and recording limitations', url: markerSources.replay },
+            { label: 'Session replay and capture limits', url: markerSources.replay },
+            { label: 'Video attachments and recording alternatives', url: markerSources.recording },
+            { label: 'Browser extension requirements', url: markerSources.extension },
+            { label: 'Widget and reporter roles', url: markerSources.widget },
             { label: 'Integration marketplace', url: markerSources.integrations },
             { label: 'What stays linked in Marker.io', url: markerSources.handoff },
             { label: 'Screenshot annotations for website design feedback', url: markerSources.annotation, reviewed: editingReview },
-            { label: 'Issue review statuses', url: markerSources.statuses, reviewed: proofingReview }
+            { label: 'Issue review statuses', url: markerSources.statuses },
+            { label: 'MCP issue and monitoring tools', url: markerSources.mcp },
+            { label: 'MCP availability', url: markerSources.mcpPlans },
+            { label: 'Content quality and broken-link checks', url: markerSources.checks }
         ]
     },
     usersnap: {
-        name: 'Usersnap', reviewed: originalReview, kind: 'discovery', focus: 'Feedback → product discovery',
+        name: 'Usersnap', reviewed: currentReview, kind: 'discovery', focus: 'Feedback → product discovery',
         bestFor: 'A product feedback program combining visual bug reports, video, satisfaction surveys and public request voting.',
         facts: {
             website: fact('yes', 'Annotated website feedback', 'Widget and browser extension capture routes.', usersnapSources.features),
@@ -208,7 +242,10 @@ export const competitors = {
             context: fact('yes', 'Screenshot and metadata', 'Annotation tools, browser context and attachments.', usersnapSources.features),
             recording: fact('limited', 'Video and optional audio', 'Up to three minutes. Not supported in mobile web browsers or desktop Safari; permission and a secure context are required.', usersnapSources.recording),
             replay: unverified(usersnapSources.features),
-            diagnostics: fact('limited', 'Gated widget capture', 'JavaScript errors and XHR/Fetch requests. Not through extensions or on mobile; early errors may be missed.', usersnapSources.diagnostics),
+            diagnostics: {
+                ...fact('limited', 'Widget console and network capture', 'The pricing table lists console capture on every tier. Help calls the widget recorder gated and directs customers to support. It records JavaScript errors and XHR or Fetch requests. Mobile and extension capture are excluded, and early errors may be missed.', usersnapSources.diagnostics),
+                additionalSource: { label: 'Current plan matrix', url: usersnapSources.pricing }
+            },
             assets: unverified(usersnapSources.features),
             research: fact('yes', 'Surveys and voting boards', 'NPS, CSAT, polls, targeting and public requests. Boards and roadmaps depend on the plan.', usersnapSources.features),
             workflow: fact('yes', 'Feedback and opportunities', 'Organize feedback evidence and connect it to opportunities and external tools.', usersnapSources.integrations),
@@ -218,7 +255,7 @@ export const competitors = {
             checks: unverified(usersnapSources.features)
         },
         setup: 'Install a feedback widget or use a browser extension. Screen recording and native screenshot modes need browser permission and have browser-specific restrictions. Native mobile SDKs are a separate offering.',
-        pricing: 'Paid plans with project, channel and seat entitlements. Public boards, diagnostics and other capabilities depend on the plan. Check the current matrix for your workflow.',
+        pricing: 'Paid plans with project, channel and seat entitlements. Public boards vary by plan. Console capture is listed across tiers, and the widget recorder guide directs customers to support about access.',
         pricingUrl: usersnapSources.pricing,
         integrations: 'Includes Jira, Slack, Zendesk and Salesforce. Opportunity status sync is documented for Jira, Azure DevOps and Asana; do not assume every integration syncs all feedback both ways.',
         integrationUrl: usersnapSources.integrations,
@@ -232,7 +269,7 @@ export const competitors = {
         ]
     },
     pastel: {
-        name: 'Pastel', reviewed: { date: '2026-11-19', label: '19 November 2026' }, kind: 'proofing', focus: 'Website or asset → version approval',
+        name: 'Pastel', reviewed: currentReview, kind: 'proofing', focus: 'Website or asset → version approval',
         bestFor: 'Reviewing live sites, uploaded HTML prototypes, PDFs, images, videos and marketing emails, with approval per version.',
         facts: {
             website: fact('yes', 'Live website canvas', 'A proxy overlays comments on the live site. Website changes appear in the canvas.', pastelSources.website),
@@ -241,11 +278,14 @@ export const competitors = {
             recording: fact('unknown', 'Recording not verified', 'Uploaded-video proofing is supported, but it is a different capability from recording a bug reproduction.', pastelSources.faq),
             replay: unverified(pastelSources.faq),
             diagnostics: unverified(pastelSources.faq),
-            assets: fact('yes', 'Multi-format canvases', 'Pin comments on PDFs and images, or review videos and marketing emails. An agent can upload an HTML prototype as a single file, folder or ZIP with its CSS, JavaScript and images. Reviewers use the same canvas link across revisions.', pastelSources.html),
+            assets: {
+                ...fact('yes', 'Multi-format canvases', 'Pin comments on PDFs and images, or review videos and marketing emails. Create an email canvas by sending a test email to a unique address or uploading an EML file. An agent can upload an HTML prototype as a single file, folder or ZIP with its CSS, JavaScript and images. Reviewers use the same canvas link across revisions.', pastelSources.html),
+                additionalSource: { label: 'Email canvas setup', url: pastelSources.faq }
+            },
             research: unverified(pastelSources.faq),
             workflow: fact('yes', 'Canvas organization', 'Assignments, labels, deadlines, folders and pausing comments.', pastelSources.pricing),
             confirmation: fact('unknown', 'Per-thread verification unverified', 'Pastel documents comment status updates. A named reviewer’s check of a specific fix is unverified.', pastelSources.mcp),
-            approval: fact('yes', 'Asset-version approval', 'Approve or request changes per canvas version. Each new version requires a fresh decision.', pastelSources.approvals),
+            approval: fact('yes', 'Asset-version approval', 'Approve or request changes per canvas version on any plan, including Free. Each new version requires a fresh decision.', pastelSources.approvals),
             mcp: fact('yes', 'Canvas and comment tools', 'A connected agent can upload an HTML revision, read comments, reply and update their status within the user’s permissions.', pastelSources.mcp),
             checks: unverified(pastelSources.faq)
         },
@@ -273,7 +313,7 @@ export const competitors = {
             replay: fact('limited', 'Feedback and full-session replay', 'Feedback replay needs the installed widget and replay enabled. Full-session recording is a separate offering; iframes, audio, video and canvas are not replayed.', userbackSources.replay),
             diagnostics: fact('limited', 'Console and network evidence', 'Business lists developer tools and feedback replay. The replay view includes console logs and network requests.', userbackSources.pricing),
             assets: unverified(userbackSources.features),
-            research: fact('limited', 'Surveys and feature portal', 'Surveys, voting and product-feedback collection are listed on Business and above.', userbackSources.pricing),
+            research: fact('limited', 'Surveys and feature portal', 'Surveys start at Business. The Feature Portal, including voting, is a paid Team add-on and is included on Business and higher plans.', userbackSources.pricing),
             workflow: fact('yes', 'Custom feedback workflows', 'Configure statuses, automation and privacy per site. Userback distinguishes site settings from feedback collection settings.', userbackSources.workflow),
             confirmation: unverified(userbackSources.features),
             approval: unverified(userbackSources.features),
@@ -281,7 +321,7 @@ export const competitors = {
             checks: unverified(userbackSources.features)
         },
         setup: 'Install a widget for in-app collection and feedback replay, or use the browser extension for visual reports. Replay requires site code and its own settings; an extension report alone does not establish replay coverage.',
-        pricing: 'Free and paid tiers bundle sites and team seats. Free feedback remains available for seven days. MCP is listed from Team; diagnostics, feedback replay, surveys and project-management integrations from Business. Extra seats and full-session replay have separate terms.',
+        pricing: 'Free and paid tiers bundle sites and team seats. Free feedback remains available for seven days. MCP starts at Team, where the Feature Portal is a paid add-on. Business includes the portal, diagnostics, feedback replay, surveys and project-management integrations. Extra seats and full-session replay have separate terms.',
         pricingUrl: userbackSources.pricing,
         integrations: 'Project-management and customer-support integrations have different entitlements. The pricing page names two-way sync for Jira and ClickUp; do not assume every destination or attachment syncs both ways.',
         integrationUrl: userbackSources.integrations,
@@ -306,8 +346,8 @@ export const competitors = {
                 ...fact('yes', 'CSS and text in website projects', 'Demonstrate CSS and text changes on the page in a website project. The web application FAQ says edit mode is unavailable in web app projects.', ruttlSources.editing),
                 additionalSource: { label: 'Web application FAQ', url: ruttlSources.webApps }
             },
-            context: fact('limited', 'Page comments and device previews', 'Responsive previews are documented. Browser/OS metadata capture is not established by the sources checked.', ruttlSources.comments),
-            recording: fact('limited', 'Video comments', 'The product page lists recordings as visual comments. Browser, audio and recording-length limits were not established by the sources checked.', ruttlSources.features),
+            context: fact('limited', 'Screenshot and bug-report metadata', 'ruttl documents screenshots and automatic browser, operating system and screen-size capture for visual bug reports.', ruttlSources.bugReports),
+            recording: fact('limited', 'Video comments', 'Record the screen in a website project and save it as a comment. Current browser, audio and recording-length limits remain unverified.', ruttlSources.recording),
             replay: unverified(ruttlSources.features),
             diagnostics: unverified(ruttlSources.features),
             assets: fact('yes', 'Image and PDF review', 'Position feedback on images and PDFs, assign tasks and tag collaborators. Format and storage entitlements depend on the plan.', ruttlSources.features),
@@ -315,7 +355,7 @@ export const competitors = {
             workflow: fact('yes', 'Custom Kanban lists', 'Assign work, set priorities and deadlines, and organize comments in custom lists.', ruttlSources.comments),
             confirmation: unverified(ruttlSources.comments),
             approval: fact('limited', 'Page and image approval', 'ruttl documents approval for website pages and images. Decisions tied to a specific file version are unverified.', ruttlSources.approvals),
-            mcp: fact('yes', 'Agent access to feedback', 'The MCP page documents reading and resolving feedback, with one-click Claude/Cursor setup and tokens for other clients. Resolution is not proof of human approval.', ruttlSources.mcp),
+            mcp: fact('yes', 'Agent access to feedback', 'The MCP page documents reading and resolving feedback, with one-click client setup and tokens for other clients. Human approval remains a separate decision.', ruttlSources.mcp),
             checks: fact('unknown', 'Checks announced', 'Accessibility and SEO entries on the product page are marked coming soon. Current availability is not verified.', ruttlSources.features)
         },
         setup: 'Use a URL-based website project and a shareable guest link. Web-application review separately documents a script before the closing body tag. Test login-protected pages and the chosen mode; neither route guarantees every authentication or iframe setup works.',
@@ -328,7 +368,9 @@ export const competitors = {
             { label: 'Website project CSS and text demonstrations', url: ruttlSources.editing, reviewed: editingReview },
             { label: 'Web application edit mode FAQ', url: ruttlSources.webApps, reviewed: editingReview },
             { label: 'Images, PDFs, video and announced checks', url: ruttlSources.features },
-            { label: 'Page and image approvals', url: ruttlSources.approvals, reviewed: proofingReview },
+            { label: 'Screenshots and technical details in bug reports', url: ruttlSources.bugReports },
+            { label: 'Website project screen recording', url: ruttlSources.recording },
+            { label: 'Page and image approvals', url: ruttlSources.approvals },
             { label: 'Integration catalog', url: ruttlSources.integrations },
             { label: 'MCP setup and feedback actions', url: ruttlSources.mcp },
             { label: 'Current pricing and allowance caveats', url: ruttlSources.pricing }

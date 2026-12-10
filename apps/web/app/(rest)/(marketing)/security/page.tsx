@@ -94,7 +94,7 @@ const controls = [
     },
     {
         title: 'Checked changes',
-        text: 'Production changes go through pull requests with passing checks. An approving review is not required. Selected type declarations and browser-test tools may merge automatically after three days. Other dependency and action updates wait for a maintainer to merge them. Infrastructure is applied only by CI.'
+        text: 'Production changes go through pull requests with passing checks. An approving review is not required. Renovate can merge eligible non-major dependency and action updates after required checks pass. Major upgrades require a maintainer to review and merge them. Infrastructure is applied only by CI.'
     }
 ];
 

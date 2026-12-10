@@ -94,6 +94,10 @@ itself, so the global `:target` margin does not apply there and the layout turns
   (see [browser-extension.md](browser-extension.md)).
 - **Pricing** is `brand.pricing`, word for word, and one free offering: no prices, tiers, trials
   or limits. The app has no billing page while everything is free.
+- **File review:** the feature lead and FAQ mention project file reviews and named approval by
+  version. The FAQ lists the six project-enabled formats, with EML upload-only and interactive
+  HTML guest review in preview. The About page and the Markdown homepage point to the same
+  [comparison matrix](https://uier.io/compare/website-feedback-tools).
 - **Context and privacy:** the context tile describes a screenshot attempt, not guaranteed capture.
   The saved-data FAQ names sensitive visible content, omission before posting, later redaction and
   its inability to recall delivered copies, member-only browser/OS details and requested rewrite

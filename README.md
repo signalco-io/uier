@@ -197,8 +197,9 @@ For product help, email [contact@uier.io](mailto:contact@uier.io). The
 
 ## License
 
-The website and API in `apps/web`, and files without an explicit license, use
-[AGPL-3.0-only](LICENSE). The toolbar, brand package, UI kit and infrastructure use MIT, as declared in
-their `package.json` files. [The open source page](https://uier.io/open-source) explains the licenses.
+The website and API in `apps/web`, the browser extensions and their shared package, and files
+without an explicit license use [AGPL-3.0-only](LICENSE). The toolbar, brand package, UI kit and
+infrastructure use MIT, as declared in their `package.json` files. [The open source page](https://uier.io/open-source)
+explains the licenses.
 
 A [signalco](https://signalco.io) project.

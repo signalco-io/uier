@@ -54,6 +54,9 @@ test('practical guides have useful scope, examples and working crosslinks', asyn
     for (const [name, slug] of [['GitHub', 'github'], ['Linear', 'linear'], ['Notion', 'notion'], ['Slack', 'slack'], ['Azure DevOps', 'azure-devops']])
         await expect(services.getByRole('link', { name, exact: true })).toHaveAttribute('href', `/integrations/${slug}`);
     await expect(page.getByRole('link', { name: 'send shared feedback to a Slack channel' })).toHaveAttribute('href', '/integrations/slack');
+    const feedback = page.getByRole('region', { name: 'Keep feedback attached to the page' });
+    await expect(feedback).toContainText('Start review session');
+    await expect(feedback).toContainText('Send review');
     await expect(page.getByRole('region', { name: 'Agree a review brief' })).toContainText('Out of scope:');
     await expect(page.getByRole('region', { name: 'Plan review rounds and handoff' })).toContainText('confirming one fix does not approve the whole release');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

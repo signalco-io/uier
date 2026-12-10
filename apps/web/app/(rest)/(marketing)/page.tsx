@@ -94,7 +94,7 @@ const features: { title: string; text: ReactNode; visual: ReactNode; href: strin
     },
     {
         title: 'Let your coding agent fix it',
-        text: 'Connect Claude Code, Codex or Cursor through the MCP connector. Your agent reads each thread with its page, anchor and screenshot, links its pull request and reports back when you approve.',
+        text: 'Connect Claude Code, Codex or Grok Build through the MCP connector. Your agent reads each thread with its page, anchor and screenshot, links its pull request and reports back when you approve.',
         visual: <AgentSpecimen animated />,
         href: KnownPages.Ai,
         more: `More on AI in ${brand.name}`,
@@ -191,7 +191,7 @@ export default function LandingPage() {
                     <SectionHeading
                         id="features"
                         title="What it does"
-                        lead="Pins, threads, screenshots, the inbox and the page checks are in the toolbar at the bottom of this window, so you can try them right here. The board, assignments and integrations are in your projects." />
+                        lead="Pins, threads, screenshots, the inbox and the page checks are in the toolbar at the bottom of this window, so you can try them right here. The board, assignments, file reviews and integrations are in your projects." />
                 )}>
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                         {features.map(feature => (

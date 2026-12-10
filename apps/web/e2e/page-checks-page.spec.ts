@@ -33,6 +33,8 @@ test('the page checks page explains the panels, the comments and the app view', 
 
     const security = page.getByRole('region', { name: 'Security and compliance', exact: true });
     await expect(security).toContainText('explicitly request this page without cookies');
+    await expect(security).toContainText('press Check TLS and certificates on a page with an eligible public hostname');
+    await expect(security).toContainText('The external checker receives only the hostname. Results stay in the panel.');
     await expect(security).toContainText('Sensitive files are not probed');
     await expect(security).toContainText('do not certify security or legal compliance');
 
@@ -56,6 +58,7 @@ test('the page checks page explains the panels, the comments and the app view', 
     const privacy = questions.locator('details').filter({ hasText: 'Does it send my page anywhere?' });
     await privacy.locator('summary').click();
     await expect(privacy).toContainText('only when you ask for them');
+    await expect(privacy).toContainText('your browser sends only the public hostname to an external checker');
     await expect(privacy.getByRole('link', { name: 'privacy policy' })).toHaveAttribute('href', '/legal/privacy-policy');
     const recheck = questions.locator('details').filter({ hasText: 'Can a fixed finding be checked again?' });
     await recheck.locator('summary').click();

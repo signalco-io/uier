@@ -1,5 +1,5 @@
 import { brand } from '@uier/brand';
-import { KnownPages } from '../knownPages';
+import { KnownPageLinks, KnownPages } from '../knownPages';
 
 const html = 'text/html';
 const markdown = 'text/markdown';
@@ -48,9 +48,10 @@ ${brand.tagline} ${brand.shortDescription}
 ## What it does
 
 - [Pin comments](${siteLink(KnownPages.PinnedComments)}) to an element, an area, or selected text on the page.
-- [Capture screenshots and context](${siteLink(KnownPages.Screenshots)}) with feedback, and review or cover private details before sharing.
+- [Capture screenshots and context](${siteLink(KnownPages.Screenshots)}) with feedback. Omit a screenshot before posting or redact a saved one later.
 - [Triage feedback](${siteLink(KnownPages.FeedbackTriage)}) in an inbox or on a board. Reply, assign work, and ask reviewers to verify fixes.
 - [Check a page](${siteLink(KnownPages.PageChecks)}) for accessibility and SEO issues and turn findings into comments.
+- [Review file versions](${siteLink(KnownPageLinks.comparison('website-feedback-tools'))}) with anchored feedback and named approvals. Guest review of interactive HTML prototypes is in preview.
 
 ## Get started
 

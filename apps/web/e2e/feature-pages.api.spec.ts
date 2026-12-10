@@ -46,7 +46,7 @@ test('the AI page publishes its own canonical, description and social card', asy
     expect(links.map(tag => attribute(tag, 'href'))).toEqual([canonical]);
     expect(meta(html, 'og:url')).toBe(canonical);
     expect(meta(html, 'og:title')).toBe(`AI for website feedback · ${brand.name}`);
-    expect(meta(html, 'description')).toMatch(/Claude Code, Codex or Cursor/);
+    expect(meta(html, 'description')).toMatch(/Claude Code, Codex or Grok Build/);
     expect(meta(html, 'robots') ?? '').not.toMatch(/noindex/i);
     const image = new URL(meta(html, 'og:image')!);
     expect(image.pathname).toMatch(/^\/features\/ai\/opengraph-image/);

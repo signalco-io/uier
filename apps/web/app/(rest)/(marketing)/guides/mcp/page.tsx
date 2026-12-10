@@ -47,7 +47,7 @@ export default function McpSetupGuide() {
                     </>}
                     <InlineLink href={client.docs}>{client.name} configuration reference</InlineLink>
                 </div>)}
-                <StepText muted>These are the client paths offered by uier today: Claude Code uses browser sign-in; Codex and Cursor use access tokens. A client supporting OAuth does not mean its complete uier sign-in, refresh and revocation flow has been qualified.</StepText>
+                <StepText muted>Claude Code uses browser sign-in. Codex and Grok Build use access tokens. Grok Build was previously called Cursor and still uses <code className="font-mono">.cursor/mcp.json</code>. Browser sign-in, refresh and revocation need separate verification for each client.</StepText>
                 <details className="rounded-xl border p-5">
                     <summary className="cursor-pointer font-medium">Install the optional plugin instead</summary>
                     <div className="flex min-w-0 flex-col gap-5 pt-5">

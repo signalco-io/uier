@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { brand } from '@uier/brand';
-import { KnownPages } from '../../knownPages';
+import { KnownPageLinks, KnownPages } from '../../knownPages';
 import { InlineLink, Panel } from './ContentPage';
 
 // Answers only what the product does today (the toolbar on uier.io, projects for your own sites in the
@@ -22,6 +22,10 @@ const questions: Question[] = [
     {
         question: 'Does it work with my stack?',
         answer: <>If you can add a script tag to the page, yes. The install guide in the app has steps for HTML, Next.js, React, WordPress, Webflow and Shopify, and lists the sources to allow if your site sends a Content-Security-Policy. If you cannot change the site, project members and invited reviewers can review it in desktop Chrome, Edge or Firefox with the <InlineLink href={KnownPages.BrowserExtension}>browser extension</InlineLink>.</>
+    },
+    {
+        question: 'Can I review files too?',
+        answer: <>Yes. Enable the formats you need in your project to review images, PDFs, selected Figma frames, videos, uploaded EML files or HTML prototypes. Leave feedback on a version and ask named reviewers to approve that version. Guest review of interactive HTML prototypes is in preview. <InlineLink href={KnownPageLinks.comparison('website-feedback-tools')}>See how file review compares</InlineLink>.</>
     },
     {
         question: 'How do I sort through a lot of feedback?',

@@ -10,6 +10,8 @@ checks delivery, format, contact, expiry and the redirect. See
 `/security` lists only controls that are in place and can be checked in this repository; remove a
 control from it when it stops being true, and add one only when it ships. `/open-source` mirrors the
 licenses in each `package.json`, the root `LICENSE` and the README "License" section. Its
+"Licenses" section lists the AGPL-3.0-only browser extensions and shared extension package separately
+from the MIT toolbar package. Its
 "Third-party notices" section is where the website serves the UI kit's MIT notice (signalco,
 `@uier/ui-primitives/notice`): keep the whole text on the page. Both have the
 repository's `SECURITY.md` and `CONTRIBUTING.md` as counterparts; keep them saying the same thing.
@@ -22,8 +24,9 @@ per breakpoint so it never shifts the page. It belongs to this page only; other 
 their own.
 
 The security controls distinguish Pulumi deletion protection from Azure management locks and
-state that approving reviews are not required. Renovate can automerge only selected development
-type/browser-test dependencies after three days. Keep those controls aligned with `renovate.json`,
+state that approving reviews are not required. Renovate can merge eligible non-major dependency
+and action updates after required checks pass. Major upgrades require maintainer review and merge.
+Keep those controls aligned with `renovate.json`,
 workflow SHA pins and the current main ruleset. The completed credential rollout's dated activation
 and boundary evidence is in [the rollout record](../../../docs/ci-credential-rollout.md).
 

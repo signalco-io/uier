@@ -23,6 +23,24 @@ const packages = [
         licenseHref: blob('LICENSE')
     },
     {
+        path: 'apps/extension',
+        what: 'The browser extension for Chrome and Edge',
+        license: 'AGPL-3.0-only',
+        licenseHref: blob('apps/extension/package.json')
+    },
+    {
+        path: 'apps/extension-firefox',
+        what: 'The browser extension for Firefox',
+        license: 'AGPL-3.0-only',
+        licenseHref: blob('apps/extension-firefox/package.json')
+    },
+    {
+        path: 'packages/extension',
+        what: 'Shared code for the browser extensions',
+        license: 'AGPL-3.0-only',
+        licenseHref: blob('packages/extension/package.json')
+    },
+    {
         path: 'packages/toolbar',
         what: 'The review toolbar that runs on the reviewed page',
         license: 'MIT',
@@ -63,7 +81,7 @@ export default function OpenSourcePage() {
             <PageSection
                 id="licenses"
                 title="Licenses"
-                lead={<>The web app is under the GNU Affero General Public License, the packages and the infrastructure under the MIT license. Each package declares its license in its <code className="font-mono text-[0.875em]">package.json</code>; anything without its own license is covered by the root <InlineLink href={blob('LICENSE')}>LICENSE</InlineLink> (AGPL-3.0).</>}>
+                lead={<>The web app and browser extensions use the GNU Affero General Public License. The toolbar, UI kit, brand and infrastructure use the MIT license. Each package declares its license in its <code className="font-mono text-[0.875em]">package.json</code>. The root <InlineLink href={blob('LICENSE')}>LICENSE</InlineLink> (AGPL-3.0) covers files without their own license.</>}>
                 <Panel as="ul">
                     {packages.map(item => (
                         <li key={item.path} className="flex flex-col gap-1 p-6 md:flex-row md:items-baseline md:gap-6">
@@ -77,7 +95,7 @@ export default function OpenSourcePage() {
                     <Tile title="MIT: the toolbar, the UI kit, the brand, the infrastructure">
                         <p>Use, change and ship them anywhere, in open or closed products, as long as you keep the copyright and license notice.</p>
                     </Tile>
-                    <Tile title="AGPL-3.0: the web app">
+                    <Tile title="AGPL-3.0: the web app and browser extensions">
                         <p>Run, change and share it freely. If you let people use a changed version over a network, you must offer them its source code under the same license.</p>
                     </Tile>
                 </Panel>

@@ -6,7 +6,7 @@ import { IntegrationLogo } from '@/src/components/app/integrations/IntegrationLo
 import { KnownPageLinks, KnownPages } from '@/src/knownPages';
 import { integrationCatalog } from '@/src/lib/integrations/catalog';
 import type { IntegrationProviderId } from '@/src/lib/integrations/model';
-import { integrationEvidenceUrl, integrationPublication, integrationPublicationUrl, replySyncQualification } from '@/src/lib/integrations/publication';
+import { integrationEvidenceUrl, integrationPublication, integrationPublicationUrl, replySyncQualification, slackFileSharingAvailability } from '@/src/lib/integrations/publication';
 
 export function integrationGuideMetadata(provider: IntegrationProviderId) {
     return publicPageMetadata(KnownPageLinks.integration(provider), integrationCatalog[provider]);
@@ -29,6 +29,7 @@ export function IntegrationGuide({ provider }: { provider: IntegrationProviderId
                 <Tile title="Checked workflow"><p>{publication.verification}</p></Tile>
             </Panel>
             <p className="text-sm leading-relaxed text-muted-foreground">{replySyncQualification}</p>
+            {provider === 'slack' && <p className="text-sm leading-relaxed text-muted-foreground">{slackFileSharingAvailability} The production app still needs Slack&rsquo;s file-upload permission and hosted delivery verification.</p>}
             <p className="text-sm leading-relaxed text-muted-foreground"><InlineLink href={integrationEvidenceUrl}>Read the verification record</InlineLink> and <InlineLink href={integrationPublicationUrl}>listing status</InlineLink> for the recorded scope and remaining checks.</p>
         </PageSection>
         <PageSection id="overview" title={integration.result} lead={integration.detail} wide>

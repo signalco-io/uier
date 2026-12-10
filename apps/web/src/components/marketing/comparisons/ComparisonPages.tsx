@@ -108,13 +108,13 @@ function RelatedComparisons({ except }: { except?: CompetitorSlug }) {
 
 const tradeoffs: Record<CompetitorSlug, { keep: string; withUier: string; test: string }> = {
     bugherd: {
-        keep: 'Use BugHerd if your team depends on recorded audio, task due dates or custom Kanban columns.',
-        withUier: 'Both tools review PDFs, images and selected Figma screens. In uier, statuses sit within five fixed stages. Deadlines apply to file approval rounds. Tasks have no due dates.',
+        keep: 'Use BugHerd if your team depends on recorded audio, task due dates or custom Kanban columns. Premium and above add pre-report replay and console logs.',
+        withUier: 'Both tools review PDFs, images and selected Figma screens. uier groups custom statuses under Open, In progress, Ready to verify and Done. Deadlines apply to file approval rounds. Tasks have no due dates.',
         test: 'Try one client review from first comment to a checked fix. If you review designs, try a Figma frame import and resync on a project with that format enabled. Check whether uier can send feedback to your team’s project tool or let you read it in your coding tool through MCP.'
     },
     'marker-io': {
         keep: 'Use Marker.io if replay, console/network evidence and scheduled monitoring are requirements.',
-        withUier: 'uier supports screenshots, short screen recordings and browser context. Replay, console logs and network requests are unavailable. Page checks run on the reviewed page.',
+        withUier: 'uier supports screenshots, short screen recordings and browser context. Replay, console logs and network requests are unavailable. Page checks run on the reviewed page, with a manual TLS and certificate check for eligible public hostnames.',
         test: 'Report a real bug with the same browser and site login. Try a written reproduction and recording before replacing your existing diagnostics workflow.'
     },
     usersnap: {
@@ -123,7 +123,7 @@ const tradeoffs: Record<CompetitorSlug, { keep: string; withUier: string; test: 
         test: 'Separate website review from product research. Try uier for the review portion while retaining the surveys, voting or mobile collection tools your team still needs.'
     },
     pastel: {
-        keep: 'An agent can send HTML prototypes to Pastel through its CLI or MCP, then reuse the canvas link for revisions. Pastel also documents PDFs, images, video, marketing emails and version approval.',
+        keep: 'An agent can send HTML prototypes to Pastel through its CLI or MCP, then reuse the canvas link for revisions. Create a canvas from a test email or an EML upload. Version approvals are available on every plan, including Free.',
         withUier: `Search text in sanitized PDF previews. Interactive HTML ZIP uploads run on an isolated host. ${uierHtmlGuestReview} Email review accepts EML uploads. Resync a Figma frame under the same review link, even after a rename. Existing threads keep their original version and location. Named reviewers decide on the whole version in a separate approval round.`,
         test: 'Share an EML upload with a client, then upload a revision and ask your reviewers to decide on the new version. If you also review live websites, test the installation and login there.'
     },
@@ -211,7 +211,7 @@ export function AllToolsPage() {
 
         <PageSection id="gaps" title="Where the workflows differ" wide>
             <Panel className="md:grid-cols-2">
-                <Tile title="Reproduce a sequence"><p>uier supports short screen recordings with explicit permission. Built-in capture has no audio and ends on full-page navigation. Session replay, console logs and network capture are unavailable. Marker.io and Userback document replay and diagnostics. BugHerd and Usersnap document recording.</p></Tile>
+                <Tile title="Reproduce a sequence"><p>uier supports short screen recordings with explicit permission. Built-in capture has no audio and ends on full-page navigation. Session replay, console logs and network capture are unavailable. BugHerd, Marker.io and Userback document pre-report replay and console logs on selected plans. Marker.io and Userback also document network capture. Usersnap documents screen recording and widget console and network capture.</p></Tile>
                 <Tile title="Review and approve files">
                     <p>{uierProofFormats}</p>
                     <p>Enable the formats you need per project. Email is EML upload only.</p>
