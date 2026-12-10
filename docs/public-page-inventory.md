@@ -16,8 +16,8 @@ including all 11 new routes. Canonicals, titles/descriptions, substantive new-pa
 manifest membership, 57 internal-link targets, both new official-logo assets and seven real unknown-route
 404s passed. The manifest contains 48 static pages; the sitemap additionally contains `/status`.
 These checks do not establish hosted platform/client acceptance, authenticated product behavior or
-Google indexing. Existing vendors keep their 11 November source review; Userback/ruttl and current
-uier claims keep their actual 15 November review. P1/P2 express delivery order, not measured volume.
+Google indexing. The general comparison sources were refreshed on 10 December 2026.
+P1/P2 express delivery order, not measured volume.
 
 ## Canonical routes and implementation gates
 
@@ -50,8 +50,8 @@ above and the inventory review date above; the last column records additional cl
 | `/compare/marker-io` | Evaluate capture and developer handoff differences | P1 | `KnownPageLinks.comparison('marker-io')`; comparison ledger | Dated first-party source review |
 | `/compare/usersnap` | Distinguish page review from broader product feedback | P2 | `KnownPageLinks.comparison('usersnap')`; comparison ledger | Dated first-party source review |
 | `/compare/pastel` | Compare file formats, revision feedback and version approval | P2 | `KnownPageLinks.comparison('pastel')`; comparison ledger | Dated first-party sources and deployed scope in the [comparison note](../apps/web/docs/comparison-pages.md#file-review-and-approval-scope) |
-| `/compare/userback` | Product-team diagnostics, feedback and agent workflow fit | P2 | `KnownPageLinks.comparison('userback')`; sourced ledger dated 15 November | Maintain tier-specific entitlements and dated source reviews |
-| `/compare/ruttl` | Agency visual-editing demonstrations versus anchored discussion | P2 | `KnownPageLinks.comparison('ruttl')`; sourced ledger dated 15 November | Contested free allowances remain omitted; dated source reviews |
+| `/compare/userback` | Product-team diagnostics, feedback and agent workflow fit | P2 | `KnownPageLinks.comparison('userback')`; comparison ledger | Maintain tier-specific entitlements and dated source reviews |
+| `/compare/ruttl` | Agency visual-editing demonstrations versus anchored discussion | P2 | `KnownPageLinks.comparison('ruttl')`; comparison ledger | Contested free allowances remain omitted; dated source reviews |
 | `/use-cases/client-feedback` | Evaluate a client website review round | P1 | `ClientFeedback`; use-case catalog, current review brief/access rules | Fictional scenario; preserve current access rules |
 | `/use-cases/bug-reporting` | Prepare reproducible visual bug handoff | P1 | `BugReporting`; use-case catalog, current capture/integration contracts | Explicit recording differs from automatic replay |
 | `/use-cases/user-acceptance-testing` | Plan a manual acceptance round | P2 | `UserAcceptanceTesting`; use-case catalog, project opt-in and verification rules | No automated testing or release approval |
@@ -117,9 +117,9 @@ remain real 404s. Only meaningful canonical content enters discovery; account/pr
 4. After merge, verify the deployed revision, live page, links, metadata, sitemap and image before
    marking publication done. Product/provider acceptance receipts remain independent from HTTP checks.
 5. Recheck factual claims on a relevant product/provider release and competitor claims/pricing at
-   least quarterly. The existing vendors’ 11 November review is due by **11 February 2027**; the new vendors’
-   15 November review is due by **15 February 2027**, sooner if a source or product changes. Update `checkedOn` only after a real source review; never
-   use a build time as a content date. Record the review and resulting edits in the PR/issue.
+   least quarterly. The next comparison review is due by **10 March 2027**, sooner if a source or
+   product changes. Update the comparison ledger’s `reviewed` date after a source review rather
+   than using a build time. Record the review and edits in the PR or issue.
 
 The maintainer owns the manual review handoff tracked by #311. No recurring automation is created.
 Search Console setup is not a non-brand traffic baseline or a full 28-day result. Record the actual

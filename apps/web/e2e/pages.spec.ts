@@ -30,7 +30,7 @@ test('security page publishes the reporting contact and the controls', async ({ 
     await expect(page.getByRole('heading', { level: 3, name: 'Passkey sign-in', exact: true })).toBeVisible();
     await expect(page.getByText('Each challenge works once within five minutes, in the browser that asked for it.', { exact: false })).toBeVisible();
     await expect(page.getByRole('heading', { level: 3, name: 'Checked changes', exact: true })).toBeVisible();
-    await expect(page.getByText('Production changes go through pull requests with passing checks. An approving review is not required. Selected type declarations and browser-test tools may merge automatically after three days. Other dependency and action updates wait for a maintainer to merge them. Infrastructure is applied only by CI.', { exact: true })).toBeVisible();
+    await expect(page.getByText('Production changes go through pull requests with passing checks. An approving review is not required. Renovate can merge eligible non-major dependency and action updates after required checks pass. Major upgrades require a maintainer to review and merge them. Infrastructure is applied only by CI.', { exact: true })).toBeVisible();
     await expect(page.getByRole('main').getByRole('link', { name: 'privacy policy' })).toHaveAttribute('href', '/legal/privacy-policy');
     const main = page.getByRole('main');
     await expect(main).toContainText('X-Uier-Visitor');
@@ -56,7 +56,7 @@ test('open source page links the repository, licenses and contribution guide', a
 
     // Each package shows the license its package.json declares
     const licenses = page.getByRole('region', { name: 'Licenses' });
-    for (const path of ['apps/web', 'packages/toolbar', 'packages/ui-primitives', 'packages/brand', 'infra']) {
+    for (const path of ['apps/web', 'apps/extension', 'apps/extension-firefox', 'packages/extension', 'packages/toolbar', 'packages/ui-primitives', 'packages/brand', 'infra']) {
         const license = declaredLicense(path);
         const row = licenses.getByRole('listitem').filter({ has: page.getByRole('link', { name: path, exact: true }) });
         await expect(row.getByRole('link', { name: path, exact: true })).toHaveAttribute('href', `${brand.repository}/tree/main/${path}`);
@@ -78,6 +78,7 @@ test('about identifies the operator and documents the project', async ({ page })
     await expect(page).toHaveTitle(`About uier · ${brand.name}`);
     const main = page.getByRole('main');
     await expect(main.getByRole('heading', { level: 1, name: 'About uier' })).toBeVisible();
+    await expect(main.getByRole('link', { name: 'Compare file review workflows' })).toHaveAttribute('href', '/compare/website-feedback-tools');
     await expect(main).toContainText('Aleksandar Toplek operates and funds uier from Croatia');
     await expect(main.getByRole('link', { name: 'signalco project' })).toHaveAttribute('href', brand.parent.url);
     await expect(main.getByRole('link', { name: 'contact page' })).toHaveAttribute('href', '/contact');

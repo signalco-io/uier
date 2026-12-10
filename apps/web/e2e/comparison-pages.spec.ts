@@ -4,12 +4,12 @@ import { assertAccessibility } from './accessibility';
 const proofFormats = 'Images, searchable PDFs, selected Figma frames, MP4, ProRes MOV and WebM video, uploaded EML, and interactive HTML from ZIP uploads. Guest review of HTML ZIP uploads is in preview.';
 
 const pairs = [
-    { slug: 'bugherd', name: 'BugHerd', advantage: 'Custom Kanban columns', checked: '2026-11-11', logo: '/compare/bugherd.png' },
-    { slug: 'marker-io', name: 'Marker.io', advantage: 'Scheduled monitoring', checked: '2026-11-11', logo: '/compare/marker-io.svg' },
-    { slug: 'usersnap', name: 'Usersnap', advantage: 'Surveys and voting boards', checked: '2026-11-11', logo: '/compare/usersnap.png' },
-    { slug: 'pastel', name: 'Pastel', advantage: 'Multi-format canvases', checked: '2026-11-19', logo: '/compare/pastel.png' },
-    { slug: 'userback', name: 'Userback', advantage: 'Feedback and full-session replay', checked: '2026-11-15', logo: '/compare/userback.png' },
-    { slug: 'ruttl', name: 'ruttl', advantage: 'Custom Kanban lists', checked: '2026-11-15', logo: '/compare/ruttl.png' }
+    { slug: 'bugherd', name: 'BugHerd', advantage: 'Custom Kanban columns', logo: '/compare/bugherd.png' },
+    { slug: 'marker-io', name: 'Marker.io', advantage: 'Scheduled monitoring', logo: '/compare/marker-io.svg' },
+    { slug: 'usersnap', name: 'Usersnap', advantage: 'Surveys and voting boards', logo: '/compare/usersnap.png' },
+    { slug: 'pastel', name: 'Pastel', advantage: 'Multi-format canvases', logo: '/compare/pastel.png' },
+    { slug: 'userback', name: 'Userback', advantage: 'Feedback and full-session replay', logo: '/compare/userback.png' },
+    { slug: 'ruttl', name: 'ruttl', advantage: 'Custom Kanban lists', logo: '/compare/ruttl.png' }
 ];
 
 for (const pair of pairs) {
@@ -57,7 +57,7 @@ for (const pair of pairs) {
         await expect(main.getByRole('region', { name: 'What changes if you switch' })).toContainText(`There is no built-in importer for ${pair.name}`);
         await expect(main.getByRole('region', { name: 'Sources and scope' }).getByRole('link').first()).toHaveAttribute('href', /^https:\/\/github.com\//);
         const vendorSources = main.getByRole('region', { name: 'Sources and scope' }).getByRole('heading', { name: pair.name, exact: true }).locator('..');
-        await expect(vendorSources.locator(':scope > p time')).toHaveAttribute('datetime', pair.checked);
+        await expect(vendorSources.locator(':scope > p time')).toHaveAttribute('datetime', '2026-12-10');
         await expect(vendorSources.locator('li time').first()).toHaveAttribute('datetime', '2026-11-19');
         await expect(table.getByRole('link', { name: new RegExp(`^${pair.name.replace('.', '\\.')}: source`) }).first()).toHaveAttribute('href', /^https:\/\//);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -162,6 +162,7 @@ test('the Pastel tradeoffs cover Figma revisions and separate approval decisions
     await expect(tradeoffs).toContainText('Resync a Figma frame under the same review link, even after a rename. Existing threads keep their original version and location.');
     await expect(tradeoffs).toContainText('Named reviewers decide on the whole version in a separate approval round.');
     await expect(tradeoffs).toContainText('An agent can send HTML prototypes to Pastel through its CLI or MCP, then reuse the canvas link for revisions.');
+    await expect(tradeoffs).toContainText('Create a canvas from a test email or an EML upload. Version approvals are available on every plan, including Free.');
     await expect(tradeoffs).toContainText('Search text in sanitized PDF previews. Interactive HTML ZIP uploads run on an isolated host. Guest review of HTML ZIP uploads is in preview. Email review accepts EML uploads.');
     await expect(tradeoffs).toContainText('Share an EML upload with a client');
 });

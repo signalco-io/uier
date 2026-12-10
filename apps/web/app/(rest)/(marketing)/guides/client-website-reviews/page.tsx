@@ -89,6 +89,7 @@ export default function ClientReviewGuide() {
                         { title: 'Keep one issue in a thread', icon: MessagesSquareIcon, text: 'Reply in the same thread when you need more context. Separate unrelated changes so each one can be assigned and verified.' }
                     ]} />
                 </GuideCard>
+                <StepText>To collect feedback across several pages, choose <strong>Start review session</strong> in the toolbar. Add your comments as you go, then choose <strong>Send review</strong> to release the batch. Comments saved to the session stay in uier until you send it.</StepText>
             </GuideStep>
 
             <GuideStep {...sections.triage} lead="Assign the work, set its priority and review the inbox together.">

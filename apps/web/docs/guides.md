@@ -62,6 +62,9 @@ The report template records expected/actual behavior, steps, page/environment, a
 checked evidence; it promises no replay/console/network diagnostics. The client guide's added brief
 and review-round sections retain earlier anchor ids and distinguish team practice from mandatory
 workflow or site-level approval. Examples are fictional and contain no real customer data.
+The client review guide also covers the toolbar's Start review session and Send review actions
+for collecting comments across pages before releasing the batch. Keep those actions aligned with
+[review sessions](review-sessions.md) and their visibility and delivery rules.
 
 `src/lib/guides/reviewResources.ts` owns the reusable text. `CopyableGuideText` adds only an explicit
 clipboard write to server-rendered `CodeWindow` children, never reads the clipboard, announces success

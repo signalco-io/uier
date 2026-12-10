@@ -15,13 +15,14 @@ test('the integrations index links to project services and MCP setup', async ({ 
     }
     const services = page.getByRole('region', { name: 'Choose a service' });
     const mcp = services.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Model Context Protocol (MCP)' }) });
-    await expect(mcp).toContainText('Claude Code, Codex or Cursor');
+    await expect(mcp).toContainText('Claude Code, Codex or Grok Build');
     const setup = mcp.getByRole('link', { name: 'Set up MCP' });
     await expect(setup).toHaveAttribute('href', mcpGuide.path);
     await expect(page.getByRole('link', { name: 'Explore the REST API' })).toHaveAttribute('href', '/developers/api');
     await expect(services.locator('[data-integration-logo]')).toHaveCount(5);
     await expect(services.getByRole('list', { name: 'Optional for GitHub' }).getByRole('listitem')).toHaveText(['Two-way status sync', 'Reply sync']);
-    await expect(services.getByRole('list', { name: 'Optional for Slack' }).getByRole('listitem')).toHaveText(['Reply and status summaries', 'Screenshots and recordings', 'Reply sync']);
+    await expect(services.getByRole('list', { name: 'Optional for Slack' }).getByRole('listitem')).toHaveText(['Reply and status summaries', 'Reply sync']);
+    await expect(services.getByText('Screenshot and recording uploads to Slack are currently unavailable.')).toBeVisible();
     await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Integrations', exact: true })).toHaveAttribute('href', '/integrations');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await assertAccessibility(page, '/integrations');
@@ -68,8 +69,11 @@ for (const provider of ['notion', 'github', 'linear', 'azure-devops', 'slack']) 
         await expect(qualification.getByRole('link', { name: 'Read the verification record' })).toHaveAttribute('href', `${brand.repository}/blob/main/docs/integration-activation.md`);
         if (provider === 'azure-devops')
             await expect(qualification).toContainText('real work-item delivery are still pending verification');
-        if (provider === 'slack')
+        if (provider === 'slack') {
             await expect(qualification).toContainText('has not been submitted to Slack Marketplace');
+            await expect(qualification).toContainText('Screenshot and recording uploads to Slack are currently unavailable.');
+            await expect(page.getByRole('region', { name: 'What you can configure' })).not.toContainText('Send screenshots and recordings');
+        }
         await expect(page.getByRole('region', { name: 'Access and data' }).getByText('Private feedback and the public uier showcase are excluded.')).toBeVisible();
         await expect(page.getByRole('main').getByRole('link', { name: 'privacy policy', exact: true })).toHaveAttribute('href', '/legal/privacy-policy');
         await expect(page.getByRole('main').getByRole('link', { name: 'Get help', exact: true })).toHaveAttribute('href', `mailto:${brand.contact.email}`);

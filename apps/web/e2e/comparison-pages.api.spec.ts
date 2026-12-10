@@ -49,8 +49,7 @@ test('comparison caveats and official evidence are present in crawler HTML', asy
         expect(html).toContain(text);
     for (const domain of ['bugherd.com', 'marker.io', 'usersnap.com', 'usepastel.com', 'userback.io', 'www.ruttl.com'])
         expect(html).toContain(`href="https://${domain}/`);
-    expect(/<time\b[^>]*datetime="2026-11-11"/i.test(html)).toBe(true);
-    expect(/<time\b[^>]*datetime="2026-11-15"/i.test(html)).toBe(true);
+    expect(/<time\b[^>]*datetime="2026-12-10"/i.test(html)).toBe(true);
     expect(/<time\b[^>]*datetime="2026-11-19"/i.test(html)).toBe(true);
     expect(html).toContain('href="/features/pinned-comments#preview-a-change"');
     expect(html).toContain('edit mode is unavailable in web app projects');
@@ -75,6 +74,27 @@ test('new alternatives publish their own evidence and canonical HTML', async ({ 
         expect(html).toContain(`href="${evidence}"`);
         expect(html).toContain('A fictional example, not a customer result.');
         expect(html).toContain('href="/guides/mcp"');
-        expect(/<time\b[^>]*datetime="2026-11-15"/i.test(html)).toBe(true);
+        expect(/<time\b[^>]*datetime="2026-12-10"/i.test(html)).toBe(true);
+    }
+});
+
+test('refreshed competitor claims retain their availability limits in the pair and matrix', async ({ request }) => {
+    const matrix = await (await request.get('/compare/website-feedback-tools')).text();
+    const claims = {
+        bugherd: ['Up to 20 seconds of activity leading up to a report, retained for 30 days.', 'Console logs on Premium and above', 'Network request capture remains unverified.', 'A separate beta lets selected organizations publish interactive HTML prototypes through MCP'],
+        'marker-io': ['No built-in screen recording', 'All customers can use MCP', 'pricing table marks it coming soon'],
+        usersnap: ['The pricing table lists console capture on every tier.', 'Help calls the widget recorder gated'],
+        pastel: ['sending a test email to a unique address or uploading an EML file', 'per canvas version on any plan, including Free'],
+        userback: ['The Feature Portal, including voting, is a paid Team add-on'],
+        ruttl: ['automatic browser, operating system and screen-size capture for visual bug reports']
+    };
+    for (const [slug, phrases] of Object.entries(claims)) {
+        const response = await request.get(`/compare/${slug}`);
+        expect(response.status(), slug).toBe(200);
+        const html = await response.text();
+        for (const phrase of phrases) {
+            expect(html, slug).toContain(phrase);
+            expect(matrix, slug).toContain(phrase);
+        }
     }
 });

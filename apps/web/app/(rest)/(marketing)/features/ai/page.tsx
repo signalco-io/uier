@@ -21,7 +21,7 @@ const title = 'AI for website feedback';
 
 export const metadata = publicPageMetadata(KnownPages.Ai, {
     title,
-    description: `Connect Claude Code, Codex or Cursor to your site's feedback with the access you choose. In the toolbar, AI suggests rewrites for selected text.`
+    description: `Connect Claude Code, Codex or Grok Build to your site's feedback with the access you choose. In the toolbar, AI suggests rewrites for selected text.`
 });
 
 const endpoint = `${brand.url}/api/mcp`;
@@ -80,7 +80,7 @@ const tryIt = [
 const questions: Question[] = [
     {
         question: 'Which coding tools can connect?',
-        answer: <>Claude Code signs in through your browser. Codex and Cursor use an access token from Account → Coding agents. Claude Code and Codex can also install the {brand.name} plugin, which brings the same connection. Other tools are added there once their connection has been checked. The <InlineLink href={mcpGuide}>MCP guide</InlineLink> has the details.</>
+        answer: <>Claude Code signs in through your browser. Codex and Grok Build use an access token from Account → Coding agents. Claude Code and Codex can also install the {brand.name} plugin, which brings the same connection. Other tools are added there once their connection has been checked. The <InlineLink href={mcpGuide}>MCP guide</InlineLink> has the details.</>
     },
     {
         question: `Does ${brand.name} send my feedback to an AI model?`,
@@ -111,7 +111,7 @@ export default function AiPage() {
         <main className="flex flex-col pb-16">
             <PageHeader
                 title="Hand the feedback to your coding agent"
-                lead="Connect Claude Code, Codex or Cursor to your site's feedback. Your agent reads each thread with its page, anchor and screenshot, and reports back when you approve.">
+                lead="Connect Claude Code, Codex or Grok Build to your site's feedback. Your agent reads each thread with its page, anchor and screenshot, and reports back when you approve.">
                 <div className="flex flex-wrap items-center gap-2.5">
                     <Button variant="solid" size="lg" href={KnownPages.App}>Get started</Button>
                     <Button variant="outlined" size="lg" href="#connect">Connect a coding tool</Button>
@@ -168,7 +168,7 @@ export default function AiPage() {
                     <Tile title="Codex" label="Access token">
                         <p>Create an access token in Account and add {brand.name} to <code className={code}>~/.codex/config.toml</code>. The token stays in the <code className={code}>UIER_MCP_TOKEN</code> environment variable, not in the file.</p>
                     </Tile>
-                    <Tile title="Cursor" label="Access token">
+                    <Tile title="Grok Build" label="Access token">
                         <p>Add {brand.name} to <code className={code}>.cursor/mcp.json</code> with the token from the same environment variable.</p>
                     </Tile>
                     <div className="md:col-span-2">

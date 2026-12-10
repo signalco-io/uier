@@ -248,5 +248,8 @@ test('FAQ answers open and close with the keyboard', async ({ page }) => {
     // Every answer open at once still passes the accessibility checks
     for (const question of await questions.all())
         await question.evaluate(summary => summary.parentElement?.setAttribute('open', ''));
+    const fileReview = faq.locator('details').filter({ hasText: 'Can I review files too?' });
+    await expect(fileReview).toContainText('Guest review of interactive HTML prototypes is in preview.');
+    await expect(fileReview.getByRole('link', { name: 'See how file review compares' })).toHaveAttribute('href', '/compare/website-feedback-tools');
     await expectNoAxeViolations(page);
 });

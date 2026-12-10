@@ -57,7 +57,7 @@ test('a person grants selected feedback access, connects a compatible client, an
     expect(await readFile((await download.path())!, 'utf8')).toBe(skillText);
     await skill.getByText('View and copy SKILL.md', { exact: true }).click();
     const endpoint = new URL('/api/mcp', baseURL).toString();
-    for (const clientName of ['Claude Code', 'Codex', 'Cursor']) {
+    for (const clientName of ['Claude Code', 'Codex', 'Grok Build']) {
         await section.getByRole('tab', { name: clientName, exact: true }).click();
         const panel = section.getByRole('tabpanel', { name: clientName, exact: true });
         await expect(panel).toContainText(endpoint);
@@ -90,7 +90,7 @@ test('a person grants selected feedback access, connects a compatible client, an
             await page.emulateMedia({ colorScheme: theme });
             await expect(page.locator('html')).toHaveClass(new RegExp(`\\b${theme}\\b`));
             await page.waitForFunction(() => document.getAnimations().every(animation => animation.playState !== 'running'));
-            for (const clientName of ['Codex', 'Claude Code', 'Cursor']) {
+            for (const clientName of ['Codex', 'Claude Code', 'Grok Build']) {
                 await section.getByRole('tab', { name: clientName, exact: true }).click();
                 await expectNoAxeViolations(page);
             }

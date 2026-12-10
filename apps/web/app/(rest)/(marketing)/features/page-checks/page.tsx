@@ -121,7 +121,7 @@ const tryIt = [
 const questions: Question[] = [
     {
         question: 'Does it send my page anywhere?',
-        answer: <>The checks run in your browser. A project member&rsquo;s review saves a summary of each page to the project, with counts and results, not the page&rsquo;s content. AI suggestions in the SEO panel send the start of the page&rsquo;s main text, its title and its meta description to Anthropic, and only when you ask for them. The <InlineLink href={KnownPages.LegalPrivacyPolicy}>privacy policy</InlineLink> has the details.</>
+        answer: <>The checks run in your browser. A project member&rsquo;s review saves a summary of each page to the project, with counts and results, not the page&rsquo;s content. AI suggestions in the SEO panel send the start of the page&rsquo;s main text, its title and its meta description to Anthropic, and only when you ask for them. If you request a TLS check, your browser sends only the public hostname to an external checker. The <InlineLink href={KnownPages.LegalPrivacyPolicy}>privacy policy</InlineLink> has the details.</>
     },
     {
         question: 'Do the visitors of my site run the checks?',
@@ -206,8 +206,9 @@ export default function PageChecksPage() {
                 <CheckList items={[
                     'Page security: HTTPS, declared HTTP resources and form targets, cross-origin scripts without integrity declarations, optional browser-exposed cookie flags and recorded source-map requests.',
                     'Response headers: explicitly request this page without cookies to inspect CSP, HSTS, X-Content-Type-Options, frame protection and Referrer-Policy. The anonymous response may differ from the page you loaded.',
+                    'TLS and certificates: press Check TLS and certificates on a page with an eligible public hostname to see observed TLS versions, key exchange and certificate details. The external checker receives only the hostname. Results stay in the panel.',
                     'Consent: cookie and storage names, known consent-platform markers, and a 15-second observation you start before choosing consent. Cookie and storage values are not included in findings.',
-                    'Unknowns stay visible. HttpOnly cookies, third-party storage, TLS details and server vulnerabilities are not inspected. Sensitive files are not probed. Findings do not certify security or legal compliance.',
+                    'Unknowns stay visible. HttpOnly cookies, third-party storage and server vulnerabilities are not inspected. Sensitive files are not probed. Findings do not certify security or legal compliance.',
                     'These reports stay in the browser and do not enter the app’s site-wide summary. You can explicitly post a finding as a comment.'
                 ]} />
             </PageSection>

@@ -55,7 +55,7 @@ delete the `headers` key, or remove the server with `claude mcp remove uier` and
 
 ## Other clients
 
-Claude (web, desktop and mobile), Codex, Cursor and VS Code are not offered with OAuth yet. Each one is
+Claude (web, desktop and mobile), Codex, Grok Build and VS Code are not offered with OAuth yet. Each one is
 offered after its sign-in passes a live check against a deployed endpoint: discovery, consent, the
 return to the client, a refresh after an hour, and revocation. Until then, use an
 [access token](#access-tokens) where the client supports request headers. uier does not block other
@@ -214,7 +214,7 @@ Keep the reference literal. Do not use a shell-expanded bearer header with `clau
 the expanded secret in settings. Approve the project server when Claude Code asks. This header turns
 Claude Code's OAuth off for the entry; use one or the other.
 
-**Cursor** — `.cursor/mcp.json`. [Official config interpolation](https://cursor.com/docs/mcp#config-interpolation):
+**Grok Build (formerly Cursor)** uses `.cursor/mcp.json`. See [the configuration reference](https://docs.grok.com/build/agents-window/mcp#config-interpolation).
 
 ```json
 {

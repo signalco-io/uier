@@ -17,7 +17,9 @@ test('MCP setup uses the same offered configurations as Account without embeddin
     await expect(page.getByLabel('Codex plugin commands')).toHaveText(mcpPluginCommands.codex);
     await expect(page.getByRole('region', { name: 'Read one thread', exact: true })).toContainText('Do not reply, assign or change its status.');
     await expect(page.getByRole('main')).toContainText('Installing a plugin starts no monitor');
-    await expect(page.getByRole('main')).toContainText('Codex and Cursor use access tokens');
+    await expect(page.getByRole('main')).toContainText('Codex and Grok Build use access tokens');
+    await expect(page.getByRole('link', { name: 'Grok Build configuration reference' }))
+        .toHaveAttribute('href', 'https://docs.grok.com/build/agents-window/mcp#config-interpolation');
     await expect(page.getByRole('region', { name: 'Display a thread card', exact: true })).toContainText('Refreshing does not approve writes or start monitoring');
     await expect(page.getByRole('region', { name: 'Revoke access', exact: true })).toContainText('cannot erase copies');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

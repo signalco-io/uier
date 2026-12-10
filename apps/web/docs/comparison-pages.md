@@ -10,9 +10,9 @@ official sources. Unknown slugs return 404.
 unsupported or unverified, with a detail and source per documented competitor capability. Its
 `reviewed` records a date and its readable label per product, printed beside that product's source
 list. It is the actual source-review date, not a build date or the date another vendor was added.
-BugHerd, Marker.io and Usersnap were checked on 11 November 2026. The review dates are
-15 November 2026 for uier, Userback and ruttl and 19 November 2026 for Pastel. Update a product's date only after reviewing
-its sources. These pages are written by uier and say they compare
+The general sources for all seven products were checked on 10 December 2026. The 19 November dates
+on individual editing and uier proofing sources record those focused reviews. Update dates after
+reviewing the relevant sources. These pages are written by uier and say they compare
 documented capabilities rather than a hands-on benchmark: that note sits in each page's "Sources
 and scope" section, not under the hero actions, and the `/compare` hub (no sources section) does not
 repeat it. Do not infer missing competitor
@@ -24,8 +24,11 @@ Pastel's [HTML upload guide](https://help.usepastel.com/en/articles/17629923-get
 documents single files and folders or ZIPs with bundled assets. An agent can upload a revision to the same
 canvas using the CLI or MCP. The [MCP reference](https://help.usepastel.com/en/articles/16399713-connect-your-ai-agent-to-pastel-mcp-server)
 documents its permissions and comment tools. The ledger distinguishes an uploaded prototype from a live website URL.
+The [Pastel FAQ](https://usepastel.com/faq) documents test-email delivery and EML uploads.
 
-uier’s integration summary covers its five project destinations, MCP access for coding tools and the project-scoped REST API for custom integrations. The hub, overview and each pair link the public REST reference.
+uier’s integration summary covers its project destinations, the pending hosted Azure DevOps delivery
+check, MCP access for coding tools and the project-scoped REST API for custom integrations. The hub,
+overview and each pair link the public REST reference.
 
 uier's claims follow the shipped feature pages, `docs/review-workflow.md`, the reproduction
 allowlist and screenshot/recording policies. Short screen recordings have explicit browser,
@@ -35,7 +38,9 @@ Keep the limits on replay, console/network capture, surveys, task due dates and 
 approval visible. Up to 30 workspace statuses, with project overrides, refine the four workflow categories
 Open, In progress, Ready to verify and Done. Archive preserves workflow status. Guest actions retain their category permissions. Project search covers the authorized scope with paged results;
 the former 1,000-recent-thread cap does not apply. Bulk operations still affect at most 50 shown
-threads. In-browser checks cover the reviewed page. No competitor-history importer is provided.
+threads. In-browser checks cover the reviewed page. The manual
+[TLS check](../../../packages/toolbar/docs/page-checks-security.md#tls-and-certificates)
+has separate public-hostname eligibility. No competitor-history importer is provided.
 Change these entries with the product.
 
 ## File review and approval scope
@@ -74,9 +79,9 @@ for the workflows the comparisons describe. Remove the HTML guest review preview
 the signed guest journey passes in production.
 
 The approval row points to official sources that distinguish actual decisions from version history
-and task status. BugHerd documents asset versions in beta. Marker.io documents an issue review status.
+and task status. BugHerd documents design versions across plans. Marker.io documents an issue review status.
 ruttl documents page and image approval. Those sources do not establish per-version file decisions.
-Pastel documents decisions tied to individual canvas versions.
+Pastel documents decisions tied to individual canvas versions on all plans.
 
 ## Website editing and capture scope
 
@@ -121,26 +126,38 @@ The new pages include distinct fictional examples, link client feedback, bug rep
 acceptance review, and every pair links the public MCP setup guide. MCP is not exclusive to uier,
 and connecting a client does not automatically change code or establish human approval.
 
-## Userback and ruttl source review
+## Competitor source review
 
-The 15 November 2026 review used the official product, help, integration, MCP and pricing URLs in
+The 10 December 2026 review used the official product, help, integration, MCP and pricing URLs in
 each product's `sources`. This is documented capability research, not authenticated acceptance of a
 competitor account or a performance benchmark.
 
+- BugHerd documents up to 20 seconds of pre-report replay, 30 days of retention, and console logs
+  for Premium and higher plans. Network request capture remains unverified. Keep general MCP
+  availability and released design versions distinct from the interactive HTML prototype beta.
+- Marker.io documents account-free guest widget reporting and project access for extension users.
+  Its guide and pricing FAQ describe broken-link detection as available, while the pricing table
+  says coming soon. Dedicated SEO and GEO checks are still announced. Its optional issue review
+  status is a handoff, with named reviewer decisions unverified.
+- Usersnap lists console capture on every published tier. Help calls the widget recorder gated
+  and directs customers to support. Keep both statements and the widget's capture limits visible.
 - Userback distinguishes video feedback, widget-enabled feedback replay and the separate full-session
   replay offering. Plans bundle sites and seats; the free tier's seven-day feedback availability is
   stated. The pricing source places MCP from Team, and diagnostics, feedback replay, surveys and
-  project-management integrations from Business. Its MCP reference documents OAuth, existing workspace
+  project-management integrations from Business. The Feature Portal is a paid Team add-on and
+  included on Business and higher plans. Its MCP reference documents OAuth, existing workspace
   permissions and explicit read/comment/assignment/workflow tools. Keep plan claims tied to the pricing
   source, with no copied currency amount or assumption that all destinations sync every field.
 - ruttl documents URL-based site reviews and guest links separately from script-installed web-app
-  review. Its product pages also cover image/PDF feedback and task organization. Its MCP page documents
-  reading/resolving feedback and client setup.
+  review. Its visual bug-report guide documents screenshots and automatic browser, operating system
+  and screen-size capture for that workflow. Website project recording is documented, with current
+  browser, audio and duration limits unverified. Its product pages also cover image/PDF feedback and
+  task organization. Its MCP page documents reading/resolving feedback and client setup.
   Accessibility/SEO entries are marked coming soon, so the ledger does not count them as available.
   Pricing cards and the detailed table disagree on some free user/guest allowances; the copy states
   that conflict and links the current source instead of choosing an unsupported exact entitlement.
-- Silence in checked sources stays unverified, including browser/OS metadata capture and several
-  capture/approval capabilities. Do not infer absence or promise private-site compatibility from a
+- Silence in checked sources stays unverified, including several capture and approval capabilities.
+  Do not infer absence or promise private-site compatibility from a
   generic live-site claim. Test the chosen installation and login flow before recommending a switch.
 
 `e2e/comparison-pages.spec.ts` covers disclosure interactions, sources, honest gaps, navigation,

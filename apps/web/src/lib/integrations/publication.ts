@@ -6,6 +6,7 @@ import type { IntegrationProviderId } from './model';
 export const integrationEvidenceUrl = `${brand.repository}/blob/main/docs/integration-activation.md`;
 export const integrationPublicationUrl = `${brand.repository}/blob/main/docs/integration-publication.md`;
 export const replySyncQualification = 'Hosted verification of imported replies, edits and deletions is still pending. Reply sync stays off until a project admin enables it; Notion needs comment capabilities and Slack requires a separate reply-access reconnect.';
+export const slackFileSharingAvailability = 'Screenshot and recording uploads to Slack are currently unavailable.';
 
 type Publication = { recordedOn: string; recordedLabel: string; installation: string; verification: string };
 

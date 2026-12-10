@@ -87,12 +87,15 @@ Its rewrite list and privacy answer also describe admin-saved workspace style gu
 additions/replacements ([settings pattern](project-settings.md#workspace-defaults-and-project-settings)).
 The settings remain private to admins; the reviewer still supplies their own optional instruction.
 
-`/features/page-checks` covers the toolbar's Accessibility and SEO panels and the app's Page checks view. Its
+`/features/page-checks` covers the toolbar's Accessibility, SEO and Security and compliance panels and the app's Page checks view. Its
 claims come from [the panels' notes](../../../packages/toolbar/docs/page-checks.md) and the `page-checks-*.md`
 notes beside them (the background checks and their bounds: 1,500 elements, `Save-Data`; To review; Not an issue;
 Comment on all; Reported as; the re-check in a thread; each section's checks), the panels' labels in
 `packages/toolbar/src/components/checks`, [the view](page-checks.md) (members' reviews only, 200 pages, 90 days,
-Across pages) and the privacy policy's "Page suggestions" for what reaches Anthropic. Change it with them. It says
+Across pages) and the privacy policy's "Page suggestions" for what reaches Anthropic. The on-demand TLS and
+certificate check sends an eligible public hostname to the external checker. Its results stay in the panel, outside
+site summaries and comment actions. See the [security panel's notes](../../../packages/toolbar/docs/page-checks-security.md#tls-and-certificates).
+Change the page with those sources. It says
 what the checks cannot do (automated checks find only some issues, Core Web Vitals are this browser's, frames are
 not audited) and that a check never changes a thread's status. Its pictures (the cover `ChecksCover`,
 `SeoSceneSpecimen`, `PageChecksTableSpecimen` in `ChecksSpecimens.tsx`) reuse the panel parts the landing's tile

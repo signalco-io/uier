@@ -101,7 +101,7 @@ function ClientSetup({ endpoint }: { endpoint: string }) {
                 <Tabs defaultValue={clients[0]!.id} className="gap-4">
                     <TabsList aria-label={t("Coding client")} variant="line" className="h-auto! max-w-full flex-wrap">
                         {clients.map(client => <TabsTrigger key={client.id} value={client.id} className="min-h-11">
-                            <AgentMark kind={inferAgentKind(client.name)} />
+                            <AgentMark kind={inferAgentKind(client.id)} />
                             {client.name}
                         </TabsTrigger>)}
                     </TabsList>

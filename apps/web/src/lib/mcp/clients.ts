@@ -20,7 +20,7 @@ export function mcpClientConfigurations(endpoint: string): McpClientSetup[] {
             command: `claude mcp add --transport http uier ${endpoint}` },
         { id: 'codex', name: 'Codex', auth: 'token', location: '~/.codex/config.toml', docs: 'https://learn.chatgpt.com/docs/extend/mcp#streamable-http-servers',
             configuration: `[mcp_servers.uier]\nurl = "${endpoint}"\nbearer_token_env_var = "UIER_MCP_TOKEN"` },
-        { id: 'cursor', name: 'Cursor', auth: 'token', location: '.cursor/mcp.json', docs: 'https://cursor.com/docs/mcp#config-interpolation',
+        { id: 'cursor', name: 'Grok Build', auth: 'token', location: '.cursor/mcp.json', docs: 'https://docs.grok.com/build/agents-window/mcp#config-interpolation',
             configuration: JSON.stringify({ mcpServers: { uier: remote('Bearer ${env:UIER_MCP_TOKEN}') } }, null, 2) }
     ];
 }

@@ -17,7 +17,7 @@ export default function McpServer() {
         </PageSection>
         <PageSection id="connect" title="Connect and read a thread" lead={<>The Streamable HTTP endpoint is <code className="break-all font-mono text-sm">{brand.url}{mcpEndpoint}</code>.</>}>
             <NumberedList items={[
-                <>Follow the <InlineLink href={KnownPages.McpGuide}>setup guide</InlineLink> for Claude Code, Codex or Cursor. Authorize the project and the read permission you need. Use <code>feedback:read</code> for website feedback or <code>proofs:read</code> for file feedback.</>,
+                <>Follow the <InlineLink href={KnownPages.McpGuide}>setup guide</InlineLink> for Claude Code, Codex or Grok Build. Authorize the project and the read permission you need. Use <code>feedback:read</code> for website feedback or <code>proofs:read</code> for file feedback.</>,
                 <>List the available tools with <code>tools/list</code> after connecting. Call <code>list_projects</code> to find the project and check access.</>,
                 <>For a website, call <code>list_feedback</code> and <code>get_feedback</code> with the returned IDs. For a file, use <code>list_proof_files</code> and <code>list_proof_threads</code> to select the file and thread.</>
             ]} />

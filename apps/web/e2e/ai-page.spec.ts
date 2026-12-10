@@ -27,7 +27,7 @@ test('the AI page explains the coding tool connection and rewrite suggestions', 
     await expect(page).toHaveURL(/#connect$/);
     const connect = page.getByRole('region', { name: 'Connect your coding tool', exact: true });
     await expect(connect).toContainText(`claude mcp add --transport http ${brand.name} ${brand.url}/api/mcp`);
-    for (const tool of ['Claude Code', 'Codex', 'Cursor'])
+    for (const tool of ['Claude Code', 'Codex', 'Grok Build'])
         await expect(connect.getByRole('heading', { name: tool, exact: true })).toBeVisible();
 
     const operations = page.getByRole('table', { name: 'Operations a coding tool connection can have and what each allows' });
