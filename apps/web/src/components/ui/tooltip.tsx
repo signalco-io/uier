@@ -41,7 +41,7 @@ function TooltipContent({
       {...props}
     >
       {children}
-      <TooltipPrimitive.TooltipArrow className="size-2.5 rotate-45 rounded-[2px] bg-foreground" />
+      <TooltipPrimitive.TooltipArrow className="absolute size-2.5 rotate-45 rounded-[2px] bg-foreground data-[side=bottom]:-top-1 data-[side=left]:-right-1 data-[side=right]:-left-1 data-[side=top]:-bottom-1" />
     </TooltipPrimitive.TooltipContent>
   )
 }

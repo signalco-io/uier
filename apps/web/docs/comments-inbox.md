@@ -80,8 +80,8 @@ mutations and accessibility scans; individual assertions retain their usual time
   width ([uier #363](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fuier00000002&comment=comment_bqLvicXdinxKaoz_A8cT0)): it stays put while the board scrolls under it. My work's header takes its columns' width
   (`--board-width`, up to `page-wide`). The
   project header (its mark, name, access label and Settings) takes the same width as the filters' header,
-  in the list and on the board (uier #168: the filters' header carries `data-header-wide`, and the project layout widens
-  its `PageHeader` from it with `group-has-*`, so settings and the install guide keep the reading width). The count line
+  in the list and on the board (uier #168; since uier #521 the project layout's header is that width on every tab, see
+  [app shell](app-shell.md)). The count line
   under the filters (in the search row where there is room, uier #300) takes that width too (uier #187: `TriageSelection`'s `lineClassName`, the header's width classes);
   the selection bar and the empty states stay in the reading column. An empty column's line ("Nothing open.", "Drop here." while
   dragging, `data-empty-column`) fills the room below the column's name and sits in its middle. A card opens its thread in a sheet over the board; the sheet scrolls the thread, which keeps its full height there (`shrink-0`: the card clips, so as the sheet's flex item it would shrink to the sheet and hide everything below the fold, [uier #201](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fuier00000002&comment=comment_UlwxhOaVoQ87SKArMx3B-); `e2e/comment-board.spec.ts` scrolls a long thread on a short window). Switching List/Board

@@ -74,7 +74,7 @@ export function ProjectTabs({ projectId, publicId = projectId, hasSites = true, 
         // decides whether Settings shows its label (`ProjectSettingsButton`). It sticks under the top bar while the page
         // scrolls (uier #413): below lg the window scrolls under the 3rem bar, from lg the panel scrolls under its own; its
         // background runs to the panel's edges like the line, so nothing shows through. As wide as the header above it.
-        <div ref={rowRef} data-sticky-tabs="" data-tab-indicator={indicator ? '' : undefined} className="[&[data-tab-indicator]_[aria-current=page]]:border-b-transparent @container/project-tabs sticky top-12 z-10 bg-background shadow-[0_0_0_100vmax_hsl(var(--background))] [clip-path:inset(0_-100vmax)] lg:top-0 group-has-[[data-header-wide]]/project:page-wide flex items-center justify-between gap-4 before:absolute before:inset-x-0 before:bottom-0 before:h-px before:bg-border before:shadow-[0_0_0_100vmax_hsl(var(--border))] before:[clip-path:inset(0_-100vmax)]">
+        <div ref={rowRef} data-sticky-tabs="" data-tab-indicator={indicator ? '' : undefined} className="[&[data-tab-indicator]_[aria-current=page]]:border-b-transparent @container/project-tabs sticky top-12 z-10 bg-background shadow-[0_0_0_100vmax_hsl(var(--background))] [clip-path:inset(0_-100vmax)] lg:top-0 page-wide flex items-center justify-between gap-4 before:absolute before:inset-x-0 before:bottom-0 before:h-px before:bg-border before:shadow-[0_0_0_100vmax_hsl(var(--border))] before:[clip-path:inset(0_-100vmax)]">
             <LinkTabs
                 label={t("Project")}
                 className="relative min-w-0 flex-1"

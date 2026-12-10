@@ -10,8 +10,8 @@ import { useShellInfo } from '../shell/ShellInfo';
 import { ProjectMark } from './ProjectMark';
 import { isInstallPage, ProjectTabs } from './ProjectTabs';
 
-/** The loaded header's width rule: as wide as the comments or the page checks under it (`data-header-wide`), else the reading width */
-const headerClassName = 'min-w-0 pb-4 group-has-[[data-header-wide]]/project:page-wide';
+/** The loaded header's classes; it is as wide as the project area (`page-wide` on every tab, uier #521) */
+const headerClassName = 'min-w-0 pb-4 page-wide';
 
 /**
  * The project's header while its layout loads: its favicon and name at once, since the sidebar beside it already

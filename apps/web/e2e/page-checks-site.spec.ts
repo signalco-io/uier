@@ -226,6 +226,19 @@ test('on a wide window the view and the project header take the width, like the 
     expect(mark.left).toBeCloseTo(view.left, 0);
     expect(settings.right).toBeCloseTo(view.right, 0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1674);
+
+    // Every other tab keeps the same header, and Files is as wide as Page checks (uier #521)
+    for (const tab of ['files', 'settings', 'install']) {
+        await page.goto(`/app/projects/${project}/${tab}`);
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        expect((await box(page.getByRole('heading', { level: 1 }).locator('xpath=../../*[1]'))).left).toBeCloseTo(view.left, 0);
+        expect((await box(page.getByRole('main').getByLabel('Settings', { exact: true }))).right).toBeCloseTo(view.right, 0);
+        if (tab === 'files') {
+            const files = await box(page.getByRole('region', { name: 'Files', exact: true }));
+            expect(files.left).toBeCloseTo(view.left, 0);
+            expect(files.right).toBeCloseTo(view.right, 0);
+        }
+    }
 });
 
 
