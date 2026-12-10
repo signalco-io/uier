@@ -142,7 +142,8 @@ export const fr: Messages = {
         signedInAs: (name: string) => `Connecté en tant que ${name}`,
         member: 'Vous êtes connecté à uier. Vos commentaires affichent le nom de votre compte.',
         guest: 'Vous commentez en tant qu’invité. Ce nom reste dans ce navigateur jusqu’à votre déconnexion.',
-        newGuest: 'Vous n’avez pas encore commenté. Votre premier commentaire ou votre première réponse vous donne un nom d’invité.'
+        newGuest: 'Vous n’avez pas encore commenté. Votre premier commentaire ou votre première réponse vous donne un nom d’invité.',
+        signInHint: 'Membre de ce projet ? Connectez-vous pour commenter avec votre compte uier.'
     },
     options: {
         label: 'Options',

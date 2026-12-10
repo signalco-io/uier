@@ -8,8 +8,9 @@ import { Stack } from '@uier/ui-primitives/Stack';
 import { Row } from '@uier/ui-primitives/Row';
 import { Avatar } from '@uier/ui-primitives/Avatar';
 import { Typography } from '@uier/ui-primitives/Typography';
+import { Button } from '@uier/ui-primitives/Button';
 import { cx } from '@uier/ui-primitives/cx';
-import { UserCircle } from '@uier/ui-icons';
+import { LogIn, UserCircle } from '@uier/ui-icons';
 import { useVisitor } from '../hooks/useVisitor';
 import { CommentsBootstrapperContext } from './CommentsBootstrapperContext';
 import { useInkContainer } from './InkScope';
@@ -17,10 +18,12 @@ import { avatarText } from './CommentThreadItem';
 import { floatingShadowClassName } from './@types/Comments';
 import { toolbarSurface } from '../toolbarReview';
 import { useMessages } from '../i18n';
+import { useProjectViewer } from '../project/ProjectGate';
 
 /** Who the visitor comments as: the profile's popover, and the top of Options when the pill has no room for Profile */
 export function ProfileSummary({ className }: { className?: string }) {
     const { query } = useVisitor();
+    const { signIn } = useProjectViewer();
     const t = useMessages();
     const name = query.data?.name;
     return (
@@ -38,6 +41,10 @@ export function ProfileSummary({ className }: { className?: string }) {
                         ? t.profile.guest
                         : t.profile.newGuest}
             </Typography>
+            {/* A project open to anyone with the link: someone with an account can comment as themselves */}
+            {signIn && !query.data?.member && (
+                <Typography level="body2" className="text-secondary-foreground">{t.profile.signInHint}</Typography>
+            )}
         </Stack>
     );
 }
@@ -48,6 +55,7 @@ export function ToolbarProfile() {
     // Dark like the pill it opens from
     const container = useInkContainer() ?? rootElement;
     const { query } = useVisitor();
+    const { signIn } = useProjectViewer();
     const t = useMessages();
     const name = query.data?.name;
     const signedIn = Boolean(query.data?.member && name);
@@ -72,6 +80,11 @@ export function ToolbarProfile() {
                 </IconButton>
             )}>
             <ProfileSummary />
+            {signIn && !query.data?.member && (
+                <Button variant="outlined" size="sm" fullWidth startDecorator={<LogIn size={16} />} className="mt-3" onClick={signIn}>
+                    {t.common.signIn}
+                </Button>
+            )}
         </Popper></>
     );
 }

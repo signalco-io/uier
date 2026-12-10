@@ -143,7 +143,8 @@ export const it: Messages = {
         signedInAs: (name: string) => `Accesso effettuato come ${name}`,
         member: 'Hai effettuato l’accesso a uier. I tuoi commenti mostrano il nome del tuo account.',
         guest: 'Commenti come ospite. Il nome resta in questo browser finché non esci.',
-        newGuest: 'Non hai ancora commentato. Il tuo primo commento o risposta ti dà un nome da ospite.'
+        newGuest: 'Non hai ancora commentato. Il tuo primo commento o risposta ti dà un nome da ospite.',
+        signInHint: 'Fai parte di questo progetto? Accedi per commentare con il tuo account uier.'
     },
     options: {
         label: 'Opzioni',

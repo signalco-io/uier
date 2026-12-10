@@ -38,6 +38,13 @@ inbox's state stay. Collapsing also ends canvas mode ([canvas mode](canvas-mode.
 
 - Profile: the guest's or the account's name. Signed in, its button shows the account's initial, like the
   app's avatar.
+- A guest on a project open to anyone with the link gets **Sign in** in Profile (with "Member of this project? Sign
+  in to comment with your uier account.") and in Options, above Sign out
+  ([uier #519](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects&comment=comment_dnsLeQlFxsaXID4-J2K9W)).
+  It is the gate's own sign-in (`ProjectViewer.signIn`): the project's review link on uier, then back to the same
+  page signed in, as with the notices ([sign-in](account-switching.md)). Only in project mode, never for a member;
+  guests who don't sign in keep commenting as before. An account that is not a member reaches the app's "This
+  review link is unavailable" page, with Use another account.
 - Options:
   - Keyboard shortcuts, where a keyboard is likely (and always while they are off): the switch that turns them
     off and their list, also on `?` ([keyboard](keyboard.md)).
@@ -90,3 +97,4 @@ with `reason: "too_fast" | "page_full"`, ...). A member's limit adds **View usag
 mobile): Resume draft.
 
 `review.spec.ts` checks the complete narrow-screen Options action list, including Security and compliance.
+`project-review.spec.ts` (guest mode): a guest's Sign in in Profile and Options, and the round trip back signed in.

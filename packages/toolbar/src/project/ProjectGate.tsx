@@ -91,6 +91,8 @@ export type ProjectViewer = {
     pageState: PageStatePolicy;
     /** Guests tag their comments with a name; members comment under their account name */
     needsName: boolean;
+    /** A guest who has an account signs in through the project's review link and comes back to this page */
+    signIn?: () => void;
 };
 
 export const ProjectViewerContext = createContext<ProjectViewer>({ needsName: false, pageState: defaultPageStatePolicy });
@@ -235,7 +237,9 @@ function ProjectEnvironmentProvider({ info, children }: PropsWithChildren<{ info
         verificationEnabled: info.project.verificationEnabled === true, access: info.project.access, brief: info.project.brief, feedbackTypes: info.project.feedbackTypes,
         isMember: info.viewer.kind === 'member', draftScope: info.viewer.draftScope,
         reviewSessionsAvailable: info.reviewSessionsAvailable, reviewSession: info.reviewSession,
-        needsName: info.viewer.kind !== 'member', pageState: info.project.pageState ?? defaultPageStatePolicy,
+        needsName: info.viewer.kind !== 'member',
+        signIn: info.viewer.kind === 'member' || !info.signInUrl ? undefined : () => signIn(info.signInUrl, info.project.pageState),
+        pageState: info.project.pageState ?? defaultPageStatePolicy,
         currentEnvironment, environment, environmentLabel: current?.label, environmentOptions: options, setEnvironment,
         environments: info.project.environments
     }}>{children}</ProjectViewerContext.Provider>;

@@ -47,7 +47,7 @@ export function readReviewLink(url: URL): ReviewLink | null {
 
 function readSavedSession(): ReviewLink | null {
     try {
-        const saved = window.sessionStorage.getItem(reviewSessionStorageKey);
+        const saved = sessionStorage.getItem(reviewSessionStorageKey);
         if (!saved) {
             return null;
         }
@@ -65,7 +65,7 @@ function readSavedSession(): ReviewLink | null {
 
 function saveSession(session: ReviewLink) {
     try {
-        window.sessionStorage.setItem(reviewSessionStorageKey, JSON.stringify(session));
+        sessionStorage.setItem(reviewSessionStorageKey, JSON.stringify(session));
     } catch {
         // Not remembered: the review ends when the reviewer leaves this page
     }
@@ -80,7 +80,7 @@ export function startBackgroundReview(projectCode: string): ReviewLink | null {
 }
 
 export function backgroundReviewExited() {
-    try { return Boolean(window.sessionStorage.getItem(reviewExitedKey)); } catch { return false; }
+    try { return Boolean(sessionStorage.getItem(reviewExitedKey)); } catch { return false; }
 }
 
 /**
@@ -88,9 +88,9 @@ export function backgroundReviewExited() {
  * this tab. `null` when the page is not being reviewed.
  */
 export function resolveReviewSession(): ReviewLink | null {
-    const fromLink = readReviewLink(new URL(window.location.href));
+    const fromLink = readReviewLink(new URL(location.href));
     if (fromLink) {
-        try { window.sessionStorage.removeItem(reviewExitedKey); } catch { /* Page only. */ }
+        try { sessionStorage.removeItem(reviewExitedKey); } catch { /* Page only. */ }
         saveSession(fromLink);
         return fromLink;
     }
@@ -101,17 +101,17 @@ export function resolveReviewSession(): ReviewLink | null {
 /** Ends the review in this tab and removes the review link parameters from the address */
 export function endReviewSession() {
     try {
-        window.sessionStorage.removeItem(reviewSessionStorageKey);
-        window.sessionStorage.setItem(reviewExitedKey, '1');
+        sessionStorage.removeItem(reviewSessionStorageKey);
+        sessionStorage.setItem(reviewExitedKey, '1');
     } catch {
         // Nothing was remembered
     }
 
-    const url = new URL(window.location.href);
+    const url = new URL(location.href);
     if (url.searchParams.has(reviewParamKey) || url.searchParams.has(toolbarCodeParamKey)) {
         url.searchParams.delete(reviewParamKey);
         url.searchParams.delete(toolbarCodeParamKey);
-        window.history.replaceState(window.history.state, '', url.toString());
+        history.replaceState(history.state, '', url);
     }
 }
 
@@ -128,7 +128,7 @@ export const commentLinkParamKey = 'uier-comment';
  */
 export function commentLink(comment: { id: string; path: string; sourcePath?: string; source?: { origin?: string; available: boolean } }, review: ReviewLink | null | undefined) {
     if (comment.source && !comment.source.available) return undefined;
-    const origin = comment.source?.origin ?? window.location.origin;
+    const origin = comment.source?.origin ?? location.origin;
     const parsed = new URL(origin);
     if (!['http:', 'https:'].includes(parsed.protocol) || parsed.origin !== origin) return undefined;
     const url = new URL(storedSourcePath(storedPagePath(comment.path, 1), comment.sourcePath), origin);
@@ -176,13 +176,13 @@ export function environmentLink(origin: string, review: ReviewLink | null | unde
 
 /** The comment the page was opened for (`?uier-comment=`); the parameter is removed from the address */
 export function takeLinkedCommentId() {
-    const url = new URL(window.location.href);
+    const url = new URL(location.href);
     const id = url.searchParams.get(commentLinkParamKey);
     if (id === null) {
         return undefined;
     }
 
     url.searchParams.delete(commentLinkParamKey);
-    window.history.replaceState(window.history.state, '', url.toString());
+    history.replaceState(history.state, '', url);
     return /^[A-Za-z0-9_.:-]{1,128}$/.test(id) ? id : undefined;
 }

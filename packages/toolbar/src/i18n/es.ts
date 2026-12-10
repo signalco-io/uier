@@ -143,7 +143,8 @@ export const es: Messages = {
         signedInAs: (name: string) => `Sesión iniciada como ${name}`,
         member: 'Has iniciado sesión en uier. Tus comentarios muestran el nombre de tu cuenta.',
         guest: 'Comentas como invitado. El nombre se queda en este navegador hasta que cierres sesión.',
-        newGuest: 'Aún no has comentado. Tu primer comentario o respuesta te da un nombre de invitado.'
+        newGuest: 'Aún no has comentado. Tu primer comentario o respuesta te da un nombre de invitado.',
+        signInHint: '¿Eres miembro de este proyecto? Inicia sesión para comentar con tu cuenta de uier.'
     },
     options: {
         label: 'Opciones',

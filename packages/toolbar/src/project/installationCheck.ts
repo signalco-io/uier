@@ -2,6 +2,7 @@ import { toolbarConfig } from '../config';
 import { runtimeContext } from '../runtimeContext';
 import { apiRequest, CommentsApiError } from '../hooks/api';
 import { reviewVerification } from './verification';
+import { takeUrlParam } from './projectSession';
 
 type Report = { stage: 'loaded' | 'api' | 'ready' | 'failed'; code?: string };
 const param = 'uier-check';
@@ -22,12 +23,8 @@ function report(next: Report) {
 
 /** Only explicit checks emit public diagnostics. Tokens, reviewer identity and page URLs never leave the page. */
 export function startInstallationCheck() {
-    const url = new URL(location.href);
-    const value = url.searchParams.get(param);
-    if (value === null) return;
-    url.searchParams.delete(param);
-    history.replaceState(history.state, '', url);
-    if (!/^[a-f0-9-]{36}$/.test(value)) return;
+    const value = takeUrlParam(param);
+    if (value === undefined || !/^[a-f0-9-]{36}$/.test(value)) return;
     state.nonce = value;
     const apiOrigin = new URL(toolbarConfig.apiUrl).origin;
     const receive = (event: MessageEvent) => {
@@ -46,10 +43,10 @@ export function startInstallationCheck() {
         if (directive === 'connect' || directive === 'frame' || directive === 'script')
             report({ stage: 'failed', code: `csp_${directive}` });
     };
-    window.addEventListener('message', receive);
+    addEventListener('message', receive);
     document.addEventListener('securitypolicyviolation', blocked);
-    window.setTimeout(() => {
-        window.removeEventListener('message', receive);
+    setTimeout(() => {
+        removeEventListener('message', receive);
         document.removeEventListener('securitypolicyviolation', blocked);
         state.receiver = undefined;
         state.nonce = undefined;
@@ -61,7 +58,7 @@ export async function checkInstallationReady(info?: { canComment: boolean; proje
     if (!state.nonce || state.started || state.latest.stage === 'failed') return;
     if (error) {
         if (error instanceof CommentsApiError && error.code === 'bot_detected') report({ stage: 'failed', code: 'verification_failed' });
-        else window.setTimeout(() => report({ stage: 'failed', code: 'api_unreachable' }), 100);
+        else setTimeout(() => report({ stage: 'failed', code: 'api_unreachable' }), 100);
         return;
     }
     if (!info) return;

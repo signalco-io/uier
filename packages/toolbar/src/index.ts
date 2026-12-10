@@ -59,8 +59,8 @@ function openToolbar(mode: Parameters<MountToolbar>[0], review: Parameters<Mount
 
 if (toolbarConfig.mode === 'feedback') {
     // A toolbar already on the page handles these events itself (CommentsGlobal)
-    window.addEventListener(openFeedbackEvent, () => openToolbar('feedback', null, 'feedback'));
-    window.addEventListener(startCommentEvent, () => openToolbar('feedback', null, 'comment'));
+    addEventListener(openFeedbackEvent, () => openToolbar('feedback', null, 'feedback'));
+    addEventListener(startCommentEvent, () => openToolbar('feedback', null, 'comment'));
     openToolbar('feedback', null, readToolbarRequest(source?.dataset.uierOpen));
 } else {
     const review = resolveReviewSession();

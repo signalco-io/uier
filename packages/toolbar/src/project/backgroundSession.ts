@@ -19,7 +19,7 @@ export async function backgroundSignIn(passive = false) {
             if (finished) return;
             finished = true;
             clearTimeout(timeout);
-            window.removeEventListener('message', receive);
+            removeEventListener('message', receive);
             frame.remove();
             if ((token || activeAccount) && !backgroundSignInDisabled()) setReviewToken(token);
             resolve(Boolean(getReviewToken() && !backgroundSignInDisabled()));
@@ -33,9 +33,9 @@ export async function backgroundSignIn(passive = false) {
                 finish(typeof token === 'string' && token.length <= 2048 && /^[A-Za-z0-9_-]+\.[a-f0-9]{64}$/.test(token) ? token : undefined, event.data.account === true);
             }
         };
-        const timeout = window.setTimeout(() => finish(), 3000);
+        const timeout = setTimeout(() => finish(), 3000);
         frame.addEventListener('error', () => finish(), { once: true });
-        window.addEventListener('message', receive);
+        addEventListener('message', receive);
         document.body.appendChild(frame);
     }).catch(() => false);
 }

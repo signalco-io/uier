@@ -9,7 +9,7 @@ import { Stack } from '@uier/ui-primitives/Stack';
 import { Row } from '@uier/ui-primitives/Row';
 import { Divider } from '@uier/ui-primitives/Divider';
 import { cx } from '@uier/ui-primitives/cx';
-import { ArrowLeft, Check, Close, ExternalLink, Globe, Info, Layers, LayoutList, ListTodo, LogOut, MoreHorizontal, Reset } from '@uier/ui-icons';
+import { ArrowLeft, Check, Close, ExternalLink, Globe, Info, Layers, LayoutList, ListTodo, LogIn, LogOut, MoreHorizontal, Reset } from '@uier/ui-icons';
 import { BRAND_URL, Mark } from '@uier/brand';
 import { useDrafts } from '../hooks/useDrafts';
 import { useVisitor } from '../hooks/useVisitor';
@@ -177,7 +177,7 @@ export function ToolbarOptions({ projectUrl, onExitReview, onResetPosition, shor
     const [showingLanguage, setShowingLanguage] = useState(false);
     // The project's environments in place of the options (Environment), when there is another to open
     const [showingEnvironment, setShowingEnvironment] = useState(false);
-    const { environments: projectEnvironments, reviewSession, reviewSessionsAvailable } = useProjectViewer();
+    const { environments: projectEnvironments, reviewSession, reviewSessionsAvailable, signIn } = useProjectViewer();
     const sessionCommand = useReviewSessionCommand();
     const environments = switchableEnvironments(projectEnvironments);
     const currentEnvironment = environments.find(item => item.origin === window.location.origin);
@@ -208,6 +208,8 @@ export function ToolbarOptions({ projectUrl, onExitReview, onResetPosition, shor
     // Account sessions on uier's own pages are managed by the app's account menu. Clearing a
     // guest cookie here would leave that account signed in while claiming to have signed it out.
     const canSignOut = Boolean(name && (!visitor.data?.member || toolbarConfig.project));
+    // A guest on a project open to anyone with the link who has an account (project mode only)
+    const canSignIn = Boolean(signIn && !visitor.data?.member);
 
     const handleOpenChange = (next: boolean) => {
         setOpen(next);
@@ -269,7 +271,7 @@ export function ToolbarOptions({ projectUrl, onExitReview, onResetPosition, shor
         onExitReview?.();
     };
 
-    const hasActions = Boolean(projectUrl || onExitReview || canSignOut || onResetPosition);
+    const hasActions = Boolean(projectUrl || onExitReview || canSignIn || canSignOut || onResetPosition);
 
     // One-letter shortcuts can be turned off (WCAG 2.1.4): speech input or the page's own keys may need the letters
     const shortcutsEnabled = useShortcutsEnabled();
@@ -485,6 +487,11 @@ export function ToolbarOptions({ projectUrl, onExitReview, onResetPosition, shor
                     {onExitReview && (
                         <OptionButton icon={<Close size={16} />} onClick={handleExitReview}>
                             {mode === 'feedback' ? t.options.closeToolbar : t.options.exitReview}
+                        </OptionButton>
+                    )}
+                    {canSignIn && (
+                        <OptionButton icon={<LogIn size={16} />} onClick={() => { handleOpenChange(false); signIn?.(); }}>
+                            {t.common.signIn}
                         </OptionButton>
                     )}
                     {canSignOut && (
