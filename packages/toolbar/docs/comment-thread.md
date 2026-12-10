@@ -100,7 +100,7 @@ their own, at the right, rather than cover the status. `e2e/toolbar-thread.spec.
   Pressing the button again while the menu is closing reopens it. A deferred outside-press event from the same
   shadow-root trigger leaves the reopened menu in place.
 - `#id`. For members it is a link to the thread in the app, as Thread options' Open in app, in a new tab, named "Open in
-  app" by its tooltip ([uier #531](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_QaM1WoETKl4RG6kmn9194)); for everyone else it is text.
+  app" by its tooltip, a 44 × 44 px target of its own on a touch screen, beside the status ([uier #531](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_QaM1WoETKl4RG6kmn9194)); for everyone else it is text.
 - For a thread posted from a page check (`comment.check`), that check's icon (`checks/CheckOrigin.tsx`): its panel's icon
   in Options, Accessibility, SEO (also Core Web Vitals, in its panel) or Security and compliance, named "From page check:
   SEO" ([uier #532](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_vkHZ74yzTHSLHjnx4MB2l)).

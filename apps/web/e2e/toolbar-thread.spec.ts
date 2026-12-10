@@ -93,6 +93,11 @@ test('on a phone the header\'s actions never cover the status, and Thread option
         // Every control stays on screen, and every point of the status (its right end too) is the status: the actions wrap instead of covering it
         for (const name of ['Add reaction', 'Thread options'])
             await expect(thread.getByRole('button', { name, exact: true })).toBeInViewport();
+        // The member number link (uier #531) is a 44 × 44 px target of its own, beside the status, not over it
+        const [numberBox, statusBox] = await Promise.all([thread.getByRole('link', { name: /^Comment #\d+$/ }).boundingBox(), status.boundingBox()]);
+        expect(numberBox!.width).toBeGreaterThanOrEqual(44);
+        expect(numberBox!.height).toBeGreaterThanOrEqual(44);
+        expect(numberBox!.x >= statusBox!.x + statusBox!.width || numberBox!.y >= statusBox!.y + statusBox!.height).toBe(true);
         const hits = await status.evaluate(element => {
             const box = element.getBoundingClientRect();
             const root = element.getRootNode() as Document | ShadowRoot;
