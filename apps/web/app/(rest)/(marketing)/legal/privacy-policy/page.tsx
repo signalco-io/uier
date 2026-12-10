@@ -14,7 +14,7 @@ export const metadata = publicPageMetadata('/legal/privacy-policy', {
 
 export default function PrivacyPolicyPage() {
     return (
-        <LegalDocument href={KnownPages.LegalPrivacyPolicy} title="Privacy policy" effective="25 November 2026">
+        <LegalDocument href={KnownPages.LegalPrivacyPolicy} title="Privacy policy" effective="10 December 2026">
             <p>
                 Aleksandar Toplek personally operates and funds {brand.domain} from Croatia as a free,
                 noncommercial {brand.parent.name} project.
@@ -169,9 +169,7 @@ export default function PrivacyPolicyPage() {
                 our public pages is public, while signed-in feedback and customer projects follow the access
                 rules above. We store video bytes privately in Azure Blob Storage in Europe and only references
                 and metadata in Cosmos DB. Playback uses temporary, read-only links after an access check.
-                Recordings are not sent to our AI providers. They are copied to a connected service only
-                where a workspace admin turns that on, which today is the Slack option described under
-                Optional connected services.
+                Recordings are not sent to our AI providers. Slack recording uploads are currently unavailable.
             </p>
             <p>
                 Deleting the message or thread removes access to its recording and schedules deletion of the
@@ -225,7 +223,7 @@ export default function PrivacyPolicyPage() {
                 information already delivered to a browser or email, or disable a project that still permits guest links.
             </p>
 
-            <h3>Unsent drafts and retries</h3>
+            <h3>Composer drafts and retries</h3>
             <p>
                 The toolbar stores draft text and anchors in the current site&rsquo;s local storage for seven days
                 after the last change, scoped to the project, authorized reviewer, page and item. Edit drafts also
@@ -238,7 +236,7 @@ export default function PrivacyPolicyPage() {
             </p>
             <p>
                 Draft images, recordings and device details are kept only in memory. Reopening a draft refreshes automatic
-                capture from the current page and viewport, without a composer image preview. Nothing is sent
+                capture from the current page and viewport. Nothing is sent
                 automatically after reload. The server keeps submission hashes and item ids for 30 days to prevent
                 duplicate comments and replies when a response is lost. Receipts contain no message text or images.
             </p>
@@ -247,6 +245,16 @@ export default function PrivacyPolicyPage() {
                 thread is deleted, a text-free record of its project id, thread id and deletion version can remain
                 for up to 30 days so queued synchronization work can recognize the deletion. This record contains
                 no comment text, image or author details.
+            </p>
+
+            <h3>Review sessions</h3>
+            <p>
+                When you choose Add to session, we save the comment and its attachments to your project.
+                People with access to the thread can see it before the review is sent. Members can return
+                to an open session on another device. Guests use the same browser identity. Email notifications,
+                connected-service delivery and coding tool event delivery for these comments wait until someone
+                authorized chooses Send review. Discarding an open session removes its pending comments,
+                replies and attachments. Sent comments follow their usual retention rules.
             </p>
 
             <h3>The visitor cookie</h3>
@@ -412,6 +420,12 @@ export default function PrivacyPolicyPage() {
                 for 90 days is deleted. Guests and public viewers do not send summaries.
             </p>
             <p>
+                If you choose Check TLS and certificates, your browser sends the reviewed site&rsquo;s public
+                hostname to an external checker. The request omits the page path, comments, credentials and
+                referrer. The result stays in the toolbar&rsquo;s memory and is excluded from project summaries.
+                Opening the external checker in a new tab can also prefill the hostname.
+            </p>
+            <p>
                 A workspace admin can delete a project in its settings after typing its name. We then delete its
                 settings, comments, replies, screenshots, page check summaries, notification preferences, subscriptions and delivery
                 records, read cursors, author filters, review codes, invitations that name only that project, its
@@ -455,10 +469,7 @@ export default function PrivacyPolicyPage() {
                 GitHub and Azure DevOps use protected links to screenshots in uier. Azure DevOps work items are
                 written as the Microsoft account that connected the project. Slack receives bounded excerpts,
                 project and page context, priority, links and optional reply-count or status summaries.
-                Screenshot and recording files stay in uier unless an admin allows file uploads in Slack and
-                turns on sending them. They are then posted as files in the message&rsquo;s Slack thread, and
-                removed there when the file is replaced or deleted in uier or its thread becomes private. For
-                each file we keep its Slack file id and a version marker, never a second copy of the file.
+                Screenshot and recording uploads to Slack are currently unavailable.
                 People with access to the chosen destination can read these copies
                 under the service&rsquo;s own permissions.
             </p>
@@ -493,11 +504,11 @@ export default function PrivacyPolicyPage() {
                 We store destination identifiers, connection settings, encrypted authorization grants
                 and delivery metadata in Cosmos DB. A shared installation grant may serve several
                 projects in the same uier workspace. Delivery records retain identifiers, hashes,
-                progress and recovery evidence rather than feedback text or image bytes. Scheduled
-                GitHub-hosted runners temporarily process the authorized feedback and credentials
-                needed to deliver it; logs exclude that content and those credentials. These services
-                are available only when configured and authorized. Slack distribution approval is
-                an additional activation requirement.
+                progress and recovery evidence rather than feedback text or image bytes. A scheduled
+                Vercel worker in Dublin, Ireland, processes the authorized feedback and credentials needed
+                for delivery. We can run a GitHub-hosted workflow manually for recovery and maintenance.
+                Logs exclude the feedback and credentials. Connected services are available only when
+                configured and authorized.
             </p>
             <p>
                 Making feedback private or deleting it schedules cleanup of known copies while the
@@ -525,8 +536,8 @@ export default function PrivacyPolicyPage() {
             <p>
                 We store notification preferences, activity sequence metadata and delivery records in
                 Cosmos DB. We use the same read cursor as the toolbar and app to skip activity you have
-                already read. Related activity is batched for five minutes and processed by a scheduled
-                GitHub workflow using our existing Azure Communication Services email sender. Emails
+                already read. Related activity is batched for five minutes. The scheduled Vercel worker
+                processes it and sends email through Azure Communication Services. Emails
                 name the actor, action, project and page, with authorized thread links. Comment text is
                 excluded by default. Workspace admins can enable short comment excerpts for every
                 recipient, including verified guests; commenters can see this project setting.
@@ -769,7 +780,7 @@ export default function PrivacyPolicyPage() {
                 <li>Comments, accounts, projects and rate-limit counters: Microsoft Azure Cosmos DB in the West Europe region (the Netherlands).</li>
                 <li>Screenshots: private Microsoft Azure Blob Storage in West Europe. After checking your access, we issue a read-only link to one image for 60 seconds. Your browser downloads directly from Azure. A previously issued link can remain usable until it expires after a permission change. Earlier screenshots move from Cosmos DB in the background.</li>
                 <li>Sign-in, invitation, review notification and account deletion emails: sent by Microsoft Azure Communication Services, with its data stored in Europe.</li>
-                <li>Review delivery: GitHub-hosted workflow runners process notification jobs and deliver project feedback to integrations enabled by an admin. Notification workflow logs contain delivery ids and failure codes, without recipient addresses, comment text or images.</li>
+                <li>Review delivery: Vercel&rsquo;s scheduled worker runs in Dublin, Ireland. It processes notification jobs and delivers project feedback to integrations enabled by an admin. We can run a GitHub-hosted workflow manually for recovery and maintenance. Notification logs contain delivery IDs and failure codes, without recipient addresses, comment text or images.</li>
                 <li>File reviews: private Azure Blob Storage holds originals and previews. Azure Cosmos DB holds version, access and approval records. Microsoft Azure Communication Services sends approval emails. Figma receives requests for the frames a member chooses to import.</li>
                 <li>Connected services chosen by an admin: Notion, GitHub, Linear, Azure DevOps and Slack receive the feedback described above. Their access, processing locations and retention follow the connected account and service settings.</li>
                 <li>
@@ -778,6 +789,7 @@ export default function PrivacyPolicyPage() {
                 </li>
                 <li>Rewrite suggestions: Anthropic receives the selected text, your instruction and any effective workspace or project style guidance to write them.</li>
                 <li>Page suggestions: Anthropic receives the start of the page&rsquo;s main text, its title and meta description and any effective workspace or project style guidance to write them.</li>
+                <li>TLS and certificate checks: the external checker Is my website post-quantum? receives the public hostname when you start a check. See the <a href="https://ismywebsitepostquantum.vercel.app/privacy">checker&rsquo;s privacy policy</a>.</li>
                 <li>Thread titles: Anthropic receives a thread&rsquo;s first message, its kind, what it was left on and the start of the selected text to write the title, unless titles are turned off.</li>
                 <li>Google sign-in, only if you choose it: you sign in at Google, which handles that under its own privacy policy and learns that you use {brand.name}.</li>
                 <li>Microsoft sign-in, only if you choose it: you sign in at Microsoft, which handles that under its own privacy policy and learns that you use {brand.name}.</li>
@@ -802,7 +814,7 @@ export default function PrivacyPolicyPage() {
                 <li>Coding tool access tokens: until revoked, at most 90 days through the credential service (30 days in the app and through MCP). Expired hashes and grant metadata are deleted automatically. MCP token-creation audits and retry receipts: 30 days, without secrets. Attribution stays with the feedback.</li>
                 <li>Coding tool event subscriptions: until the tool unsubscribes, the connection loses access, or the subscription period ends without renewal (at most seven days). Delivery records: seven days. Confirmed callback addresses: one day. The record of an open event request: until the request ends, at most 90 seconds longer.</li>
                 <li>Moderation author-filter references: 24 hours.</li>
-                <li>Submission receipts: 30 days. Unsent drafts: seven days in the app or reviewed site’s browser storage, removed on next use after expiry.</li>
+                <li>Submission receipts: 30 days. Composer drafts: seven days in the app or reviewed site&rsquo;s browser storage, removed on next use after expiry.</li>
                 <li>Project deletion markers: up to 30 days, with identifiers and a deletion version, without feedback text, images or author details.</li>
                 <li>Rate-limit counters: about an hour, or about a day for the count per page.</li>
                 <li>Your account and workspace: until you ask us to delete them.</li>
