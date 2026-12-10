@@ -539,12 +539,13 @@ function SidebarMenuButton({
   }
 
   return (
-    <Tooltip>
+    // `disabled`, not `hidden` on the content: the tooltip owns its content's `hidden`, and overriding it left every
+    // expanded row's tooltip open (uier #522)
+    <Tooltip disabled={state !== "collapsed"}>
       {comp}
       <TooltipContent
         side="right"
         align="center"
-        hidden={state !== "collapsed" || isMobile}
         {...tooltip}
       />
     </Tooltip>

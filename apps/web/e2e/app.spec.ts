@@ -474,6 +474,29 @@ test('projects can be marked as done and reopened', async ({ page }) => {
     await expect(page.getByRole('list', { name: 'Active projects' }).getByRole('link', { name: 'Launch site' })).toBeVisible();
 });
 
+test('sidebar rows show their tooltip only while collapsed, beside the row, and it closes (uier #522)', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'The docked sidebar');
+    await signIn(page, uniqueEmail());
+    await createProject(page, { name: 'Tooltip site', urls: ['tooltip.example.com'] });
+    const row = page.getByRole('navigation', { name: 'App' }).getByRole('link', { name: 'Tooltip site' });
+    await hydrated(row);
+    const tooltip = page.getByRole('tooltip').filter({ hasText: 'Tooltip site' });
+    // Expanded, the row shows its name: no tooltip
+    await row.hover();
+    await page.waitForTimeout(300);
+    await expect(tooltip).toBeHidden();
+
+    await page.getByRole('main').getByRole('button', { name: 'Toggle sidebar' }).click();
+    await row.hover();
+    await expect(tooltip).toBeVisible();
+    // The arrow points at the row from the tooltip's left edge, not over its text
+    const content = (await tooltip.boundingBox())!;
+    const arrow = (await tooltip.locator('[data-slot="tooltip-arrow"]').boundingBox())!;
+    expect(arrow.x).toBeLessThan(content.x);
+    await page.mouse.move(800, 600);
+    await expect(tooltip).toBeHidden();
+});
+
 test('project settings sections save the name, comment access and addresses', async ({ page }) => {
     await signIn(page, uniqueEmail());
     const projectId = await createProject(page, { urls: ['settings.example.com'] });

@@ -23,7 +23,11 @@ the separately bundled review toolbar owns its own query cache.
   settings; for everyone else, when a visible project has a client, Workspace opens the area's Clients tab. This menu is the
   way to the workspace area: the sidebar has no Workspace link (uier #471)), My work first (uier #472), then Projects (the projects index), active projects (every project when grouped by status) with a
   Create project icon link and a Sort and Group menu (`ProjectOrderMenu`) in their header, then at the bottom Give feedback and the account menu: rows like the navigation's, 4px apart like them (uier #165: the footer `gap-1 pt-1`), the person's avatar centred in their 16px icon column so
-  its name starts with the labels above; the email is in the account menu, with Keyboard shortcuts). The navigation's
+  its name starts with the labels above; the email is in the account menu, with Keyboard shortcuts). The rows' tooltips
+  (a project's name, Give feedback) open only while the sidebar is collapsed to icons: expanded, `SidebarMenuButton`
+  disables its `Tooltip` (never `hidden` on the content, which the tooltip owns: overriding it left every hovered row's
+  tooltip open), and the tooltip's arrow sits outside its edge, by `data-side`, not over the text
+  ([uier #522](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_iKbGAzT8EIw8ztcyi5uxj)). The navigation's
   links are one tab stop (the current page's): ↓ and ↑, Home and End move between them; `LinkTabs` move with ← and →
   ([keyboard](keyboard.md)). The layout also holds `AppShortcuts`, the inset panel with the breadcrumbs
   (`AppBreadcrumbs`, from the path: one line, a long name cut short; a project's crumb starts with its `ProjectMark`,
