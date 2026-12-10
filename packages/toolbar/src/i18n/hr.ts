@@ -143,7 +143,8 @@ export const hr: Messages = {
         signedInAs: (name: string) => `Prijavljeni ste kao ${name}`,
         member: 'Prijavljeni ste u uier. Vaši komentari prikazuju ime vašeg računa.',
         guest: 'Komentirate kao gost. Ime ostaje u ovom pregledniku dok se ne odjavite.',
-        newGuest: 'Još niste komentirali. Prvim komentarom ili odgovorom dobivate ime gosta.'
+        newGuest: 'Još niste komentirali. Prvim komentarom ili odgovorom dobivate ime gosta.',
+        signInHint: 'Član ste ovog projekta? Prijavite se kako biste komentirali svojim uier računom.'
     },
     options: {
         label: 'Mogućnosti',

@@ -145,7 +145,8 @@ export const en = {
         signedInAs: (name: string) => `Signed in as ${name}`,
         member: 'You are signed in to uier. Your comments show your account name.',
         guest: 'You comment as a guest. The name stays with this browser until you sign out.',
-        newGuest: 'You have not commented yet. Your first comment or reply gives you a guest name.'
+        newGuest: 'You have not commented yet. Your first comment or reply gives you a guest name.',
+        signInHint: 'Member of this project? Sign in to comment with your uier account.'
     },
     options: {
         label: 'Options',

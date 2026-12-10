@@ -5,7 +5,7 @@ import { startReviewedSite } from './support/reviewedSite';
 import { verifiedReviewHeaders } from './support/reviewVerification';
 import { expectNoAxeViolations } from './accessibility';
 import { hydrated, pageStateSettings, projectPublicId, createProject, requestSignInEmail, setProjectAccess, signIn, uniqueEmail, backToComments, commentRowLink, commentRows, openComment, openCommentFilters } from './support/app';
-import { chooseInboxPages, commentBubble, commentBubbles, newVisitor, showcaseHint, animationsFinished, openThread, selectText, selectionToolbar, toolbar } from './support/toolbar';
+import { chooseInboxPages, commentBubble, commentBubbles, newVisitor, openProfile, showcaseHint, animationsFinished, openThread, selectText, selectionToolbar, toolbar } from './support/toolbar';
 import { pngImage } from './support/images';
 
 // The review flow of a project (issue #34): a reviewed site on another origin embeds the toolbar
@@ -285,6 +285,55 @@ test('guest mode: anyone with the link comments under their name', async ({ page
     await expect(comment).toHaveAccessibleName('Comment by Ana Guest');
     await expect(comment).toContainText('Can the button be bigger?');
     await expect(comment).toContainText('On mobile especially.');
+});
+
+// uier #519: a guest who has an account can sign in from the toolbar and comment as themselves
+test('guest mode: a guest with an account signs in from the toolbar', async ({ page, browser, baseURL }, testInfo) => {
+    const email = uniqueEmail('owner');
+    await signIn(page, email);
+    const projectId = await createProject(page, { urls: [siteOrigin()], name: 'Reviewed site' });
+    await setProjectAccess(page, projectId, 'Anyone with the link');
+    const publicId = await projectPublicId(page, projectId);
+
+    const guest = await anonymousVisitor(browser, testInfo);
+    await guest.page.goto(`${siteOrigin()}/${projectId}/pricing?toolbar-code=${projectId}`);
+    await expect(guest.page.getByRole('button', { name: 'Add comment' })).toBeVisible();
+
+    // Profile (or Options on a phone) says the guest can sign in, and offers it
+    let popover = await openProfile(guest.page);
+    await expect(popover).toContainText('Member of this project? Sign in to comment with your uier account.');
+    await expect(popover.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
+    await expectNoAxeViolations(guest.page);
+    await guest.page.keyboard.press('Escape');
+    await expect(popover).toBeHidden();
+    // Options lists it too
+    const options = guest.page.getByRole('dialog', { name: 'Options' });
+    await toolbar(guest.page).getByRole('button', { name: 'Options', exact: true }).click();
+    await expect(options.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
+    await guest.page.keyboard.press('Escape');
+    // Closed (and the focus back on its button) before Profile opens
+    await expect(options).toBeHidden();
+
+    // It goes through the project's review link on uier and back to the same page, signed in
+    popover = await openProfile(guest.page);
+    await popover.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await expect(guest.page).toHaveURL(/\/app\/sign-in\?next=%2Fapp%2Freview%2F/);
+    const reviewLink = new URL(new URL(guest.page.url()).searchParams.get('next')!, baseURL);
+    expect(reviewLink.pathname).toBe(`/app/review/${publicId}`);
+    expect(reviewLink.searchParams.get('url')).toBe(`${siteOrigin()}/${projectId}/pricing`);
+    await signIn(guest.page, email, { from: guest.page.url() });
+    await expect(guest.page).toHaveURL(`${siteOrigin()}/${projectId}/pricing?toolbar-code=${publicId}`);
+    await expect(guest.page.getByRole('button', { name: 'Add comment' })).toBeVisible();
+    popover = await openProfile(guest.page);
+    await expect(popover).toContainText('You are signed in to uier.');
+    await expect(popover).not.toContainText('Member of this project?');
+    await expect(guest.page.getByRole('button', { name: 'Sign in', exact: true })).toHaveCount(0);
+    await guest.page.keyboard.press('Escape');
+    await expect(popover).toBeHidden();
+    await toolbar(guest.page).getByRole('button', { name: 'Options', exact: true }).click();
+    await expect(options.getByRole('button', { name: 'Language' })).toBeVisible();
+    await expect(options.getByRole('button', { name: 'Sign in', exact: true })).toHaveCount(0);
+    await guest.context.close();
 });
 
 test('a React site adds the project\'s toolbar with the React component', async ({ page, browser, baseURL }, testInfo) => {

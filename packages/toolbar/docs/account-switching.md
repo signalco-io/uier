@@ -17,6 +17,8 @@ A blocked/failed frame or missing cookie is not evidence of sign-out: preserve t
 review-link fallback and its original token lifetime. No storage-access prompt or popup is opened.
 Toolbar Sign out still disables automatic sign-in for this project/site until an explicit successful
 review-link exchange. The app's account switch does not override that choice.
+A guest on a project open to anyone with the link can start that exchange from Profile or Options
+(**Sign in**, [the pill](pill-and-options.md#profile-and-options)); it uses the same review link as the notices.
 
 `apps/web/e2e/account-switching.spec.ts` covers selection, loss of access and final sign-out on
 foreground; `review-sso.spec.ts` keeps the blocked-cookie, origin and nonce boundary coverage.

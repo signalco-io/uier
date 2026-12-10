@@ -41,6 +41,7 @@ export {
     ListTodo,
     Pin,
     PinOff,
+    LogIn,
     LogOut,
     Shield,
     ThumbsDown,
