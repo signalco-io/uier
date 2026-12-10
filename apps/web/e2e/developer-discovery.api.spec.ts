@@ -13,12 +13,15 @@ test('llms.txt explains when and how to use uier and links to reachable discover
     expect(body).toContain('`Authorization: Bearer <token>`');
     expect(body).toMatch(/\n$/);
 
-    const ownLinks = [...body.matchAll(/^- \[[^\]]+\]\((https:\/\/[^)]+)\)$/gm)]
+    const ownLinks = [...body.matchAll(/^- \[[^\]]+\]\((https:\/\/[^)]+)\)(?:: .+)?$/gm)]
         .map(match => new URL(match[1]!)).filter(url => url.origin === brand.url);
     expect(ownLinks.map(url => url.pathname)).toEqual(expect.arrayContaining([
         '/developers', '/developers/api', '/api/v1/openapi.json', '/mcp', '/guides/mcp',
-        '/api/mcp/server-card', '/.well-known/oauth-protected-resource/api/mcp'
+        '/.well-known/ai-catalog.json', '/api/mcp/server-card', '/.well-known/oauth-protected-resource/api/mcp',
+        '/.well-known/oauth-authorization-server'
     ]));
+    expect(body).toContain('`components.securitySchemes.bearerAuth.x-uier-scopes`');
+    expect(body).toContain('`scopes_supported`');
     for (const url of ownLinks) expect((await request.get(url.pathname)).status(), url.pathname).toBe(200);
 });
 
@@ -27,7 +30,15 @@ test('developer entry points advertise the existing sandbox, permissions and dep
     expect(portal).toContain('Run a local sandbox');
     expect(portal).toContain(brand.pricing);
     expect(portal).toContain('href="/app/account/api-tokens"');
+    const signIn = await request.get('/app/account/api-tokens', { maxRedirects: 0 });
+    expect(signIn.status()).toBe(307);
+    const signInUrl = new URL(signIn.headers().location!, brand.url);
+    expect(signInUrl.pathname).toBe('/app/sign-in');
+    expect(signInUrl.searchParams.get('next')).toBe('/app/account/api-tokens');
+    expect(portal).toContain('http://localhost:4004/api/v1/projects');
+    expect(portal).toContain('UIER_API_TOKEN');
     expect(portal).toContain('http://localhost:4004/api/mcp');
+    expect(portal).toContain('<code>tools/list</code>');
 
     const api = await (await request.get('/developers/api')).text();
     expect(api).toContain('uier REST API reference</h1>');
@@ -38,6 +49,7 @@ test('developer entry points advertise the existing sandbox, permissions and dep
     const mcp = await (await request.get('/mcp')).text();
     expect(mcp).toContain('uier MCP server</h1>');
     expect(mcp).toContain('href="/guides/mcp"');
+    expect(mcp).toContain('href="/.well-known/ai-catalog.json"');
     expect(mcp).toContain('href="/api/mcp/server-card"');
     expect(mcp).toContain('href="/.well-known/oauth-protected-resource/api/mcp"');
 });

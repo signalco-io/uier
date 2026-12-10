@@ -282,7 +282,8 @@ A request with another `Origin` gets 403 before authentication.
   "authorization_servers": ["https://uier.io"],
   "scopes_supported": ["feedback:read", "screenshots:read", "feedback:reply", "feedback:status", "feedback:assign", "proofs:read", "proofs:upload", "tokens:create"],
   "bearer_methods_supported": ["header"],
-  "resource_name": "uier"
+  "resource_name": "uier",
+  "resource_documentation": "https://uier.io/mcp"
 }
 ```
 

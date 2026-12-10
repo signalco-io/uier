@@ -30,6 +30,12 @@ export const responses = {
     getFeedback: feedbackDetail, reply: feedbackDetail, updateStatus: feedbackDetail
 };
 
+export const restScopeDescriptions = {
+    'feedback:read': 'List projects and workflow statuses, and read website feedback.',
+    'feedback:reply': 'Post replies to website feedback.',
+    'feedback:status': 'Change workflow status, archive feedback or restore archived feedback.'
+} satisfies Record<typeof restScopes[number], string>;
+
 export const operationScopes = {
     listProjects: 'feedback:read',
     listStatuses: 'feedback:read',

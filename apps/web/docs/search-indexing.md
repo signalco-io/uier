@@ -40,8 +40,10 @@ Do not emit build times as `lastmod`; use real content modification dates if the
 The developer portal at `/developers` links the REST reference, scoped account tokens, the local
 in-memory sandbox and `/mcp`, the canonical MCP server discovery page. `/guides/mcp` owns detailed
 client setup. The footer links the portal, MCP page and the GitHub organization. `/llms.txt` is a
-plain-text Markdown document with task and connection guidance, the OpenAPI and MCP discovery
-links, and pointers to the maintained protocol references. The sitemap omits this machine-readable file.
+plain-text Markdown document with task and connection guidance, links to OpenAPI, the AI Catalog,
+the MCP Server Card and both OAuth metadata documents, and pointers to the maintained protocol
+references. The sitemap omits this machine-readable file. The developer portal's sandbox quickstart
+uses the local sign-in and token screens and checks access by listing the new project over REST and MCP.
 
 App pages, notification preferences and verification/session bridges declare `noindex`. Keep them
 crawlable in `robots.txt` so search engines can read that directive; authentication protects app

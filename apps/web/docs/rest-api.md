@@ -28,9 +28,11 @@ original audience. Project transfer and removal use the existing project-grant c
 
 `contract.ts` holds the wire schemas. `openapi.ts` describes the operations and generates their
 JSON shapes from those schemas. `/api/v1/openapi.json` is public and uses OpenAPI 3.1.1. Each
-operation names its bearer permission, using the same scope map as the handler. Missing scopes
-also appear in the 403 `WWW-Authenticate` challenge. MCP OAuth has its own protected resource
-and publishes its scopes at `/.well-known/oauth-protected-resource/api/mcp`.
+operation names its bearer permission in `security`, using the same scope map as the handler.
+`components.securitySchemes.bearerAuth.x-uier-scopes` catalogs the permissions selectable when
+issuing a REST token. Missing scopes also appear in the 403 `WWW-Authenticate` challenge.
+MCP OAuth has a separate audience and publishes its scopes at
+`/.well-known/oauth-protected-resource/api/mcp`.
 
 REST errors retain `error`, `message` and their existing optional fields. `resolution` gives
 clients a recovery action. Unknown `/api` routes also return a JSON 404 with a link path to the

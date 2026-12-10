@@ -274,8 +274,10 @@ test('the MCP endpoint challenges with RFC 9728 discovery and both metadata docu
     const resourceMetadata = OAuthProtectedResourceMetadataSchema.parse(await protectedResource.json());
     expect(resourceMetadata).toEqual({
         resource: `${issuer}/api/mcp`, authorization_servers: [issuer], scopes_supported: [...mcpScopes],
-        bearer_methods_supported: ['header'], resource_name: 'uier'
+        bearer_methods_supported: ['header'], resource_name: 'uier',
+        resource_documentation: `${issuer}/mcp`
     });
+    expect((await request.get(resourceMetadata.resource_documentation!)).status()).toBe(200);
     const authorizationServer = await request.get('/.well-known/oauth-authorization-server');
     expect(authorizationServer.status()).toBe(200);
     expect(authorizationServer.headers()).toMatchObject({ 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=300' });

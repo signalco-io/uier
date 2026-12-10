@@ -2,7 +2,7 @@ import { brand } from '@uier/brand';
 import { Button } from '@uier/ui-primitives/Button';
 import { InlineLink, NumberedList, PageHeader, PageSection } from '@/src/components/marketing/ContentPage';
 import { KnownPages } from '@/src/knownPages';
-import { mcpEndpoint, mcpProtectedResourcePath, mcpServerCardPath, mcpServerPage } from '@/src/lib/developerPages';
+import { aiCatalogPath, mcpEndpoint, mcpProtectedResourcePath, mcpServerCardPath, mcpServerPage } from '@/src/lib/developerPages';
 import { publicPageMetadata } from '@/src/lib/metadata';
 
 export const metadata = publicPageMetadata(mcpServerPage.path, mcpServerPage);
@@ -18,12 +18,13 @@ export default function McpServer() {
         <PageSection id="connect" title="Connect and read a thread" lead={<>The Streamable HTTP endpoint is <code className="break-all font-mono text-sm">{brand.url}{mcpEndpoint}</code>.</>}>
             <NumberedList items={[
                 <>Follow the <InlineLink href={KnownPages.McpGuide}>setup guide</InlineLink> for Claude Code, Codex or Grok Build. Authorize the project and the read permission you need. Use <code>feedback:read</code> for website feedback or <code>proofs:read</code> for file feedback.</>,
-                <>List the available tools with <code>tools/list</code> after connecting. Call <code>list_projects</code> to find the project and check access.</>,
+                <>Once connected, call <code>tools/list</code> to read the tool definitions. Each tool call checks the connection’s permissions. Call <code>list_projects</code> to find the project and check access.</>,
                 <>For a website, call <code>list_feedback</code> and <code>get_feedback</code> with the returned IDs. For a file, use <code>list_proof_files</code> and <code>list_proof_threads</code> to select the file and thread.</>
             ]} />
         </PageSection>
         <PageSection id="discovery" title="Server discovery" lead="The public server card identifies the endpoint. OAuth resource metadata lists the available permissions.">
             <ul className="flex flex-col gap-2">
+                <li><InlineLink href={aiCatalogPath}>AI Catalog</InlineLink></li>
                 <li><InlineLink href={mcpServerCardPath}>MCP server card</InlineLink></li>
                 <li><InlineLink href={mcpProtectedResourcePath}>OAuth protected resource metadata</InlineLink></li>
                 <li><InlineLink href={`${brand.repository}/blob/main/docs/mcp.md`}>MCP tool and protocol reference</InlineLink></li>
