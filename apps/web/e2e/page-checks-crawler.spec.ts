@@ -106,15 +106,19 @@ test('the Crawlers section requests nothing before the SEO panel opens, then rep
     await expect(crawlers.locator('[data-uier-crawler="GPTBot"]')).toContainText('OpenAI, training AI models');
     await expect(crawlers.locator('[data-uier-crawler="GPTBot"]')).toContainText('Blocked by Disallow: /');
     await expect(crawlers.locator('[data-uier-crawler="ClaudeBot"]')).toContainText('Allowed');
-    // In columns: every row's purpose starts at the same x, and every verdict ends at the same x
-    const columns = await crawlers.getByRole('listitem').evaluateAll(rows => rows.map(row => {
-        const use = row.children[1]?.getBoundingClientRect();
-        const verdict = row.children[2]?.getBoundingClientRect();
-        return { use: use ? Math.round(use.left) : null, verdict: verdict ? Math.round(verdict.right) : null };
+    // Compact rows: the name and the verdict on one line, what it is for below the name; every row's text
+    // starts at the same x and every verdict ends at the same x
+    const rows = await crawlers.getByRole('listitem').evaluateAll(items => items.map(row => {
+        const box = (selector: string) => row.querySelector(selector)?.getBoundingClientRect();
+        const [name, use, verdict] = [box('[data-uier-crawler-name]'), box('[data-uier-crawler-use]'), box('[data-uier-crawler-verdict]')];
+        return name && use && verdict ? {
+            left: Math.round(name.left), useLeft: Math.round(use.left), right: Math.round(verdict.right),
+            oneLine: Math.round(verdict.top) < Math.round(name.bottom), below: use.top >= name.bottom - 1
+        } : null;
     }));
-    expect(columns.every(column => column.use !== null && column.verdict !== null)).toBe(true);
-    expect(new Set(columns.map(column => column.use)).size).toBe(1);
-    expect(new Set(columns.map(column => column.verdict)).size).toBe(1);
+    expect(rows.every(row => row && row.left === row.useLeft && row.oneLine && row.below)).toBe(true);
+    expect(new Set(rows.map(row => row?.left)).size).toBe(1);
+    expect(new Set(rows.map(row => row?.right)).size).toBe(1);
 
     await animationsFinished(panel);
     await expectNoAxeViolations(page, { include: ['#uier-toolbar'] });

@@ -973,7 +973,7 @@ export const it: Messages = {
             http: 'Usa http in una pagina https.',
             missingTarget: (id: string) => `Punta a #${id}, che non è in questa pagina.`
         },
-        genericNotChecked: (lang: string) => `Non controllato: le frasi controllate sono in inglese e la pagina è in ${lang}.`,
+        genericNotChecked: (lang: string) => `Non controllato: le frasi controllate sono in inglese, tedesco, francese, spagnolo, italiano e croato, e la pagina è in ${lang}.`,
         genericSummary: (text: string) => `Il suo testo è solo "${text}".`,
         genericOk: 'Nessun testo di link come "read more" o "click here" da solo.',
         generic: (count: number) => `${count} ${p(count, 'link non dice', 'link non dicono')} nulla fuori contesto.`,
