@@ -45,11 +45,10 @@ The cookie policy's 19 November 2026 update lists `uier-app`, the app's IndexedD
 ([local shell cache](app-shell.md#local-shell-cache)): what it holds, that it never grants access and that signing out
 removes it. Change that entry with the cache.
 
-The privacy policy's 16 November 2026 update describes the optional Slack file sharing: screenshot and
-recording files reach Slack only after an admin allows file uploads and turns the option on, are posted
-in the message's thread, and are removed when replaced, deleted or made private. The recordings section
-no longer says recordings are never copied to connected services. This wording needs the same owner
-review before merge.
+The privacy policy describes screenshot and recording uploads to Slack as currently unavailable.
+The [provider publication record](../../../docs/integration-publication.md#slack-file-permission-16-november-2026)
+records the outstanding permission and hosted verification. Reconcile this disclosure when the
+capability goes live, including opt-in, where files are posted and when uier removes them.
 
 The privacy policy and terms of service were updated on 19 November 2026 to describe self-service account deletion in Account →
 General, workspace handoff, retention of contributed feedback and history, and the one email that
@@ -79,6 +78,15 @@ admins and retain the terms version and the customer’s acceptance. For an orga
 by email, retain its authorised representative’s confirmation with the workspace and version.
 Verify the contracts, transfer arrangements and locations for each provider used in production.
 Before changing a subprocessor, follow the advance notice and objection procedure in the agreement.
+
+The 10 December 2026 privacy policy update identifies the
+[scheduled Vercel worker](../../../docs/review-notifications.md#activity-and-delivery-contract-83-84-91)
+in Dublin and the manual GitHub workflow. It describes the public hostname sent to the
+[optional TLS checker](../../../packages/toolbar/docs/page-checks-security.md#tls-and-certificates)
+and distinguishes browser-local composer drafts from comments and attachments saved to a
+[review session](review-sessions.md) before Send review. Those comments follow project and
+thread access rules. Outbound delivery waits for Send review. This wording needs owner review
+before merge.
 
 ## Operating the agreement
 

@@ -27,6 +27,10 @@ for (const document of documents) {
             await expect(page.getByRole('main')).toContainText('Recordings are not sent to our AI providers');
             await expect(page.getByRole('heading', { name: 'Screen recordings', exact: true })).toBeVisible();
             await expect(page.locator('#file-reviews')).toHaveText('Files, versions and approvals');
+            await expect(page.getByRole('main')).toContainText('Screenshot and recording uploads to Slack are currently unavailable');
+            await expect(page.getByRole('main')).toContainText('People with access to the thread can see it before the review is sent');
+            await expect(page.getByRole('main')).toContainText('public hostname to an external checker');
+            await expect(page.getByRole('listitem').filter({ hasText: /^Review delivery: Vercel/ })).toContainText('Dublin, Ireland');
         }
         if (document.path === '/legal/cookie-policy') {
             await expect(page.getByRole('main').getByText('__Host-uier_passkey_challenge', { exact: true })).toBeVisible();
