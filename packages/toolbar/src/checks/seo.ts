@@ -1,6 +1,7 @@
 import { elementKey, elementLabel, foundLine, oneLine, writtenAddress } from './pageElements';
 import type { CheckState, PageCheck, PageIssue } from './types';
 import { messages } from '../i18n';
+import type { ToolbarLanguage } from '../languages';
 
 // In the toolbar's language (`messages().seo`), read at check time: the panel's words and the comments
 // its issues post (docs/localization.md). Check ids, states and issue keys stay the same in every language.
@@ -229,29 +230,53 @@ function brokenReason(link: HTMLAnchorElement | HTMLAreaElement, t: ReturnType<t
     return undefined;
 }
 
-/** Link text that says nothing out of context, in English: the whole text, lowercase, without trailing punctuation or arrows */
-const genericPhrases = new Set(['click', 'click here', 'click this', 'tap here', 'here', 'right here', 'go', 'go here', 'this', 'this link',
-    'this page', 'link', 'more', 'read more', 'learn more', 'see more', 'view more', 'find out more', 'more info', 'more information',
-    'information', 'info', 'details', 'more details', 'see details', 'continue', 'continue reading', 'start']);
-const genericText = (text: string) => {
-    const phrase = text.toLowerCase().replace(/^[\s«‹←<]+|[\s.:!?…»›→>]+$/gu, '');
-    return genericPhrases.has(phrase) ? phrase : undefined;
+/**
+ * Link text that says nothing out of context, in each of the toolbar's languages: the whole text,
+ * lowercase, without trailing punctuation or arrows, typographic apostrophes written as '
+ */
+const genericPhrases: Record<ToolbarLanguage, ReadonlySet<string>> = {
+    en: new Set(['click', 'click here', 'click this', 'tap here', 'here', 'right here', 'go', 'go here', 'this', 'this link',
+        'this page', 'link', 'more', 'read more', 'learn more', 'see more', 'view more', 'find out more', 'more info', 'more information',
+        'information', 'info', 'details', 'more details', 'see details', 'continue', 'continue reading', 'start']),
+    de: new Set(['hier', 'hier klicken', 'klicken sie hier', 'klick hier', 'hier entlang', 'mehr', 'weiter', 'weiterlesen', 'mehr lesen',
+        'mehr erfahren', 'mehr dazu', 'mehr anzeigen', 'mehr infos', 'mehr informationen', 'informationen', 'info', 'infos', 'details',
+        'mehr details', 'link', 'dieser link', 'diese seite', 'los', 'start', 'starten']),
+    fr: new Set(['ici', 'cliquez ici', 'clique ici', 'cliquer ici', 'plus', 'en savoir plus', 'lire la suite', 'lire plus', 'voir plus',
+        "plus d'infos", "plus d'informations", 'informations', 'info', 'infos', 'détails', 'voir les détails', 'plus de détails',
+        'continuer', 'suite', 'la suite', 'lien', 'ce lien', 'cette page', 'commencer']),
+    es: new Set(['aquí', 'haz clic aquí', 'haga clic aquí', 'clic aquí', 'click aquí', 'pulsa aquí', 'más', 'leer más', 'ver más',
+        'saber más', 'más información', 'más info', 'información', 'info', 'detalles', 'ver detalles', 'más detalles', 'continuar',
+        'seguir leyendo', 'enlace', 'este enlace', 'esta página', 'ir', 'empezar']),
+    it: new Set(['qui', 'clicca qui', 'fai clic qui', 'clicca', 'di più', 'altro', 'leggi di più', 'leggi tutto', 'scopri di più', 'scopri',
+        'vedi di più', 'vedi altro', 'maggiori informazioni', 'più informazioni', 'informazioni', 'info', 'dettagli', 'vedi dettagli',
+        'maggiori dettagli', 'continua', 'continua a leggere', 'link', 'questo link', 'questa pagina', 'vai', 'inizia']),
+    hr: new Set(['ovdje', 'klikni ovdje', 'kliknite ovdje', 'klik ovdje', 'više', 'saznaj više', 'saznajte više', 'pročitaj više',
+        'pročitajte više', 'čitaj više', 'opširnije', 'detaljnije', 'pogledaj više', 'pogledajte više', 'više informacija', 'informacije',
+        'info', 'detalji', 'više detalja', 'nastavi', 'nastavite', 'nastavi čitati', 'poveznica', 'link', 'ova poveznica', 'ova stranica',
+        'kreni', 'započni'])
+};
+const genericText = (phrases: ReadonlySet<string>, text: string) => {
+    const phrase = text.toLowerCase().replace(/[’ʼ]/gu, "'").replace(/^[\s«‹←<]+|[\s.:!?…»›→>]+$/gu, '');
+    return phrases.has(phrase) ? phrase : undefined;
 };
 
 /**
  * Links whose whole text is a phrase that says nothing out of context ("read more", "click here").
- * The list is English: on a page in another language (`html[lang]`), not checked. A link with a label
- * of its own (`aria-label`, `aria-labelledby`) that is not generic is left out.
+ * The phrases are those of the page's language (`html[lang]`, English without one) when it is one of
+ * the toolbar's; on a page in another language, not checked. A link with a label of its own
+ * (`aria-label`, `aria-labelledby`) that is not generic is left out.
  */
 function genericLinkCheck(links: (HTMLAnchorElement | HTMLAreaElement)[]): PageCheck {
     const { seo: t, found } = messages();
     const lang = document.documentElement.lang.trim();
-    if (lang && !/^en(?:-|$)/i.test(lang)) return check('link-generic', t.labels.linkGeneric, 'none', t.genericNotChecked(oneLine(lang, 20)));
+    const primary = lang ? lang.split(/[-_]/)[0]!.toLowerCase() : 'en';
+    const phrases = Object.hasOwn(genericPhrases, primary) ? genericPhrases[primary as ToolbarLanguage] : undefined;
+    if (!phrases) return check('link-generic', t.labels.linkGeneric, 'none', t.genericNotChecked(oneLine(lang, 20)));
     const generic = links.flatMap(link => {
         const text = oneLine(link.textContent);
         const labelledBy = link.getAttribute('aria-labelledby')?.split(/\s+/).map(id => id && document.getElementById(id)?.textContent).join(' ');
         const label = oneLine(link.getAttribute('aria-label')) || oneLine(labelledBy);
-        return text && genericText(text) && !(label && !genericText(label))
+        return text && genericText(phrases, text) && !(label && !genericText(phrases, label))
             ? [issue('link-generic', link, t.genericSummary(text), `${t.comments.generic}${foundLine(found.linkText, text)}${foundLine(found.address, writtenAddress(link.getAttribute('href')))}`)]
             : [];
     });

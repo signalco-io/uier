@@ -11,7 +11,7 @@ import type { PageFixture } from './types';
 // - `?hreflang=bad`: an invalid value, a relative address, a value used twice, this page not among them;
 //   `?hreflang=good`: a valid set with this page; `?hreflang=canonical`: a canonical link to another page
 //   that none of the tags names
-// - `?bare`: a page without a viewport meta tag and without `lang`; `?lang=de`: a page in German
+// - `?bare`: a page without a viewport meta tag and without `lang`; `?lang=de`: a page in German; `?link=`: its link's text (Read more)
 // - `?many-links`: 120 links, each answering after 100 ms (Stop, the 100 address cap)
 // - `?blocked-links`: a CSP whose `connect-src` leaves out the site's own origin
 
@@ -128,6 +128,9 @@ const imagesHtml = `<img id="hero" src="/seo-page/images/hero.png" alt="The prod
     <div class="seo-page-spacer"></div>
     <img id="heavy" src="/seo-page/images/heavy.png" alt="A detailed photo" width="1000" height="700">`;
 
+/** Text written into the page's HTML as text */
+const escapeText = (text: string) => text.replace(/[&<>"]/g, char => `&#${char.charCodeAt(0)};`);
+
 const fixture: PageFixture = {
     head: url => hreflangTags(url),
     body: url => `<section id="seo-page">${url.searchParams.has('many-links') ? '' : imagesHtml}${links(url)}</section>`,
@@ -135,7 +138,7 @@ const fixture: PageFixture = {
     page: (url, embed) => url.searchParams.has('bare') || url.searchParams.has('lang') ? `<!doctype html>
 <html${url.searchParams.has('lang') ? ` lang="${url.searchParams.get('lang')}"` : ''}>
 <head><title>Plans for every team</title></head>
-<body><main><h1>Plans</h1><p>Every plan includes the toolbar. <a href="/seo-page/${projectOf(url)}/ok">Read more</a></p></main>
+<body><main><h1>Plans</h1><p>Every plan includes the toolbar. <a href="/seo-page/${projectOf(url)}/ok">${escapeText(url.searchParams.get('link') ?? 'Read more')}</a></p></main>
 ${embed}
 </body>
 </html>` : undefined,

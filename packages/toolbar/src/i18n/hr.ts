@@ -972,7 +972,7 @@ export const hr: Messages = {
             http: 'Koristi http na stranici s https.',
             missingTarget: (id: string) => `Upućuje na #${id}, kojeg nema na ovoj stranici.`
         },
-        genericNotChecked: (lang: string) => `Nije provjereno: provjeravane fraze su na engleskom, a stranica je na jeziku ${lang}.`,
+        genericNotChecked: (lang: string) => `Nije provjereno: provjeravane fraze su na engleskom, njemačkom, francuskom, španjolskom, talijanskom i hrvatskom, a stranica je na jeziku ${lang}.`,
         genericSummary: (text: string) => `Tekst je samo „${text}”.`,
         genericOk: 'Nijedna poveznica nema samo tekst poput „read more” ili „click here”.',
         generic: (count: number) => `${count} ${p(count, 'poveznica ne govori', 'poveznice ne govore', 'poveznica ne govori')} ništa izvan konteksta.`,

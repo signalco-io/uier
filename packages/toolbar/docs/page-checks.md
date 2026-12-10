@@ -302,7 +302,7 @@ checks (a `details` row, "Outline").
   `aria-labelledby`, `title` or an image's alt text), and addresses that look broken: empty, `#` alone,
   `javascript:`, not valid, containing `undefined`/`null`/`NaN`, `http` on an `https` page, or a `#id` on
   this page that is not there (hash routes and `#top` excepted). Generic link text ("read more", "click
-  here"; English, so not on a page in another language). **Check links** requests the page's links to its
+  here"; in the page's language when it is one of the toolbar's, otherwise not checked). **Check links** requests the page's links to its
   own site only when pressed (at most 100, a few at a time, never one that looks like an action) and
   reports the ones that answer with an error ([more](page-checks-seo-page.md#links)).
 - **Images**: `img` elements without `alt`, unless marked as decoration (`role="presentation"`/`none`,

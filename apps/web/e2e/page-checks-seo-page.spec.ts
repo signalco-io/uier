@@ -192,11 +192,18 @@ test('a page without a viewport or language, a page in German, valid and canonic
     await expect(check('link-generic')).toContainText('1 link says nothing out of context. Its text is only "Read more".');
     await expect(check('hreflang')).toHaveCount(0);
 
-    // A page in German: the English phrases are not checked
+    // A page in German: its own phrases are checked, not the English ones
     ({ check } = await open('lang=de'));
     await expect(check('lang')).toHaveAttribute('data-uier-check-state', 'pass');
+    await expect(check('link-generic')).toHaveAttribute('data-uier-check-state', 'pass');
+    ({ check } = await open('lang=de-AT&link=Mehr%20erfahren%20%E2%86%92'));
+    await expect(check('link-generic')).toHaveAttribute('data-uier-check-state', 'warn');
+    await expect(check('link-generic')).toContainText('Its text is only "Mehr erfahren →".');
+
+    // A page in a language without phrases: not checked
+    ({ check } = await open('lang=ja'));
     await expect(check('link-generic')).toHaveAttribute('data-uier-check-state', 'none');
-    await expect(check('link-generic')).toContainText('Not checked: the phrases checked are English, and the page is in de.');
+    await expect(check('link-generic')).toContainText('Not checked: the phrases checked are in English, German, French, Spanish, Italian and Croatian, and the page is in ja.');
 
     // A valid set with this page among them, then one that leaves out the canonical address
     ({ check } = await open('hreflang=good'));

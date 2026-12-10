@@ -46,8 +46,10 @@ their own: their rows are among the panel's, and the summary and the SEO button 
   or arrows) is a phrase that says nothing out of context: "click here", "here", "read more", "learn
   more", "more", "this", "link", "details", "continue" and the like (`genericPhrases` in `seo.ts`). A
   warning with an issue on each link; the reason says the text when they share it. A link with its own
-  `aria-label` or `aria-labelledby` that is not generic is left out. **The list is English**: on a page
-  whose `html[lang]` is another language it is a note, "Not checked"; on a page without `lang` it applies.
+  `aria-label` or `aria-labelledby` that is not generic is left out. **There is a list for each of the
+  toolbar's languages** (English, German, French, Spanish, Italian, Croatian): the page's `html[lang]`
+  picks one by its primary subtag (`de-AT` is German); a page without `lang` uses English; on a page in
+  another language it is a note, "Not checked". Typographic apostrophes compare as `'` ("plus d’infos").
 - **Check links** (`link-status`): a control at the end of the Links section, with its progress in a
   `role="status"` ("Checked 37 of 100") and one button that is Check links, Stop while it runs, then
   Check links again (the focus stays on it). It never runs unasked; the panel's Check again drops its

@@ -1001,7 +1001,7 @@ export const en = {
             http: 'It uses http on an https page.',
             missingTarget: (id: string) => `It points to #${id}, which is not on this page.`
         },
-        genericNotChecked: (lang: string) => `Not checked: the phrases checked are English, and the page is in ${lang}.`,
+        genericNotChecked: (lang: string) => `Not checked: the phrases checked are in English, German, French, Spanish, Italian and Croatian, and the page is in ${lang}.`,
         genericSummary: (text: string) => `Its text is only "${text}".`,
         genericOk: 'No link text like "read more" or "click here" alone.',
         generic: (count: number) => `${count} ${s(count, 'link says', 'links say')} nothing out of context.`,
