@@ -1,10 +1,20 @@
 import { Metadata, Viewport } from 'next';
+import localFont from 'next/font/local';
 import { GeistSans } from 'geist/font/sans';
-import { GeistMono } from 'geist/font/mono';
 import { brand } from '@uier/brand';
 import { siteOpenGraph } from '@/src/lib/metadata';
 import { themeScript } from '@/src/lib/themeScript';
 import './global.css';
+
+// Prose uses Geist Sans. Fetch Mono when a page actually needs machine text.
+const GeistMono = localFont({
+    src: '../node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2',
+    variable: '--font-geist-mono',
+    weight: '100 900',
+    adjustFontFallback: false,
+    preload: false
+});
+
 export default function RootLayout({ children }: {
     children: React.ReactNode;
 }) {
