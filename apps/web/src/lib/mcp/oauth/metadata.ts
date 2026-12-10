@@ -34,8 +34,8 @@ export function authorizationServerMetadata(issuer: string) {
 }
 
 /** The 401 challenge of the MCP endpoint. `invalid_token` only when a token was presented. */
-export function bearerChallenge(issuer: string, tokenPresented: boolean) {
-    return `Bearer realm="uier MCP", resource_metadata="${issuer}${protectedResourceMetadataPath}", scope="feedback:read"${tokenPresented ? ', error="invalid_token"' : ''}`;
+export function bearerChallenge(issuer: string, tokenPresented: boolean, scopes: readonly string[] = ['feedback:read']) {
+    return `Bearer realm="uier MCP", resource_metadata="${issuer}${protectedResourceMetadataPath}", scope="${scopes.join(' ')}"${tokenPresented ? ', error="invalid_token"' : ''}`;
 }
 
 /**

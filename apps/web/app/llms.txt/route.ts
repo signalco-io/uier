@@ -14,7 +14,7 @@ const instructions = `# ${brand.name}
 
 ### How to connect
 
-For MCP, connect over Streamable HTTP at \`${brand.url}${mcpEndpoint}\` using browser OAuth or an account-issued MCP token. Request \`feedback:read\` for website feedback or \`proofs:read\` for file feedback. After authentication, call \`tools/list\` and then \`list_projects\`. Use the returned project and thread IDs to read the selected feedback.
+For MCP, connect over Streamable HTTP at \`${brand.url}${mcpEndpoint}\`. Call \`tools/list\` before signing in to read the public tool definitions and their OAuth scope options. Tool calls require browser OAuth or an account-issued MCP token. Request \`feedback:read\` for website feedback or \`proofs:read\` for file feedback. Call \`list_projects\` after authentication and use the returned project and thread IDs to read the selected feedback.
 
 For REST, create a project-scoped token in Account → API tokens, keep \`feedback:read\` for reads and start with \`GET ${brand.url}/api/v1/projects\` using \`Authorization: Bearer <token>\`. Add reply or status permissions only when needed. Use a fresh \`Idempotency-Key\` for each new write and reuse the key when retrying that write.
 

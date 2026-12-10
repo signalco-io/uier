@@ -11,7 +11,8 @@ The public overview of what an agent can do is [uier.io/features/ai](https://uie
 The [site-hosted setup guide](https://uier.io/guides/mcp) walks through the offered client
 configurations, a first read and common connection problems. This reference retains the full contract.
 
-A coding tool connects in one of two ways:
+A coding tool can read the public tool definitions with `tools/list` before signing in. To call a
+tool, authenticate in one of two ways:
 
 - **Sign in from the tool (OAuth).** The tool opens uier in your browser, you choose what it may reach
   and do, and the tool receives tokens that it renews on its own. Nothing is copied into a file or an
@@ -243,7 +244,7 @@ deleted.
 
 | Endpoint | Method | What |
 | --- | --- | --- |
-| `/api/mcp` | `POST` | The MCP endpoint. `GET` and `DELETE` return 405 after authentication |
+| `/api/mcp` | `POST` | Public tool discovery. Tool calls, prompts, resources, skills and events require a token. `GET` and `DELETE` return 405 for unsigned requests or valid credentials |
 | `/.well-known/oauth-protected-resource/api/mcp` | `GET` | Protected resource metadata ([RFC 9728](https://datatracker.ietf.org/doc/html/rfc9728)) |
 | `/.well-known/oauth-authorization-server` | `GET` | Authorization server metadata ([RFC 8414](https://datatracker.ietf.org/doc/html/rfc8414)) |
 | `/api/oauth/authorize` | `GET` | Validates an authorization request and sends the browser to consent |
@@ -261,13 +262,15 @@ is no root `/.well-known/oauth-protected-resource`.
 
 ### Discovery
 
-`/api/mcp` answers a missing or unusable token with 401 and:
+The first protected call without a token returns HTTP 401. For example, `list_projects` requests:
 
 ```text
 WWW-Authenticate: Bearer realm="uier MCP", resource_metadata="https://uier.io/.well-known/oauth-protected-resource/api/mcp", scope="feedback:read"
 ```
 
-When a token was presented, the challenge adds `error="invalid_token"`: an unknown, expired or revoked
+The challenge suggests the scopes for the operation. For example, replying to website feedback
+requests `feedback:read feedback:reply`. A file reply requests `proofs:read feedback:reply`.
+For an unusable token, the challenge adds `error="invalid_token"`: an unknown, expired or revoked
 access token, a token issued for another resource, a refresh token or a code. The body is
 `{ "error": "sign_in_required", "message": "Sign in again from your coding tool, or use an unexpired access token from Account." }`.
 A request with another `Origin` gets 403 before authentication.
@@ -443,6 +446,8 @@ between requests in either.
 | Results | `resultType: "complete"`, the server's name in `_meta`, and for `server/discover` and the tool, prompt and resource template lists `ttlMs: 300000` with `cacheScope: "private"` | The plain result |
 | Removed there | `initialize` and `ping` (`404`, `-32601`), sessions | — |
 
+- The version handshake and `tools/list` work anonymously for both generations. Use a single
+  message for anonymous discovery. Legacy batches require authentication.
 - A `2026-07-28` request whose headers and body disagree is `400` with `-32020` (HeaderMismatch): a
   missing `MCP-Protocol-Version` or `Mcp-Method`, or an `Mcp-Name` that is missing or names something
   else than `params.name` (`tools/call`, `prompts/get`, the [event methods](#events-webhooks-streams-and-polling))
@@ -467,11 +472,16 @@ Both are public, readable from any origin, cacheable for an hour and answer `304
 `If-None-Match`. The card has the name `io.uier/uier`, a description, the repository, icons and one
 remote: the endpoint's address, the protocol revisions it speaks and, under
 `extensions["io.modelcontextprotocol/events"].webhooks.signingKeys`, the public key of the
-[server signature](#events-webhooks-streams-and-polling) on event webhooks. It holds nothing secret
-and grants nothing: the endpoint still asks for sign-in, and a client checks what the card says
-against the live connection.
+[server signature](#events-webhooks-streams-and-polling) on event webhooks. A client checks the card
+against the live connection. The endpoint asks for sign-in when the client calls a tool or accesses
+another protected method.
 
 ## Tools
+
+The public `tools/list` response includes each tool's schema and annotations. With OAuth enabled,
+`_meta.securitySchemes` describes the scope options for OAuth-aware clients. Each listed option is
+a starting grant. uier checks every invocation against the presented token and current project
+and thread access.
 
 | Tool | Scope | Behavior |
 | --- | --- | --- |
@@ -1079,6 +1089,8 @@ maps the error for the client. `e2e/mcpTelemetry.api.spec.ts` covers the events.
 
 ## Tests
 
+`e2e/mcpDiscovery.api.spec.ts` checks the same public catalog from both protocol generations and
+verifies authentication challenges for tool calls and private methods on the built app.
 `e2e/mcp.api.spec.ts` uses the official SDK client for the read/fix/reply/status path and adversarial
 isolation, image, expiry, revocation, membership and retry checks, and once as a `2026-07-28` client
 (`server/discover`, no handshake, standard headers); it also checks the Server Card, the AI Catalog
