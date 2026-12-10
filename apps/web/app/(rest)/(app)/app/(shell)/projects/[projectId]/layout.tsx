@@ -43,14 +43,15 @@ async function ProjectLayoutContent({ children, params }: LayoutProps<'/app/proj
     const invited = project.access === 'invited' && project.workspaceId !== PUBLIC_WORKSPACE_ID;
 
     return (
-        // On the comments and page checks the header is as wide as what is under them (marked with data-header-wide):
-        // the panel's width less the gutters, from the left, list and board alike (uier #363), so it stays put when the
-        // board scrolls. Other project pages keep the reading width. The tabs are the header's sibling, not its child, so they
-        // can stick under the top bar while the whole page scrolls (uier #413); `--project-tabs` is their height, which what
-        // sticks below them (the thread beside the list, the settings' sections) clears.
-        <div className="group/project flex flex-col [--project-tabs:2.5rem]">
+        // On every tab the header and the tabs are the panel's width less the gutters, from the left (`page-wide`), so the
+        // header stays put when the board scrolls (uier #363) and no tab has a narrower one (uier #521). So is the page under
+        // them (Files, Page checks, Settings, Install; each caps its own reading width), except the comments, which widen
+        // what lays things side by side themselves (ProjectComments). The tabs are the header's sibling, not its child, so
+        // they can stick under the top bar while the whole page scrolls (uier #413); `--project-tabs` is their height,
+        // which what sticks below them (the thread beside the list, the settings' sections) clears.
+        <div data-page-width="wide" className="group/project flex flex-col [--project-tabs:2.5rem]">
             <PageHeader
-                className="min-w-0 pb-4 group-has-[[data-header-wide]]/project:page-wide"
+                className="min-w-0 pb-4 page-wide"
                 media={<ProjectMark name={project.name} projectId={project.id} url={project.urls[0]} iconSize={projectIconSizes.header} className="size-14 rounded-xl text-xl [&>[data-mark-icon]]:p-2.5" />}
                 title={project.name}
                 description={(
@@ -85,7 +86,7 @@ async function ProjectLayoutContent({ children, params }: LayoutProps<'/app/proj
                 )} />
             <ProjectTabs projectId={project.id} publicId={project.publicId} hasSites={hasSites} filesEnabled={project.workspaceId !== PUBLIC_WORKSPACE_ID} install={hasSites && !feedback} />
             {/* The comments' filter row sits closer under the tabs than the other pages (uier #495), as far under them as its divider is under it (8 px, uier #511) */}
-            <div className="flex flex-col gap-6 pt-6 has-[[data-project-comments]]:pt-2">
+            <div className="flex flex-col gap-6 pt-6 not-has-[[data-project-comments]]:page-wide has-[[data-project-comments]]:pt-2">
                 {children}
             </div>
         </div>

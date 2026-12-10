@@ -11,15 +11,15 @@ import { ProjectSettingsLoading } from './ProjectSettingsLoading';
  * skeletons only where data goes (uier #439). The header shows the project's favicon and name as the sidebar already
  * has them, over a bar for the rest (`ProjectLoadingHeader`; Open review is in the shell's top bar). The tabs every
  * project has are the real tabs (`ProjectLoadingTabs`). Under them the loading state of the page being opened (`ProjectLoadingPage`): the
- * comments in their region, the page checks, a settings section, or onboarding's install step. As wide as the loaded page: on the comments and
- * the page checks the header is the panel's width less the gutters (`page-wide`, uier #363), like the project layout's.
+ * comments in their region, the page checks, a settings section, or onboarding's install step. As wide as the loaded page: the header, the tabs
+ * and every page but the comments are the panel's width less the gutters (`page-wide`, uier #363, #521), like the project layout's.
  */
 export function ProjectLoading() {
     return (
-        <div className="group/project flex flex-col [--project-tabs:2.5rem]">
+        <div data-page-width="wide" className="group/project flex flex-col [--project-tabs:2.5rem]">
             <ProjectLoadingHeader />
             <ProjectLoadingTabs />
-            <div className="flex flex-col gap-6 pt-6 has-[[data-project-comments]]:pt-2">
+            <div className="flex flex-col gap-6 pt-6 not-has-[[data-project-comments]]:page-wide has-[[data-project-comments]]:pt-2">
                 <ProjectLoadingPage
                     comments={<CommentsSection><ProjectCommentsLoading /></CommentsSection>}
                     files={<Loading label="Loading files"><Bar className="h-40 w-full rounded-xl" /></Loading>}

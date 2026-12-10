@@ -59,7 +59,10 @@ the separately bundled review toolbar owns its own query cache.
   comments list with its thread beside it ([comments inbox](comments-inbox.md)) do it, and the comments'
   filters header above them, the count line under that header and the project header take their width. [Page checks](page-checks.md)
   takes that width too (uier #214), and so does the project header above it. On a project's Comments and Page checks
-  the content and both headers are the full `page-wide` width from the left, with no cap and no centring ([uier #363](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fuier00000002&comment=comment_bqLvicXdinxKaoz_A8cT0)). uier's own workspace, which every account joins for Give feedback, is a
+  the content and both headers are the full `page-wide` width from the left, with no cap and no centring ([uier #363](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fuier00000002&comment=comment_bqLvicXdinxKaoz_A8cT0)). The project header and tabs are that width on every project tab, and so is every tab's page but the comments (Files,
+  Settings, Install; each caps its own reading width), so no tab has a narrower header ([uier #521](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2F77mdglfxC6KXVMZpvUkGN%2Ffiles&comment=comment_OCudbQMqk3WIWcyDcrcM1)):
+  the project layout is `data-page-width="wide"`, its header and tabs `page-wide`, and the page under them `page-wide`
+  unless it holds the comments (`data-project-comments`), which widen only what lays things side by side. uier's own workspace, which every account joins for Give feedback, is a
   `feedback` option in the switcher for people who are not its admins, and the menu leaves it out (uier #257): their
   sent feedback is in Give feedback's toolbar. Only while a saved selection still has them in it is it listed, checked,
   as "Feedback on uier" beside their own workspaces to switch back to. Every account is in another workspace too
@@ -259,9 +262,9 @@ the separately bundled review toolbar owns its own query cache.
   lists none. The header stays inside the page's data boundary, and the loaded page mounts its own: Create project,
   the tabs' counts and links and the filter all follow the lists that request reads.
 - The project's Open review (in the top bar) is a menu with Review and Visit site for every address; the header does not
-  repeat the addresses. On the comments page the header is as wide as the comments' filters header, the list
-  with its thread or the board's columns ([comments inbox](comments-inbox.md)); the project's other pages keep the
-  reading width. The install guide
+  repeat the addresses. On every tab the header is the panel's width less the gutters, like the comments' filters
+  header, the list with its thread or the board's columns ([comments inbox](comments-inbox.md)), and the other tabs'
+  pages take it too (uier #521). The install guide
   opens from the empty comments list and from Settings → Installation. It shows "Connected" with the latest
   comment's time once a comment came from one of the project's addresses, with the guide behind Show install
   guide. Its parts (`ScriptSnippet`, `PlatformSteps`, `InstallationCheck`) are exported for onboarding. The script
