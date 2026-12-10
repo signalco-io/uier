@@ -1,6 +1,7 @@
 'use client';
 
 import { beginShellSwitch, endShellSwitch, forgetCurrentShell, forgetShells, liveShell, restoreCurrentShell, selectAccountShell } from '@/src/lib/app/shellCache';
+import { clearAppReplyDrafts } from '../comments/replyDrafts';
 
 const changedKey = 'uier:account-changed';
 export const accountChangedKey = changedKey;
@@ -29,6 +30,8 @@ export async function changeAccount(input: { action: 'switch'; userId: string; n
         await restoreCurrentShell();
         throw error;
     }
+    if (input.action === 'sign-out-all' || (input.action === 'sign-out' && result.next === '/app/sign-in'))
+        clearAppReplyDrafts();
     // A deleted account leaves this browser like one that signed out, and its id is known without the live shell
     const leaves = input.action === 'sign-out' || input.action === 'delete-account';
     const left = input.action === 'delete-account' ? input.expectedUserId : signedOut;
