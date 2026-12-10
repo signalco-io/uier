@@ -1,8 +1,9 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Route } from '@playwright/test';
 import { appNavigation, closeAppNavigation, createProject, hydrated, setProjectAccess, signIn, uniqueEmail } from './support/app';
 import { verifiedReviewHeaders } from './support/reviewVerification';
 import { startReviewedSite } from './support/reviewedSite';
 import { boardCollapseCookieNames } from '../src/lib/app/boardCollapseCookie';
+import { commentsViewCookieNames } from '../src/lib/app/commentsViewPreference';
 
 test.use({ launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] } });
 
@@ -14,6 +15,35 @@ test.afterAll(async () => { await site.close(); });
 // CLS follows the toolbar: largest window, <1s between entries, <5s from its first entry.
 type Shift = { startTime: number; value: number; hadRecentInput: boolean; toolbarOnly: boolean; sources: { node: string; previous: DOMRectReadOnly; current: DOMRectReadOnly }[] };
 declare global { interface Window { projectShifts: Shift[] } }
+
+test('an empty project keeps its heading position when a legacy Board preference is restored', async ({ page }) => {
+    await signIn(page, uniqueEmail('empty-project-cls'));
+    const project = await createProject(page, { urls: [site.origin()] });
+    await page.evaluate(() => localStorage.setItem('uier:comments-view', 'board'));
+    await page.context().clearCookies({ name: commentsViewCookieNames.local });
+
+    const title = page.getByText('No comments yet', { exact: true });
+    let release!: () => void;
+    const scripts = new Promise<void>(resolve => { release = resolve; });
+    const holdScripts = async (route: Route) => {
+        await scripts;
+        await route.continue();
+    };
+    await page.route('**/_next/static/**/*.js', holdScripts);
+    let before!: number;
+    try {
+        await page.goto(`/app/projects/${project}`, { waitUntil: 'commit' });
+        await page.waitForFunction(() => performance.getEntriesByName('first-contentful-paint').length > 0);
+        await expect(title).toBeVisible();
+        await expect(page.getByRole('button', { name: 'List', exact: true })).toHaveAttribute('aria-pressed', 'true');
+        before = (await title.boundingBox())!.y;
+    } finally { release(); }
+    await expect(page.getByRole('button', { name: 'Board', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await page.unroute('**/_next/static/**/*.js', holdScripts);
+    expect((await title.boundingBox())!.y).toBe(before);
+    await expect(page.getByRole('link', { name: 'Set up reviews' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Invite', exact: true })).toBeVisible();
+});
 
 test('project comments keep CLS below 0.1 through a remembered board load and unread changes', async ({ page, request, browser }, testInfo) => {
     test.setTimeout(90_000);

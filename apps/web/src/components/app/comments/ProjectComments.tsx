@@ -298,6 +298,9 @@ function ProjectCommentsView({ labels = [], workflow = defaultStatusWorkflow, pr
         loading: laneLoading(lane), error: Boolean(pager.error) || pager.failedLanes.has(lane), loadMore: () => { if (pager.error) pager.retry(); else void pager.loadMore(lane); } });
     const budgetExceeded = pager.error === 'budget' || pager.data.paging.queryTooExpensive;
     const populated = pager.data.paging.scopeTotal > 0 || Boolean(budgetExceeded);
+    // An empty List and Board share the search row. Restoring an older Board preference during
+    // hydration must not remove a row of zero-count tabs above the empty state.
+    const showStatusCounts = populated || archived || board || query.status !== 'active';
     // The board's status filter (uier #335) narrows its columns to one; the others stay, empty, as drop targets
     const boardStatus = board ? boardStatusFilter(query.status) : undefined;
     const shown = filtered.filter(comment => inArchive(comment) && (board ? !boardStatus || commentStatus(comment) === boardStatus : statusMatches(query.status, commentStatus(comment))));
@@ -368,7 +371,7 @@ function ProjectCommentsView({ labels = [], workflow = defaultStatusWorkflow, pr
                     const result = await setBoardGroupingAction(projectId, ids.length > 0, ids).catch(() => ({ ok: false as const, error: t("Could not save the board. Try again.") }));
                     if (result && !result.ok) toast.error(result.error);
                     else if (result?.ok) confirmBoardSettings({ groupIds: ids.length ? labels.filter(label => ids.includes(label.id)).map(label => label.id) : false });
-                })} />} verificationEnabled={workflow.verificationEnabled === true} labels={labels} label={query.label} search={search} onSearch={value => setSearchDraft({ url: urlKey, value })} priority={query.priority} author={authorFilter} environment={query.environment} environments={environments} historySources={historySources} unread={Boolean(query.unread)} unreadCount={pager.data.paging.unreadCount} view={board ? 'board' : 'list'} status={query.status} statusCounts={pager.data.paging.queryTooExpensive ? undefined : statusCounts} statusUnread={statusUnread} people={query.people} page={query.page} pages={pages}
+                })} />} verificationEnabled={workflow.verificationEnabled === true} labels={labels} label={query.label} search={search} onSearch={value => setSearchDraft({ url: urlKey, value })} priority={query.priority} author={authorFilter} environment={query.environment} environments={environments} historySources={historySources} unread={Boolean(query.unread)} unreadCount={pager.data.paging.unreadCount} view={board ? 'board' : 'list'} status={query.status} statusCounts={showStatusCounts && !pager.data.paging.queryTooExpensive ? statusCounts : undefined} statusUnread={statusUnread} people={query.people} page={query.page} pages={pages}
                 countLine={populated ? { summary: unreadSummary, actions: unreadActions } : undefined} />
             {(pager.error || budgetExceeded) && <p role="status" className="m-0 text-sm text-muted-foreground">
                 {budgetExceeded ? t('This search is too large. Narrow the environment or author and try again.') : t('Comments could not be refreshed. Your loaded comments are still shown.')}
