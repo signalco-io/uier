@@ -80,10 +80,18 @@ only trusted presses, so these clicks (and a page script's) never pin a comment.
   (`div.uier-copy-menu`) into Thread options ([uier #528](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_6hSfRv6SK5sV7gpAG_ECe)): an anchor on either item is on that item
   (`data-uier-copy`), one elsewhere in the old menu on Thread options' menu, and the saved Copy button that opened it
   is Thread options' button (`data-uier-thread-options`) in the same header row. Only these exact shapes are rewritten.
-- Thread options' Attach opens its items as a layer of its own (the group's id in its `aria-controls`), so a
-  comment on Upload recording saves it as a nested opener and a link to it opens the thread, Thread options and the
-  items again. The thread's header has the same DOM path for every reviewer: what only an editor gets (Attach's file
-  inputs) adds no wrapper around it.
+- Thread options' Attach opens its items as a layer of its own (the group's id in its `aria-controls`), so a comment
+  on Upload recording saves it as a nested opener and a link to it opens the thread, Thread options and the items
+  again. Each item names itself (`data-anchor="attach-upload"`, from `item.key`), and the selector builder uses a
+  toolbar element's `data-anchor` instead of its position, so the item keeps its anchor when a saved screenshot takes
+  the image actions away.
+- Changing a part keeps the paths of what was already there, so comments saved on it keep their elements: a path is
+  counted by tag (`button:nth-of-type(4)`), so a new control goes in a wrapper of a tag the others don't count. In
+  Thread options, Attach and Copy are in spans, so Edit, Reattach, Archive, Delete… and the priority group keep their
+  places among the menu's buttons and divs; Thread options' button stays a direct child of the header's row of
+  actions. The header is the same element structure for every reviewer: the number is a span for a guest and a
+  span holding the link for a member, the page check's icon is the svg itself and the first message's avatar a div,
+  so the spans after them keep their anchors. What only an editor gets (Attach's file inputs) adds no wrapper.
 - Reviewed page layers use the same saved outer opener and closed-pin behaviour, but page openers
   are never pressed automatically. Their selectors skip framework-generated ids and keep bounded
   semantic alternatives; native invokers and the trigger observed opening a script dialog count even

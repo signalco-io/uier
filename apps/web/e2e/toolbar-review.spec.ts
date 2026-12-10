@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { animationsFinished, isolatedOrigin, newVisitor, openLanding, openThread, toolbar } from './support/toolbar';
 import { expectNoAxeViolations } from './accessibility';
+import { pngImage } from './support/images';
 
 async function middleOf(target: Locator): Promise<[number, number]> {
     const box = (await target.boundingBox())!;
@@ -347,6 +348,43 @@ async function firstThread(page: Page, origin: string) {
     return threadWith(page, 'The heading could be shorter.');
 }
 
+test('comments saved on Thread options before Attach and Copy moved into it keep their items (uier #528)', async ({ browser }, testInfo) => {
+    const { context, page } = await newVisitor(browser, testInfo);
+    await page.setViewportSize({ width: page.viewportSize()!.width, height: 1200 });
+    const origin = isolatedOrigin(testInfo);
+    const thread = await firstThread(page, origin);
+    // The number is a span for a guest as for a member (whose span holds the link), so what follows it keeps its anchor
+    const number = thread.locator('[data-uier-thread-number]');
+    expect(await number.evaluate(element => element.tagName)).toBe('SPAN');
+    await expect(number.getByRole('link')).toHaveCount(0);
+    await thread.getByRole('button', { name: 'Thread options', exact: true }).click();
+    const menu = page.getByRole('dialog', { name: 'Thread options', exact: true });
+    const remove = menu.getByRole('button', { name: 'Delete…', exact: true });
+    await expect(remove).toBeVisible();
+    await animationsFinished(menu);
+
+    await toolbar(page).getByRole('button', { name: 'Add comment' }).click();
+    await pointAt(page, remove);
+    const comment = await send(page, 'Say what deleting removes.');
+    // The paths a toolbar saved before uier #528: Delete… after the buttons before it (Attach and Copy, in spans, are not
+    // among them), and Thread options' button straight in the header's row of actions
+    const before = await menu.evaluate(element => [...element.querySelectorAll(':scope > div > button')].map(button => button.textContent?.trim()));
+    expect(before.at(-1)).toBe('Delete…');
+    expect(before).not.toContain(expect.stringMatching(/^Copy|^Attach$/));
+    expect(comment.position.selector).toBe(`#uier-toolbar>>>div.uier-thread-menu>div:nth-of-type(1)>button:nth-of-type(${before.length})`);
+    expect(comment.position.layer?.nested).toEqual([expect.stringMatching(/>div:nth-of-type\(\d+\)>button:nth-of-type\(\d+\)$/)]);
+
+    // A link to it opens the thread, then Thread options, then the comment on Delete… (not on what took its place)
+    await page.goto(`${origin}/?uier-comment=${comment.id}`);
+    await expect(thread).toBeVisible();
+    await expect(menu).toBeVisible();
+    const own = threadWith(page, 'Say what deleting removes.');
+    await expect(own.locator('[data-uier-anchor-state]')).toHaveAttribute('data-uier-anchor-state', 'exact');
+    const pin = page.locator(`[data-uier-comment="${comment.id}"]`);
+    await expect.poll(async () => contains((await remove.boundingBox())!, (await pin.boundingBox())!, 40)).toBe(true);
+    await context.close();
+});
+
 test('a comment saved on the old Copy menu opens Thread options on Copy issue (uier #528)', async ({ browser }, testInfo) => {
     const { context, page } = await newVisitor(browser, testInfo);
     const origin = isolatedOrigin(testInfo);
@@ -366,14 +404,15 @@ test('a comment saved on the old Copy menu opens Thread options on Copy issue (u
         const body = request.postDataJSON();
         optionsSelector = body.position.layer.nested[0];
         body.position.selector = legacyCopyMenu;
-        body.position.layer.nested = [optionsSelector.replace(/>span:nth-of-type\(\d+\)>button:nth-of-type\(1\)$/, '>span:nth-of-type(9)>button:nth-of-type(1)')];
+        // The old Copy button was in a span of its own in the header's row of actions, where Thread options' button is
+        body.position.layer.nested = [optionsSelector.replace(/>button:nth-of-type\(\d+\)$/, '>span:nth-of-type(9)>button:nth-of-type(1)')];
         await route.fallback({ postData: JSON.stringify(body) });
     });
     await toolbar(page).getByRole('button', { name: 'Add comment' }).click();
     await pointAt(page, copyIssue);
     const legacy = await send(page, 'Say where the issue is copied to.');
     await page.unroute('**/api/comments');
-    expect(optionsSelector).toMatch(/>span:nth-of-type\(\d+\)>button:nth-of-type\(1\)$/);
+    expect(optionsSelector).toMatch(/>div:nth-of-type\(\d+\)>button:nth-of-type\(\d+\)$/);
     expect(legacy.position.selector).toBe(legacyCopyMenu);
     expect(legacy.position.layer?.nested).toEqual([expect.stringMatching(/>span:nth-of-type\(9\)>button:nth-of-type\(1\)$/)]);
 
@@ -408,13 +447,20 @@ test('a comment on an item under Attach opens Thread options and its items again
     await toolbar(page).getByRole('button', { name: 'Add comment' }).click();
     await pointAt(page, upload);
     const comment = await send(page, 'Say which formats work.');
-    expect(comment.position.selector).toMatch(/^#uier-toolbar>>>div\.uier-thread-menu>/);
+    expect(comment.position.selector).toMatch(/^#uier-toolbar>>>div\.uier-thread-menu>.*>button\[data-anchor="attach-upload"\]$/);
     expect(comment.position.layer?.nested).toHaveLength(2);
+
+    // A saved screenshot takes the image actions away, and Upload recording moves up: the comment stays on it
+    await page.keyboard.press('Escape');
+    await expect(threadWith(page, 'Say which formats work.')).toHaveCount(0);
+    await thread.getByLabel('Upload screenshot image').setInputFiles({ name: 'evidence.png', mimeType: 'image/png', buffer: Buffer.from(pngImage.split(',')[1]!, 'base64') });
+    await expect(thread.getByRole('button', { name: 'Screenshot of the commented part of the page' })).toBeVisible();
 
     // A link to it opens the thread, Thread options and Attach's items, then the comment on Upload recording
     await page.goto(`${origin}/?uier-comment=${comment.id}`);
     await expect(thread).toBeVisible();
     await expect(upload).toBeVisible();
+    await expect(items.getByRole('button', { name: 'Attach image', exact: true })).toHaveCount(0);
     const reply = threadWith(page, 'Say which formats work.');
     await expect(reply.locator('[data-uier-anchor-state]')).toHaveAttribute('data-uier-anchor-state', 'exact');
     const pin = page.locator(`[data-uier-comment="${comment.id}"]`);

@@ -12,11 +12,10 @@ export function CheckOrigin({ check }: { check: CommentCheck }) {
     const label = t.thread.fromCheck(t.checks.kinds[check.type]);
     const { triggerProps, tooltip } = useIconTooltip(label);
     const Icon = check.type === 'accessibility' ? AccessibilityIcon : check.type === 'consent' ? ConsentIcon : SeoIcon;
+    // The icon itself, without a wrapper: the header's spans after it keep the anchors they had before it
     return <>
-        <span role="img" tabIndex={-1} aria-label={label} data-uier-check-origin={check.type} {...triggerProps}
-            className="inline-flex shrink-0 items-center text-muted-foreground">
-            <Icon size={14} aria-hidden="true" />
-        </span>
+        <Icon size={14} role="img" aria-label={label} data-uier-check-origin={check.type} {...triggerProps}
+            className="shrink-0 text-muted-foreground" />
         {tooltip}
     </>;
 }

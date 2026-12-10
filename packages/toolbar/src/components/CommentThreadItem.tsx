@@ -51,13 +51,13 @@ function MessageAgent({ agent }: { agent: MessageAgentView }) {
  * A message's avatar names its author on hover or keyboard focus (uier #323): the full name, "(you)" and
  * the agent that wrote it for them, with the model and reasoning level members get.
  */
-function MessageAuthorAvatar({ name, person, agent }: { name: string; person: string; agent?: MessageAgentView }) {
+function MessageAuthorAvatar({ name, person, agent, className }: { name: string; person: string; agent?: MessageAgentView; className?: string }) {
     const t = useMessages();
     const label = agent ? `${person}. ${t.thread.writtenBy(agentDescription(agent, t))}` : person;
     const { triggerProps, tooltip } = useIconTooltip(label, undefined, { prose: Boolean(agent) });
     return <>
         <Avatar size="sm" role="img" aria-label={label} tabIndex={0} {...triggerProps}
-            className="shrink-0 border bg-accent text-[11px] font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            className={`shrink-0 border bg-accent text-[11px] font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring${className ? ` ${className}` : ''}`}>
             {avatarText(name)}
         </Avatar>
         {tooltip}
@@ -202,7 +202,8 @@ export function CommentThreadItem({ comment, threadItem, first, header, optionsR
     // under it, each whole, never over the actions (uier #510). In the header the first message's avatar starts it,
     // as a reply's does (uier #530), and its kind ends it (uier #525)
     const authorLine = <>
-        {merged && <span className="mr-1 inline-flex shrink-0"><MessageAuthorAvatar name={authorName} person={isMe ? t.thread.authorYou(person) : person} agent={agent} /></span>}
+        {/* The avatar is a div, not a span: the author line's spans keep the anchors they had before it */}
+        {merged && <MessageAuthorAvatar name={authorName} person={isMe ? t.thread.authorYou(person) : person} agent={agent} className="mr-1" />}
         <Typography level="body2" semiBold noWrap className="min-w-0 max-w-full text-foreground" title={authorName}>
             {isMe ? t.thread.you : agent ? person : authorName}
         </Typography>

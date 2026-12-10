@@ -43,6 +43,8 @@ test('a new thread shows its comment and reply box; triage and email controls ar
     await expect(thread.getByRole('button', { name: 'Copy', exact: true })).toHaveCount(0);
     // A member opens the thread in the app from its number (uier #531), in a new tab
     const number = thread.getByRole('link', { name: /^Comment #\d+$/ });
+    // In a span, as a guest's number is, so the header's anchors are the same for every reviewer
+    expect(await number.evaluate(element => element.parentElement?.tagName)).toBe('SPAN');
     await expect(number).toHaveAttribute('href', /\/app\/projects\/[^/?]+\?comment=comment_/);
     await expect(number).toHaveAttribute('target', '_blank');
     // The first message's author has their avatar, as a reply's does (uier #530)

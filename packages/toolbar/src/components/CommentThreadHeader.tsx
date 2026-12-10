@@ -221,16 +221,17 @@ function CommentNumber({ number, href }: { number: number; href?: string }) {
     const t = useMessages();
     const { triggerProps, tooltip } = useIconTooltip(t.thread.openInApp);
     const text = <><span className="sr-only">{t.thread.commentNumberPrefix}</span>#{number}</>;
-    if (!href) return <span className="truncate font-mono text-xs tabular-nums text-muted-foreground">{text}</span>;
-    return <>
+    // A span for everyone, as before the link, so what follows it in the header has the same anchor for every reviewer
+    if (!href) return <span data-uier-thread-number="" className="truncate font-mono text-xs tabular-nums text-muted-foreground">{text}</span>;
+    return <span data-uier-thread-number="" className="inline-flex min-w-0">
         {/* On a touch screen the link itself is 44 × 44 px, taking its room in the line, so its hit area never
             reaches over the status beside it */}
-        <a href={href} target="_blank" rel="noopener noreferrer" data-uier-thread-number="" {...triggerProps}
+        <a href={href} target="_blank" rel="noopener noreferrer" {...triggerProps}
             className="inline-flex min-w-0 items-center justify-center rounded-sm font-mono text-xs tabular-nums text-muted-foreground underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11 pointer-coarse:min-w-11">
             <span className="truncate">{text}</span>
         </a>
         {tooltip}
-    </>;
+    </span>;
 }
 
 /** The thread's quiet icon actions; the tooltip names them, so does the label for assistive technologies */
@@ -445,43 +446,43 @@ export function CommentThreadHeader({ comment, message, onMarkedUnread, onReques
                     {message?.author && <span className="flex min-w-0 max-w-full flex-wrap items-center gap-x-1" data-uier-thread-author="">{message.author}</span>}
                 </Row>
                 {/* Always on the first line: the device marks and the actions (uier #470) */}
-                <Row className="-mr-1 ml-auto shrink-0">
+                {/* Relative for "Issue copied." under Thread options */}
+                <Row className="relative -mr-1 ml-auto shrink-0">
                     <CommentAssignee comment={comment} className={threadActionClassName} />
                     {message?.device}
                     {/* A comment on its way has no reactions, link, issue or options yet */}
                     {!comment.pending && <>
                         {message?.reaction}
-                        <span className="relative inline-flex shrink-0">
-                            <CommentThreadMenu className={compactThreadActionClassName} triggerRef={optionsRef} actions={{
-                                message: message?.actions,
-                                assign: comment.permissions?.assign ? { label: assignedText(comment, t), onAssign: () => setAssigning('menu') } : undefined,
-                                priority: comment.permissions?.priority ? { value: comment.priority, pending: prioritize.isPending, onChange: handlePriority } : undefined,
-                                verify: verification?.request && onRequestVerification
-                                    ? { label: comment.verification?.outcome === 'pending' && !comment.resolved ? t.thread.requestNewCheck : t.thread.requestVerification, onRequest: onRequestVerification }
-                                    : undefined,
-                                archive: canResolve ? {
-                                    archived: Boolean(comment.archivedAt), pending: archive.isPending || custom.mutation.isPending,
-                                    onToggle: () => handleArchive(!comment.archivedAt),
-                                    destinations: archiveOptions.length > 1 ? archiveOptions.map(status => ({
-                                        id: status.id, label: statusLabel(status, t), description: status.description,
-                                        selected: Boolean(comment.archivedAt && comment.archiveStatusId === status.id),
-                                        onChoose: async () => {
-                                            try {
-                                                await custom.mutation.mutateAsync({ commentId: comment.id, statusId: status.id });
-                                                announce(t.thread.archived);
-                                            } catch { /* The thread shows the mutation error below. */ }
-                                        }
-                                    })) : undefined
-                                } : undefined,
-                                follow: notifications.follow,
-                                mute: notifications.mute,
-                                markUnread: canMarkUnread ? { pending: unreadMutation.isPending, onMarkUnread: handleMarkUnread } : undefined,
-                                openInApp: appLink ? { href: appLink } : undefined,
-                                copy: { pending: issue.pending, onCopyIssue: () => void issue.copy(), linkAvailable: comment.source?.available !== false, onCopyLink: () => void handleCopyLink() }
-                            }} />
-                            {/* "Issue copied." under Thread options, where Copy issue was chosen */}
-                            <CopiedNotice state={issue} />
-                        </span>
+                        <CommentThreadMenu className={compactThreadActionClassName} triggerRef={optionsRef} actions={{
+                            message: message?.actions,
+                            assign: comment.permissions?.assign ? { label: assignedText(comment, t), onAssign: () => setAssigning('menu') } : undefined,
+                            priority: comment.permissions?.priority ? { value: comment.priority, pending: prioritize.isPending, onChange: handlePriority } : undefined,
+                            verify: verification?.request && onRequestVerification
+                                ? { label: comment.verification?.outcome === 'pending' && !comment.resolved ? t.thread.requestNewCheck : t.thread.requestVerification, onRequest: onRequestVerification }
+                                : undefined,
+                            archive: canResolve ? {
+                                archived: Boolean(comment.archivedAt), pending: archive.isPending || custom.mutation.isPending,
+                                onToggle: () => handleArchive(!comment.archivedAt),
+                                destinations: archiveOptions.length > 1 ? archiveOptions.map(status => ({
+                                    id: status.id, label: statusLabel(status, t), description: status.description,
+                                    selected: Boolean(comment.archivedAt && comment.archiveStatusId === status.id),
+                                    onChoose: async () => {
+                                        try {
+                                            await custom.mutation.mutateAsync({ commentId: comment.id, statusId: status.id });
+                                            announce(t.thread.archived);
+                                        } catch { /* The thread shows the mutation error below. */ }
+                                    }
+                                })) : undefined
+                            } : undefined,
+                            follow: notifications.follow,
+                            mute: notifications.mute,
+                            markUnread: canMarkUnread ? { pending: unreadMutation.isPending, onMarkUnread: handleMarkUnread } : undefined,
+                            openInApp: appLink ? { href: appLink } : undefined,
+                            copy: { pending: issue.pending, onCopyIssue: () => void issue.copy(), linkAvailable: comment.source?.available !== false, onCopyLink: () => void handleCopyLink() }
+                        }} />
+                        {/* "Issue copied." under Thread options, where Copy issue was chosen. Thread options' button stays a
+                            direct child of this row, where comments saved on it before found it */}
+                        <CopiedNotice state={issue} />
                     </>}
                 </Row>
             </Row>

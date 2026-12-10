@@ -167,17 +167,19 @@ export function CommentThreadMenu({ className, actions, triggerRef }: { classNam
                     <MenuButton buttonRef={takeFirst()} icon={<MyLocation size={16} />} label={t.thread.reattach} disabled={message?.disabled} onClick={() => { leaveFocus.current = true; run(reattach); }}>{t.thread.reattachMenu}</MenuButton>
                 )}
                 {/* An image pasted with the keyboard on it or its items attaches it. Its items are a layer of their own
-                    (`aria-controls`), so a comment on one of them opens them again (docs/toolbar-review.md) */}
-                {attach && <div className="contents" onPaste={attach.onPaste}>
+                    (`aria-controls`), so a comment on one of them opens them again; each names itself (`data-anchor`).
+                    Attach and Copy are in spans, so the other items keep their places among the menu's buttons and
+                    divs, and comments saved on them before keep their items (docs/toolbar-review.md) */}
+                {attach && <span className="contents" onPaste={attach.onPaste}>
                     <MenuButton buttonRef={takeFirst()} icon={<Paperclip size={16} />} disabled={message?.disabled}
                         aria-expanded={choosingAttach} aria-controls={choosingAttach ? attachGroupId : undefined} data-uier-attach-evidence=""
                         onClick={() => setChoosingAttach(!choosingAttach)}>
                         {t.thread.attachMenu}
                     </MenuButton>
                     {choosingAttach && (
-                        <div id={attachGroupId} role="group" aria-label={t.thread.attachMenu} data-uier-attach-evidence="" className="flex flex-col pl-6">
+                        <span id={attachGroupId} role="group" aria-label={t.thread.attachMenu} data-uier-attach-evidence="" className="flex flex-col pl-6">
                             {attach.items.map(item => (
-                                <Button key={item.key} variant="plain" size="sm" fullWidth className="justify-start gap-2 font-normal"
+                                <Button key={item.key} data-anchor={`attach-${item.key}`} variant="plain" size="sm" fullWidth className="justify-start gap-2 font-normal"
                                     aria-describedby={item.describedBy} disabled={item.disabled || message?.disabled}
                                     startDecorator={<span className="flex size-4 shrink-0 items-center justify-center" aria-hidden="true">{item.icon}</span>}
                                     // The file picker and the browser's capture prompt open from the same press
@@ -185,9 +187,9 @@ export function CommentThreadMenu({ className, actions, triggerRef }: { classNam
                                     {item.label}
                                 </Button>
                             ))}
-                        </div>
+                        </span>
                     )}
-                </div>}
+                </span>}
                 {assign && (
                     // The visible words are part of the name: "Assigned to you. Change assignee"
                     <MenuButton buttonRef={takeFirst()} icon={<User size={16} />} label={t.thread.changeAssignee(assign.label)} onClick={() => run(assign.onAssign)}>
@@ -245,7 +247,7 @@ export function CommentThreadMenu({ className, actions, triggerRef }: { classNam
                         {t.thread.markUnread}
                     </MenuButton>
                 )}
-                {copy && <>
+                {copy && <span className="contents">
                     {/* Each says what it copies, as the app's Copy menu does */}
                     <MenuButton buttonRef={takeFirst()} icon={<FileText size={16} />} className={describedItemClassName} data-uier-copy="issue" disabled={copy.pending} onClick={() => run(copy.onCopyIssue)}>
                         <span className="flex flex-col whitespace-normal">
@@ -259,7 +261,7 @@ export function CommentThreadMenu({ className, actions, triggerRef }: { classNam
                             <span className="text-xs font-normal text-muted-foreground">{copy.linkAvailable ? t.copy.linkDescription : t.copy.linkUnavailable}</span>
                         </span>
                     </MenuButton>
-                </>}
+                </span>}
                 {openInApp && (
                     <MenuButton buttonRef={takeFirst()} icon={<ExternalLink size={16} />} href={openInApp.href} onClick={() => run(() => undefined)}>
                         {t.thread.openInApp}
