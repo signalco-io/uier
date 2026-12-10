@@ -73,7 +73,14 @@ test('REST routes expose JSON errors, least-privilege requirements and the stati
     const document = await descriptor.json();
     expect(document.openapi).toBe('3.1.1');
     expect(document.externalDocs.url).toBe('https://uier.io/developers/api#deprecation-policy');
-    expect(document.components.securitySchemes.bearerAuth).toMatchObject({ type: 'http', scheme: 'bearer' });
+    const { bearerAuth } = document.components.securitySchemes;
+    expect(Object.keys(document.components.securitySchemes)).toEqual(['bearerAuth']);
+    expect(bearerAuth).toMatchObject({ type: 'http', scheme: 'bearer' });
+    expect(bearerAuth['x-uier-scopes']).toEqual({
+        'feedback:read': expect.stringContaining('read website feedback'),
+        'feedback:reply': expect.stringContaining('Post replies'),
+        'feedback:status': expect.stringContaining('workflow status')
+    });
     const operations = Object.values<Record<string, { operationId: string; security: unknown }>>(document.paths).flatMap(path => Object.values(path));
     expect(Object.fromEntries(operations.map(operation => [operation.operationId, operation.security]))).toEqual({
         listProjects: [{ bearerAuth: ['feedback:read'] }],

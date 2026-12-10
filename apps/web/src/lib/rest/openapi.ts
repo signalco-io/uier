@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { apiPageLimit, apiRateLimitPolicy, apiRequestLimit, apiRoot, operationScopes, replyBody, responses, statusBody } from './contract';
+import { apiPageLimit, apiRateLimitPolicy, apiRequestLimit, apiRoot, operationScopes, replyBody, responses, restScopeDescriptions, statusBody } from './contract';
 
 const documentSchema = (schema: z.ZodType) => z.toJSONSchema(schema, { target: 'draft-2020-12' });
 const json = (schema: object) => ({ 'application/json': { schema } });
@@ -54,7 +54,11 @@ export const openapi = {
     servers: [{ url: apiRoot }],
     externalDocs: { description: 'REST API versioning and deprecation policy', url: 'https://uier.io/developers/api#deprecation-policy' },
     security: [{ bearerAuth: [] }],
-    components: { securitySchemes: { bearerAuth: { type: 'http', scheme: 'bearer', description: 'Paste a uier REST API token with the permission named on the operation.' } },
+    components: { securitySchemes: { bearerAuth: {
+        type: 'http', scheme: 'bearer',
+        description: 'Create a token in [Account → API tokens](/app/account/api-tokens). Select the projects and permissions required by your integration.',
+        'x-uier-scopes': restScopeDescriptions
+    } },
         schemas: { Error: { type: 'object', required: ['error', 'message', 'resolution'], properties: { error: { type: 'string' }, message: { type: 'string' },
             resolution: { type: 'string' }, reason: { type: 'string' }, usage: { type: 'string' } } } } },
     paths: {

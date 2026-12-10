@@ -1,3 +1,4 @@
+import { KnownPages } from '@/src/knownPages';
 import { mcpScopes } from '../scopes';
 import { mcpResource, protectedResourceMetadataPath } from './config';
 
@@ -8,7 +9,8 @@ export function protectedResourceMetadata(issuer: string) {
         authorization_servers: [issuer],
         scopes_supported: [...mcpScopes],
         bearer_methods_supported: ['header'],
-        resource_name: 'uier'
+        resource_name: 'uier',
+        resource_documentation: `${issuer}${KnownPages.McpServer}`
     };
 }
 

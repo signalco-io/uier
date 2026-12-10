@@ -80,8 +80,18 @@ test('a person grants selected feedback access, connects a compatible client, an
     const client = new Client({ name: 'explicit-user-client', version: '1.0.0' });
     await client.connect(new StreamableHTTPClientTransport(new URL('/api/mcp', baseURL), { requestInit: { headers: { Authorization: `Bearer ${token}` } } }));
     try {
+        const { tools } = await client.listTools();
+        expect(tools).toEqual(expect.arrayContaining([
+            expect.objectContaining({ name: 'list_projects', inputSchema: expect.objectContaining({ type: 'object' }) }),
+            expect.objectContaining({ name: 'reply_to_feedback', inputSchema: expect.objectContaining({ type: 'object' }) })
+        ]));
         const projects = (await client.callTool({ name: 'list_projects', arguments: {} })).structuredContent;
         expect(projects).toMatchObject({ items: [{ id: projectId, name: 'Client review' }] });
+        const reply = await client.callTool({ name: 'reply_to_feedback', arguments: {
+            projectId, commentId: 'missing-thread', text: 'Sandbox reply', idempotencyKey: crypto.randomUUID()
+        } });
+        expect(reply.isError).toBe(true);
+        expect(reply.structuredContent).toMatchObject({ message: 'This connection needs feedback:reply.' });
         // The running app serves the plugin's skills from its deployment files.
         const skills = (await client.listResources()).resources.map(resource => resource.uri);
         expect(skills).toEqual(expect.arrayContaining(['skill://uier-monitor/SKILL.md', 'skill://uier-monitor-script/SKILL.md']));

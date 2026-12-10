@@ -58,11 +58,15 @@ OAuth rules (`src/lib/mcp/oauth/`, `app/api/oauth/`):
   access tokens already issued.
 - Discovery: `next.config.ts` rewrites `/.well-known/oauth-protected-resource/api/mcp` and
   `/.well-known/oauth-authorization-server` to `app/api/oauth/metadata/{protected-resource,authorization-server}`.
-  Public JSON, `Access-Control-Allow-Origin: *`, five-minute cache. No root protected-resource document,
+  Public JSON, `Access-Control-Allow-Origin: *`, five-minute cache. The protected resource document
+  lists `scopes_supported` and links to the MCP setup page at `/mcp` via `resource_documentation`.
+  No root protected-resource document,
   no OpenID configuration. Every 401 from `handleMcp` carries the RFC 9728 challenge
   (`bearerChallenge`): `resource_metadata`, `scope="feedback:read"`, and `error="invalid_token"` when a
   token was presented. The signed-in browser OAuth test uses an SDK client to verify `tools/list`
   over the running endpoint and checks that a write outside the grant starts scope approval.
+  The access-token browser test lists tools with a read-only token and checks that a reply is
+  refused for lack of the write grant.
 - The issuer is the `appBaseUrl()` origin. The resource is exactly `<origin>/api/mcp`, compared with
   `isMcpResource`, never by prefix; tokens are accepted only for it and never forwarded.
 - `app/api/oauth/{authorize,token,register,revoke}` run through `oauthEndpoint` (RFC 6749 JSON errors,

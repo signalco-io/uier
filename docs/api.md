@@ -54,8 +54,9 @@ toward the project's reply limits.
 
 Errors are `application/json` with a stable `error` code, a `message` and a `resolution` hint. A
 403 caused by a missing permission includes `error="insufficient_scope"` and the required `scope`
-in `WWW-Authenticate`. The OpenAPI document lists the required permission in each operation’s security
-requirements. Choose these permissions when you create the REST token in Account.
+in `WWW-Authenticate`. The OpenAPI document catalogs the selectable REST token permissions in
+`components.securitySchemes.bearerAuth.x-uier-scopes` and names the required permission in each
+operation's `security` field. Choose these permissions when you create the REST token in Account.
 
 `RateLimit-Policy: "rest-token";q=120;w=60` declares the quota (`q`) and window in seconds (`w`). After
 the quota check, `RateLimit: "rest-token";a=119;w=42` gives the available requests (`a`) and effective

@@ -1,6 +1,6 @@
 import { brand } from '@uier/brand';
 import { KnownPages } from '@/src/knownPages';
-import { mcpEndpoint, mcpProtectedResourcePath, mcpServerCardPath, openApiPath } from '@/src/lib/developerPages';
+import { aiCatalogPath, mcpEndpoint, mcpProtectedResourcePath, mcpServerCardPath, oauthAuthorizationServerPath, openApiPath } from '@/src/lib/developerPages';
 
 const instructions = `# ${brand.name}
 
@@ -21,15 +21,17 @@ For REST, create a project-scoped token in Account → API tokens, keep \`feedba
 ## Developer resources
 
 - [Developer portal](${brand.url}${KnownPages.DeveloperTools})
-- [REST API quickstart and reference](${brand.url}${KnownPages.DeveloperApi})
-- [OpenAPI document](${brand.url}${openApiPath})
+- [uier REST API quickstart and reference](${brand.url}${KnownPages.DeveloperApi})
+- [OpenAPI document](${brand.url}${openApiPath}): The bearer permission catalog is in \`components.securitySchemes.bearerAuth.x-uier-scopes\`. The operation’s \`security\` field names its required grant.
 - [REST integration contract](${brand.repository}/blob/main/docs/api.md#public-rest-api-for-custom-integrations)
 - [uier MCP server](${brand.url}${KnownPages.McpServer})
 - [MCP guide](${brand.url}${KnownPages.McpGuide})
+- [AI Catalog](${brand.url}${aiCatalogPath}): Discover the MCP server card.
 - [MCP server card](${brand.url}${mcpServerCardPath})
-- [MCP OAuth protected resource metadata](${brand.url}${mcpProtectedResourcePath})
+- [MCP OAuth protected resource metadata](${brand.url}${mcpProtectedResourcePath}): Read \`scopes_supported\` before requesting a grant.
+- [MCP OAuth authorization server metadata](${brand.url}${oauthAuthorizationServerPath})
 - [MCP tool and protocol reference](${brand.repository}/blob/main/docs/mcp.md)
-- [Local sandbox](${brand.url}${KnownPages.DeveloperTools}#sandbox)
+- [Local sandbox](${brand.url}${KnownPages.DeveloperTools}#sandbox): Create test tokens and verify REST and MCP against in-memory data.
 
 ## Optional
 
