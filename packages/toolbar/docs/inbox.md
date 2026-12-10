@@ -26,7 +26,7 @@ From the top:
   together than the title and the tabs.
 - The Archive toggle shows archived threads and an unread indicator when any are unread. Its status
   tabs still filter by workflow status, and the thread shows both its retained status and Archived.
-  Thread options contains Archive comment, Restore comment and any named archive destinations.
+  Thread options contains Archive, Restore and any named archive destinations.
 - The app's status tabs, counted for the chosen pages: Active (the default, everything not done), Done and All.
   The Active statuses menu beside Active chooses Open, In progress or Ready to verify, and the Active tab then
   names the choice ([comment filters](../../../apps/web/docs/comment-filters.md)).
@@ -44,9 +44,11 @@ reviewer can correct the marked fields.
 ## The list
 
 - `useInboxComments.ts` and `CommentsFilter.tsx`.
-- Under each card's messages, Reply (Lucide's reply icon, like the app's) lines its icon up with the message text.
-- Cards end with Show on page (this page) or a link to their page. An empty "this page" offers the other pages'
-  matches. Unread lists all pages.
+- Cards end with one row: Reply (Lucide's reply icon, like the app's) on the left, and Show on page (this page) or
+  a link to their page on the right ([uier #527](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_Izr8wv-vIBvmRjpd9NS-1)). The row hides when it has neither (a reply open on a card with no
+  place to show). An empty "this page" offers the other pages' matches. Unread lists all pages.
+- Reply opens the composer under the messages and hides itself; Close reply is a cross in the text box, left of
+  Send ([uier #526](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_YV3BbWVJGCcBmxmwdGHVX)), which keeps the draft and gives the focus back to Reply.
 - The list is virtualized (`@tanstack/react-virtual` over the inbox's scroll area, `VirtualCards`): only the cards
   near the view are rendered and measured, and the card with the focus stays rendered. Each card has
   `aria-posinset`/`aria-setsize` in a `role="feed"` list.
@@ -61,7 +63,7 @@ reviewer can correct the marked fields.
 - Card outlines stand where the cards go (`CardOutline`, `LoadingCards`): three for the first load, also while a
   list with nothing yet loads its older pages, and one under the list for its next page.
 - An outline has the card's rows at their heights, the touch ones too: the status pill and the number, the avatar
-  and the author, two lines of text, and Reply starting where the text does. Nothing that depends on the comment or
+  and the author, two lines of text, and Reply at the left of the bottom row. Nothing that depends on the comment or
   on what the person may do with it (actions, the unread dot, a screenshot).
 - Its lines are `bg-accent`, the avatars' grey: `bg-muted` does not show on the ink card. It pulses
   (`motion-safe:animate-pulse`) and is still with reduced motion.

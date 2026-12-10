@@ -40,7 +40,9 @@ follow the same send/recovery boundaries as the message; recording bytes never e
 line, `enterKeyHint`), Attach (from `image` and `recording`), its `attachments` (the screenshot's thumbnail), the
 character counter near the limit, Discard while there is text, and Send.
 Discard and Send are plain icon buttons with their tooltips: an X, since Discard has no labeled button beside
-Send, and Send, since Enter sends. They are 44 px on touch screens. `beforeText` goes between the quote and the
+Send, and Send, since Enter sends. They are 44 px on touch screens. A form that can close
+and keep its draft (`close`, an inbox card's reply) has its own cross, named by `close.label`, left of Send; Discard
+is then a bin, so the two don't look alike. `beforeText` goes between the quote and the
 box ([a rewrite's suggestions](#a-rewrite)). Screenshots and Attach image: [screenshots](screenshots.md#the-form).
 When the controls need more room, Discard and Send wrap together to a second line at the right, leaving the
 attachment controls and their touch targets clear.

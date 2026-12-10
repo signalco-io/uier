@@ -65,21 +65,20 @@ function ShowOnPage({ comment, onShowOnPage }: { comment: CommentItem; onShowOnP
     }
 
     return (
-        <CardFooter>
-            <Button
-                size="xs"
-                variant="plain"
-                className="text-muted-foreground hover:text-foreground"
-                startDecorator={<MapPin size={14} aria-hidden="true" />}
-                onClick={() => onShowOnPage(comment.id)}>
-                {t.inbox.showOnPage}
-            </Button>
-        </CardFooter>
+        <Button
+            size="xs"
+            variant="plain"
+            className="ml-auto shrink-0 text-muted-foreground hover:text-foreground pointer-coarse:min-h-11"
+            startDecorator={<MapPin size={14} aria-hidden="true" />}
+            onClick={() => onShowOnPage(comment.id)}>
+            {t.inbox.showOnPage}
+        </Button>
     );
 }
 
+/** A card's bottom row: Reply on the left, where the thread is on the right (uier #527); hidden with neither */
 function CardFooter({ children }: { children: ReactNode }) {
-    return <div className="flex min-w-0 items-center border-t px-2 py-1">{children}</div>;
+    return <div className="flex min-w-0 items-center gap-2 border-t px-2 py-1 empty:hidden">{children}</div>;
 }
 
 /** A line of an outline: the avatars' grey, which shows on the card (the muted surface does not) */
@@ -87,8 +86,8 @@ const outlineLineClassName = 'h-3 rounded-sm bg-accent';
 
 /**
  * A card's outline where a card is loading, with the card's own rows and their heights (the touch ones too): the
- * header (the status pill and the number), the author beside the avatar, two lines of text and Reply, which starts
- * where the text does. Nothing that depends on the comment or on what the person may do with it. It pulses, and is
+ * header (the status pill and the number), the author beside the avatar, two lines of text and Reply at the left of
+ * the bottom row. Nothing that depends on the comment or on what the person may do with it. It pulses, and is
  * still with reduced motion. Decorative: the list's status says what is loading.
  */
 function CardOutline() {
@@ -108,8 +107,8 @@ function CardOutline() {
                     </div>
                 </div>
             </div>
-            <div className="pb-2 pl-12">
-                <div className="flex h-9 items-center pointer-coarse:h-11"><span className={cx(outlineLineClassName, 'w-14')} /></div>
+            <div className="border-t px-2 py-1">
+                <div className="flex h-7 items-center px-2 pointer-coarse:h-11"><span className={cx(outlineLineClassName, 'w-14')} /></div>
             </div>
         </div>
     );
@@ -124,7 +123,10 @@ function LoadingCards({ count }: { count: number }) {
     );
 }
 
-/** Share the target page's draft and send lock with its pin, even from another page. */
+/**
+ * Share the target page's draft and send lock with its pin, even from another page. Close reply is a cross in the
+ * text box, left of Send (uier #526); the draft stays.
+ */
 function InboxReply({ comment, onClose }: { comment: CommentItem; onClose: () => void }) {
     const { reply } = useComments();
     const recording = useRecording();
@@ -133,18 +135,17 @@ function InboxReply({ comment, onClose }: { comment: CommentItem; onClose: () =>
     if (comment.pending) return null;
     return <div className="border-t">
         <CommentComposer commentId={comment.id} label={t.inbox.reply} placeholder={t.thread.replyPlaceholder} submitLabel={t.thread.postReply} draftKey={comment.id}
-            autoFocus error={reply.error} recording={recording} onDiscard={recording.discard} onSubmit={async (text, mentions) => {
+            autoFocus error={reply.error} recording={recording} onDiscard={recording.discard} close={{ label: t.inbox.closeReply, onClose }} onSubmit={async (text, mentions) => {
                 const sentRecording = recording.current();
                 await reply.mutateAsync({ commentId: comment.id, text, mentions, recording: sentRecording });
                 recording.clear(sentRecording);
                 announce(t.thread.replyPosted);
             }} />
-        <Button variant="plain" size="xs" className="mb-2 ml-3" onClick={onClose}>{t.inbox.closeReply}</Button>
     </div>;
 }
 
 /** Lucide's reply (the UI kit has none), drawn like the kit's icons; the app's Reply has the same icon */
-function ReplyIcon({ size = 16 }: { size?: number }) {
+function ReplyIcon({ size = 14 }: { size?: number }) {
     return (
         <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
             strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
@@ -154,20 +155,31 @@ function ReplyIcon({ size = 16 }: { size?: number }) {
     );
 }
 
-function InboxThread({ comment }: { comment: CommentItem }) {
+/** The card: the thread, then its bottom row with Reply on the left and `place` (Show on page, or its page) on the right */
+function InboxThread({ comment, place }: { comment: CommentItem; place: ReactNode }) {
     // Mount the mutation/query hooks only after Reply is opened, keeping long lists light.
     const [replying, setReplying] = useState(false);
+    const replyRef = useRef<HTMLButtonElement>(null);
+    const closedRef = useRef(false);
     const t = useMessages();
-    return <CommentThread commentItem={comment}>
-        {/* Reply's icon lines up with the message text (uier #373): the thread's 16 px padding, the 24 px avatar and
-            its 8 px gap, less the button's own 12 px padding */}
-        {replying ? <InboxReply comment={comment} onClose={() => setReplying(false)} /> : <div className="pb-2 pl-9">
-            <Button variant="plain" size="sm" disabled={comment.pending} onClick={() => { stopProposalSession(); setReplying(true); }}
-                className="text-muted-foreground hover:text-foreground pointer-coarse:min-h-11"
+    // Closing the reply gives the focus back to Reply
+    useEffect(() => {
+        if (replying || !closedRef.current) return;
+        closedRef.current = false;
+        replyRef.current?.focus();
+    }, [replying]);
+    return <>
+        <CommentThread commentItem={comment}>
+            {replying && <InboxReply comment={comment} onClose={() => { closedRef.current = true; setReplying(false); }} />}
+        </CommentThread>
+        <CardFooter>
+            {!replying && <Button ref={replyRef} variant="plain" size="xs" disabled={comment.pending} onClick={() => { stopProposalSession(); setReplying(true); }}
+                className="shrink-0 text-muted-foreground hover:text-foreground pointer-coarse:min-h-11"
                 startDecorator={<ReplyIcon />}
-                {...{ 'data-uier-reply': '' }}>{t.inbox.reply}</Button>
-        </div>}
-    </CommentThread>;
+                {...{ 'data-uier-reply': '' }}>{t.inbox.reply}</Button>}
+            {place}
+        </CardFooter>
+    </>;
 }
 
 /** Where another page's comment is: a link that opens its thread there, in the review */
@@ -175,21 +187,21 @@ function OtherPage({ comment }: { comment: CommentItem }) {
     const { review } = useContext(CommentsBootstrapperContext);
     const t = useMessages();
     if (comment.source?.available === false) {
-        return <CardFooter><p className="m-0 truncate px-2 font-mono text-xs text-muted-foreground">{comment.path} · {t.thread.sourceUnavailable}</p></CardFooter>;
+        return <p className="m-0 ml-auto min-w-0 truncate px-2 font-mono text-xs text-muted-foreground">{comment.path} · {t.thread.sourceUnavailable}</p>;
     }
 
     return (
-        <CardFooter>
+        <>
             {/* Opens the thread on its original permitted origin, including grouped aliases */}
             <a
                 href={commentLink(comment, review)}
-                className="flex min-w-0 items-center gap-1.5 rounded-md p-2 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11">
+                className="ml-auto flex min-w-0 items-center gap-1.5 rounded-md p-2 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11">
                 <span className="sr-only">{t.inbox.openOn}</span>
                 <File size={14} aria-hidden="true" className="shrink-0" />
                 <span className="truncate font-mono">{comment.sourcePath ?? comment.path}</span>
                 <ArrowUpRight size={14} aria-hidden="true" className="shrink-0" />
             </a>
-        </CardFooter>
+        </>
     );
 }
 
@@ -374,10 +386,9 @@ export function CommentsSidebarCommentsList({ inbox, filter, scrollRef, onShowOn
                     <article aria-label={comment.number !== undefined ? t.inbox.commentNumber(comment.number) : t.inbox.comment} tabIndex={-1} data-uier-thread-scope=""
                         aria-posinset={index + 1} aria-setsize={setSize} data-uier-inbox-index={index}
                         className="scroll-my-3 overflow-hidden rounded-xl border bg-card outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                        <InboxThread comment={comment} />
-                        {isCurrentPage(comment)
+                        <InboxThread comment={comment} place={isCurrentPage(comment)
                             ? !comment.archivedAt && !comment.resolved && comment.position.type !== 'page' && <ShowOnPage comment={comment} onShowOnPage={onShowOnPage} />
-                            : <OtherPage comment={comment} />}
+                            : <OtherPage comment={comment} />} />
                     </article>
                 </CommentErrorBoundary>
             )} />
