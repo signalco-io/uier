@@ -5,6 +5,7 @@ import { extensionRelease, firefoxExtensionRelease } from '../src/lib/extension/
 import { expectNoAxeViolations } from './accessibility';
 import { projectPublicId, appNavigation, workspaceMenu, openFeedbackWorkspace, closeAppNavigation, createProject, hydrated, openEmailSignIn, openProjectInvite, requestSignInEmail, setProjectAccess, signIn, uniqueEmail, backToComments, commentRowLink, inBackground, openComment, openCommentFilters } from './support/app';
 import { pngImage } from './support/images';
+import { verifiedReviewHeaders } from './support/reviewVerification';
 import { animationsFinished, newVisitor, openProfile, showcaseHint, toolbar } from './support/toolbar';
 
 // The signed-in app (issue #34): sign-in, onboarding, the sidebar, projects, project settings and the account.
@@ -1097,135 +1098,167 @@ test('staff moderate public feedback with opaque author filters, single-reply de
     } finally { await commenter.context.close(); await guest.context.close(); await other.context.close(); }
 });
 
-test('reply from list and board with mentions, keyboard input and local drafts', { tag: ['@smoke', '@mobile-smoke'] }, async ({ page, request, baseURL }, testInfo) => {
-    const { startReviewedSite } = await import('./support/reviewedSite');
-    const { verifiedReviewHeaders } = await import('./support/reviewVerification');
-    const site = await startReviewedSite(baseURL!);
-    // The reply's server action is held and counted, and replying must leave the thread unread
-    await inBackground(page);
-    try {
+const replyThreadTitle = 'Reply without finding a pin';
+const replyTest = test.extend<{ replyThread: {
+    project: string;
+    email: string;
+    headers: Awaited<ReturnType<typeof verifiedReviewHeaders>>;
+    commentId: string;
+} }>({
+    // Account, project and guest-thread provisioning have a separate budget from reply interactions.
+    replyThread: [async ({ page, request }, use) => {
+        // Keep the thread unread and exclude read acknowledgement from intercepted actions.
+        await inBackground(page);
         const email = uniqueEmail('app-reply');
-        await signIn(page, email);
-        const project = await createProject(page, { urls: [site.origin()] });
+        const origin = 'https://reviewed.example';
+        await signIn(page, email, { from: '/app/sign-in?with=email' });
+        const project = await createProject(page, { urls: [origin] });
         await setProjectAccess(page, project, 'Anyone with the link');
-        const headers = await verifiedReviewHeaders(request, project, site.origin());
+        const headers = await verifiedReviewHeaders(request, project, origin);
         const response = await request.post(`/api/review/${project}/comments`, { headers, data: {
-            path: '/removed-page', position: { type: 'point', selector: '#missing-anchor', xNormal: 0.5, yNormal: 0.5 }, text: 'Reply without finding a pin', authorName: 'Guest reviewer'
+            path: '/removed-page', position: { type: 'point', selector: '#missing-anchor', xNormal: 0.5, yNormal: 0.5 }, text: replyThreadTitle, authorName: 'Guest reviewer'
         } });
         expect(response.status()).toBe(201);
-        const saved = await response.json();
-        await page.goto(`/app/projects/${project}`);
-        await expect(page.getByRole('textbox', { name: 'Reply', exact: true })).toHaveCount(0);
-        // The open thread: beside the list, in its place on a phone, in a sheet on the board
-        const card = await openComment(page, 'Reply without finding a pin');
-        await card.getByRole('button', { name: 'Reply', exact: true }).click();
-        const input = card.getByRole('textbox', { name: 'Reply', exact: true });
-        await expect(input).toBeFocused();
-        // The shared message composer: its hints and buttons in one box
-        await expect(input).toHaveAccessibleDescription('Type @ to mention someone with access. Enter to send. Shift+Enter for a new line.');
-        // Mentions are said to screen readers only, with no visible hint (uier #287)
-        await expect(card.getByText('@ to mention', { exact: true })).toHaveCount(0);
-        await expect(card.getByRole('form', { name: 'Reply to thread' }).getByRole('group').getByRole('button', { name: 'Post reply' })).toBeDisabled();
-        // No close button: Escape in the empty box closes it and gives the focus back to Reply (uier #288)
-        await expect(card.getByRole('button', { name: 'Close reply' })).toHaveCount(0);
-        await input.press('Escape');
-        await expect(input).toHaveCount(0);
-        await expect(card.getByRole('button', { name: 'Reply', exact: true })).toBeFocused();
-        await card.getByRole('button', { name: 'Reply', exact: true }).click();
-        await input.fill('Keep this draft');
-        await backToComments(page);
-        await page.getByRole('button', { name: 'Board', exact: true }).click();
-        await openComment(page, 'Reply without finding a pin');
-        await card.getByRole('button', { name: 'Reply', exact: true }).click();
-        await expect(input).toHaveText('Keep this draft', { useInnerText: true });
-        await page.reload();
-        await card.getByRole('button', { name: 'Reply', exact: true }).click();
-        await expect(input).toHaveText('Keep this draft', { useInnerText: true });
-        await card.getByRole('button', { name: 'Discard', exact: true }).click();
-        await expect(input).toHaveText('', { useInnerText: true });
-        await input.fill('Please check @');
-        const people = card.getByRole('listbox', { name: 'Mention people' });
-        await expect(people.getByRole('option')).toHaveCount(1);
-        await input.press('Tab');
-        await expect(input).toHaveText(`Please check @${email.split('@')[0]} `, { useInnerText: true });
-        await input.press('Shift+Enter');
-        await input.pressSequentially('Second line');
-        const text = await input.innerText();
-        await input.dispatchEvent('keydown', { key: 'Enter', code: 'Enter', isComposing: true });
-        await expect(input).toHaveText(text, { useInnerText: true });
-        let release!: () => void;
-        const held = new Promise<void>(resolve => { release = resolve; });
-        let posts = 0;
-        await page.route(`**/app/projects/${project}*`, async route => {
-            if (route.request().method() === 'POST' && route.request().headers()['next-action']) { posts++; await held; }
-            await route.continue();
-        });
-        try {
-            await input.press('Enter');
-            await expect.poll(() => posts).toBe(1);
-            await expect(card.getByText(text.trim(), { exact: true })).toBeVisible();
-            await expect(input).toHaveText('', { useInnerText: true });
-            await input.fill('New text while sending');
-            await expect(card.getByRole('button', { name: 'Post reply' })).toBeDisabled();
-            // "Sending…" is in the reply's header (uier #377); the saved reply then takes the pending one's place in
-            // the same list item, which never leaves the thread in between
-            const sending = card.getByRole('listitem').filter({ hasText: text.trim() });
-            await expect(sending.getByRole('status')).toHaveText('Sending…');
-            await sending.evaluate(element => {
-                element.setAttribute('data-sent-reply', '');
-                const list = element.parentElement!;
-                new MutationObserver(() => { if (!element.isConnected) list.setAttribute('data-reply-left', ''); }).observe(list, { childList: true });
-            });
-            release();
-            await expect(card.getByRole('button', { name: 'Post reply' })).toBeEnabled();
-            await expect(sending.getByRole('status')).toHaveCount(0);
-            await expect(card.locator('[data-sent-reply]')).toContainText(text.trim());
-            await expect(card.locator('[data-reply-left]')).toHaveCount(0);
-            await expect(input).toHaveText('New text while sending', { useInnerText: true });
-            await expect(card.getByText(text.trim(), { exact: true })).toHaveCount(1);
-        } finally { release(); }
-        await page.unroute(`**/app/projects/${project}*`);
-        const threads = await (await request.get(`/api/review/${project}/comments?scope=site`, { headers })).json();
-        const thread = threads.find((item: { id: string }) => item.id === saved.id);
-        expect(thread.thread.items).toHaveLength(2);
-        // Replying is independent of status and read acknowledgement.
-        await expect(card.getByRole('button', { name: 'Unread. Mark as read' })).toBeVisible();
-        await card.getByRole('button', { name: 'Status: Open. Change status', exact: true }).click();
-        await page.getByRole('menuitem', { name: 'Done', exact: true }).click();
-        await expect(card.getByRole('button', { name: 'Status: Done. Change status' })).toBeEnabled();
-        // The open thread keeps its reply box and draft through the status change
-        await expect(input).toHaveText('New text while sending', { useInnerText: true });
-        await input.fill('Reply on a done thread');
+        const { id: commentId } = await response.json();
+        await page.goto(`/app/projects/${project}`, { waitUntil: 'domcontentloaded' });
+        await use({ project, email, headers, commentId });
+    }, { timeout: 45_000 }],
+});
+
+replyTest('reply drafts survive list and board navigation, then clear on sign-out', { tag: ['@smoke', '@mobile-smoke'] }, async ({ page, replyThread }) => {
+    const { project } = replyThread;
+    await expect(page.getByRole('textbox', { name: 'Reply', exact: true })).toHaveCount(0);
+    // The open thread: beside the list, in its place on a phone, in a sheet on the board
+    const card = await openComment(page, replyThreadTitle);
+    await card.getByRole('button', { name: 'Reply', exact: true }).click();
+    const input = card.getByRole('textbox', { name: 'Reply', exact: true });
+    await expect(input).toBeFocused();
+    // The shared message composer: its hints and buttons in one box
+    await expect(input).toHaveAccessibleDescription('Type @ to mention someone with access. Enter to send. Shift+Enter for a new line.');
+    // Mentions are said to screen readers only, with no visible hint (uier #287)
+    await expect(card.getByText('@ to mention', { exact: true })).toHaveCount(0);
+    await expect(card.getByRole('form', { name: 'Reply to thread' }).getByRole('group').getByRole('button', { name: 'Post reply' })).toBeDisabled();
+    // No close button: Escape in the empty box closes it and gives the focus back to Reply (uier #288)
+    await expect(card.getByRole('button', { name: 'Close reply' })).toHaveCount(0);
+    await input.press('Escape');
+    await expect(input).toHaveCount(0);
+    await expect(card.getByRole('button', { name: 'Reply', exact: true })).toBeFocused();
+    await card.getByRole('button', { name: 'Reply', exact: true }).click();
+    await input.fill('Keep this draft');
+    await backToComments(page);
+    await page.getByRole('button', { name: 'Board', exact: true }).click();
+    await openComment(page, replyThreadTitle);
+    await card.getByRole('button', { name: 'Reply', exact: true }).click();
+    await expect(input).toHaveText('Keep this draft', { useInnerText: true });
+    await page.reload();
+    await card.getByRole('button', { name: 'Reply', exact: true }).click();
+    await expect(input).toHaveText('Keep this draft', { useInnerText: true });
+    await card.getByRole('button', { name: 'Discard', exact: true }).click();
+    await expect(input).toHaveText('', { useInnerText: true });
+    const storedDrafts = () => page.evaluate(projectId => Object.entries(localStorage)
+        .filter(([key]) => key.startsWith(`uier:draft:v1:${JSON.stringify([location.origin, 'app', projectId]).slice(0, -1)},`))
+        .map(([, value]) => (JSON.parse(value) as { text: string }).text), project);
+    expect(await storedDrafts()).toEqual([]);
+    await input.fill('Clear on sign-out');
+    expect(await storedDrafts()).toEqual(['Clear on sign-out']);
+
+    await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('Full', 'QuotaExceededError'); }; });
+    await input.fill('Keep this edit in memory');
+    await expect(card.getByText('Browser storage is unavailable. Keep this page open to keep your draft.')).toBeVisible();
+    await expect(input).toHaveText('Keep this edit in memory', { useInnerText: true });
+    expect(await storedDrafts()).toEqual(['Clear on sign-out']);
+
+    await page.goto('/app/account/sign-in');
+    const signOut = page.getByRole('region', { name: 'Sign out' }).getByRole('button', { name: 'Sign out' });
+    await hydrated(signOut);
+    await signOut.click();
+    await expect(page).toHaveURL(/\/app\/sign-in$/);
+    expect(await storedDrafts()).toEqual([]);
+});
+
+replyTest('board replies preserve mentions, keyboard input and pending updates', { tag: ['@smoke', '@mobile-smoke'] }, async ({ page, request, replyThread }, testInfo) => {
+    const { project, email, headers, commentId } = replyThread;
+    await page.getByRole('button', { name: 'Board', exact: true }).click();
+    const card = await openComment(page, replyThreadTitle);
+    await card.getByRole('button', { name: 'Reply', exact: true }).click();
+    const input = card.getByRole('textbox', { name: 'Reply', exact: true });
+    await input.fill('Please check @');
+    const people = card.getByRole('listbox', { name: 'Mention people' });
+    await expect(people.getByRole('option')).toHaveCount(1);
+    await input.press('Tab');
+    await expect(input).toHaveText(`Please check @${email.split('@')[0]} `, { useInnerText: true });
+    await input.press('Shift+Enter');
+    await input.pressSequentially('Second line');
+    const text = await input.innerText();
+    await input.dispatchEvent('keydown', { key: 'Enter', code: 'Enter', isComposing: true });
+    await expect(input).toHaveText(text, { useInnerText: true });
+    let release!: () => void;
+    const held = new Promise<void>(resolve => { release = resolve; });
+    let posts = 0;
+    await page.route(`**/app/projects/${project}*`, async route => {
+        if (route.request().method() === 'POST' && route.request().headers()['next-action']) { posts++; await held; }
+        await route.continue();
+    });
+    try {
         await input.press('Enter');
-        await expect(card.getByText('Reply on a done thread', { exact: true })).toBeVisible();
-        await expect(card.getByRole('button', { name: 'Status: Done. Change status' })).toBeVisible();
+        await expect.poll(() => posts).toBe(1);
+        await expect(card.getByText(text.trim(), { exact: true })).toBeVisible();
         await expect(input).toHaveText('', { useInnerText: true });
-        // The optimistic message and cleared draft precede action revalidation. Wait for the
-        // saved reply before axe snapshots the document while streamed metadata is changing.
-        await expect(card.getByRole('status').filter({ hasText: /^Reply posted$/ })).toHaveText('Reply posted');
-        for (const colorScheme of ['light', 'dark'] as const) {
-            await page.emulateMedia({ colorScheme });
-            await expect(page.locator('html')).toHaveClass(new RegExp(colorScheme));
-            // Flush the new theme so its colour transitions have started before waiting for them
-            await page.evaluate(() => getComputedStyle(document.body).color);
-            await animationsFinished(page.locator('body'));
-            await page.waitForFunction(() => document.getAnimations().every(animation => animation.playState !== 'running'));
-            await expectNoAxeViolations(page);
-            await page.screenshot({ path: testInfo.outputPath(`app-reply-${colorScheme}.png`) });
-        }
-        await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('Full', 'QuotaExceededError'); }; });
-        await input.fill('Clear on sign-out');
-        await expect(card.getByText('Browser storage is unavailable. Keep this page open to keep your draft.')).toBeVisible();
-        await page.goto('/app/account/sign-in');
-        await page.getByRole('region', { name: 'Sign out' }).getByRole('button', { name: 'Sign out' }).click();
-        await expect(page).toHaveURL(/\/app\/sign-in$/);
-        expect(await page.evaluate(() => Object.entries(localStorage).filter(([key]) => key.startsWith('uier:draft:') && key.includes('"app"')))).toEqual([]);
-    } finally { await site.close(); }
+        await input.fill('New text while sending');
+        await expect(card.getByRole('button', { name: 'Post reply' })).toBeDisabled();
+        // "Sending…" is in the reply's header (uier #377); the saved reply then takes the pending one's place in
+        // the same list item, which never leaves the thread in between
+        const sending = card.getByRole('listitem').filter({ hasText: text.trim() });
+        await expect(sending.getByRole('status')).toHaveText('Sending…');
+        await sending.evaluate(element => {
+            element.setAttribute('data-sent-reply', '');
+            const list = element.parentElement!;
+            new MutationObserver(() => { if (!element.isConnected) list.setAttribute('data-reply-left', ''); }).observe(list, { childList: true });
+        });
+        release();
+        await expect(card.getByRole('button', { name: 'Post reply' })).toBeEnabled();
+        await expect(sending.getByRole('status')).toHaveCount(0);
+        await expect(card.locator('[data-sent-reply]')).toContainText(text.trim());
+        await expect(card.locator('[data-reply-left]')).toHaveCount(0);
+        await expect(input).toHaveText('New text while sending', { useInnerText: true });
+        await expect(card.getByText(text.trim(), { exact: true })).toHaveCount(1);
+    } finally { release(); }
+    await page.unroute(`**/app/projects/${project}*`);
+    // This read can retry a connection reset without repeating the reply submission.
+    const response = await request.get(`/api/review/${project}/comments?scope=site`, { headers, maxRetries: 1 });
+    expect(response.status()).toBe(200);
+    const threads = await response.json();
+    const thread = threads.find((item: { id: string }) => item.id === commentId);
+    expect(thread.thread.items).toHaveLength(2);
+    // Replying is independent of status and read acknowledgement.
+    await expect(card.getByRole('button', { name: 'Unread. Mark as read' })).toBeVisible();
+    await card.getByRole('button', { name: 'Status: Open. Change status', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Done', exact: true }).click();
+    await expect(card.getByRole('button', { name: 'Status: Done. Change status' })).toBeEnabled();
+    // The open thread keeps its reply box and draft through the status change
+    await expect(input).toHaveText('New text while sending', { useInnerText: true });
+    await input.fill('Reply on a done thread');
+    await input.press('Enter');
+    await expect(card.getByText('Reply on a done thread', { exact: true })).toBeVisible();
+    await expect(card.getByRole('button', { name: 'Status: Done. Change status' })).toBeVisible();
+    await expect(input).toHaveText('', { useInnerText: true });
+    // The optimistic message and cleared draft precede action revalidation. Wait for the
+    // saved reply before axe snapshots the document while streamed metadata is changing.
+    await expect(card.getByRole('status').filter({ hasText: /^Reply posted$/ })).toHaveText('Reply posted');
+    for (const colorScheme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme });
+        await expect(page.locator('html')).toHaveClass(new RegExp(colorScheme));
+        // Flush the new theme so its colour transitions have started before waiting for them
+        await page.evaluate(() => getComputedStyle(document.body).color);
+        await animationsFinished(page.locator('body'));
+        await page.waitForFunction(() => document.getAnimations().every(animation => animation.playState !== 'running'));
+        await expectNoAxeViolations(page);
+        await page.screenshot({ path: testInfo.outputPath(`app-reply-${colorScheme}.png`) });
+    }
 });
 
 test('app replies retry a lost response once and reject forged or unauthorized action arguments', async ({ page, request, browser, baseURL }) => {
     const { startReviewedSite } = await import('./support/reviewedSite');
-    const { verifiedReviewHeaders } = await import('./support/reviewVerification');
     const site = await startReviewedSite(baseURL!);
     try {
         // The first server action is the reply this test loses the response of

@@ -189,8 +189,9 @@ assignee card, with Open in T3 Code or another desktop session link, at the top 
   `savedReply` finds the saved one; that one keeps the pending reply's list key, so it replaces it in place with no
   gap or remount (uier #377). Seven-day drafts are scoped to app origin/deployment, project,
   account and thread, without a build id, so a deployment reload uses the same draft. Closing/filtering
-  keeps text; explicit discard, successful send and both app sign-out controls clear relevant drafts.
-  Storage failure stays in memory with a notice.
+  keeps text. Explicit discard and successful send clear the relevant draft. Signing out of the last
+  account or all accounts clears the app's local drafts. Storage failure keeps the latest text in memory
+  and shows a notice.
   Pending messages never count as saved receipts, and replaying the same pending ID from list/detail
   adds it only once. Other adopted fields use [shared successful-write retention](optimistic-status.md).
   Reply's Attach image and image paste use the same memory-only browser reader (`@uier/toolbar/attachments`)
@@ -206,8 +207,10 @@ assignee card, with Open in T3 Code or another desktop session link, at the top 
   (`screenshot.imageAlt`), because screen readers already announce an image and the alt-text check flags "Screenshot of".
   `e2e/reply-images.spec.ts` covers picker, paste, retry, both surfaces, reload,
   light/dark accessibility and touch.
-  The reply browser check waits for the saved-reply announcement before its light/dark axe scans,
-  so it audits the settled document after action revalidation rather than the optimistic message.
+  The reply smoke checks in `e2e/app.spec.ts` exercise draft persistence and sign-out separately from
+  sending replies. The account, project and guest-thread fixture has its own setup budget. The sending
+  check waits for the saved-reply announcement before its light/dark axe scans, so it audits the settled
+  document after action revalidation.
   Never import the toolbar runtime/providers/styles into the app. See `docs/review-workflow.md`.
   Replies can also attach one screen recording or uploaded MP4/WebM video, up to 60 seconds and 25 MB.
   `ReplyRecording` uses the browser-only `@uier/toolbar/recordings` hook with app UI controls: explicit

@@ -109,7 +109,10 @@ can distinguish an explicit sign-out from blocked third-party cookies.
 a selected id must match a live signed credential already in that browser. Responses are private,
 no-store and vary by Cookie. Selection/sign-out leave the React tree and router cache through full
 document navigation. Other app tabs recheck the active identity on focus, visibility, reconnect,
-pageshow and a browser-local change event. Account-scoped comment drafts remain separate.
+pageshow and a browser-local change event. Account-scoped comment drafts remain separate. The browser
+clears its local app drafts after successfully signing out of the last account or all accounts,
+before navigating to sign-in. The draft smoke check in `e2e/app.spec.ts` verifies that an existing
+stored draft is removed.
 Reauthentication and coding-tool consent's Use another account retain the other accounts too.
 
 Direct project, comment, page-check and project-settings links use these same session semantics.
