@@ -99,7 +99,8 @@ test('the board archives to a separate list and restores to the same column', as
     await page.goto(`${project}?view=board&status=archived`);
     await expect(archived).toBeVisible();
     await expect(page.locator('[data-board-scroll]')).toHaveCount(0);
-    const row = page.locator('[data-comment-row]').filter({ hasText: 'Keep this feedback for later' });
+    // A streamed replacement can contain the same row before React reveals it.
+    const row = page.locator('[data-comment-row]').filter({ hasText: 'Keep this feedback for later', visible: true });
     await expect(row).toContainText(/Status:\s*Open/);
     const tabs = page.getByRole('group', { name: 'Status', exact: true });
     await tabs.getByRole('button', { name: 'Done 0', exact: true }).click();

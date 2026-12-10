@@ -111,3 +111,42 @@ the existing read-all, live unread and toolbar scenarios. The local desktop run 
 classic scrollbars measured CLS 0. Mobile Chromium measured 0.032128 from cards moving down
 inside Open after the live arrival. The board top, shell and search stayed in place. The original
 production value of 1.52 remains to be rechecked on the reporting project in Edge.
+
+## Empty project loads
+
+[uier #523](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_fWmzAfKoxt6ZdIyq0sz_d)
+and [uier #524](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_E-z-eOhL_mm2C07M8xY-k)
+reported 3.3 s LCP and 0.32 CLS. The local comparison starts at `734a042f3` (#1030).
+It uses Edge 158 on macOS, the 1674 × 1366 desktop viewport, a 393 × 727 touch viewport,
+a signed-in workspace with an empty invited project and a client, and a production build
+with the local store. Hard loads use an empty HTTP cache, 4× CPU slowdown and 100 ms of
+emulated latency. The observers use the CLS session windows described above.
+
+| Scenario | Before | After |
+| --- | ---: | ---: |
+| Desktop List LCP at 200 KB/s, three runs | median 1.21 s (1.20–1.22 s) | median 1.01 s (0.99–1.54 s) |
+| Desktop Board LCP at 65 KB/s, two runs | 3.31–3.32 s | 3.27–3.54 s |
+| Desktop CLS on hard loads | 0.000053 | 0.000053 |
+| Touch viewport, empty title before scripts → after legacy Board restoration | y 441 → 383 px | y 383 → 383 px |
+| Sidebar navigation to empty Board, CLS after click | 0 | 0 |
+
+The largest paint was the second paragraph of the empty state, which explains who
+can leave comments. The main stylesheet ended shortly before that paint on the slower
+connection. Geist Mono also cost 71,512 transfer bytes on each cold load even though
+this page had no visible machine text. The root layout now loads Mono on demand.
+The 65 KB/s profile still exceeded 2.5 s, and the timing ranges vary between runs.
+The browser's document LCP after a sidebar click still described the preceding Projects
+document paint, so only hard loads supply project-page LCP here.
+
+The desktop shift sources were a late Geist Sans swap in the empty-state copy and
+small changes in the positions of the access label and Install tab. The probes did
+not reproduce a shift of the shell, sidebar or project header. PR #1030 already fixed
+the stuck sidebar tooltips shown in the feedback screenshots. A separate delayed-hydration
+probe found the 58 px movement above on touch when the browser had the old Board preference
+only in localStorage. Empty Active List and Board now keep the same search-row height,
+including the known-empty loading state. `e2e/project-cls.spec.ts` holds scripts through
+the first paint and asserts that restoring Board leaves the empty title in place.
+
+Recheck both reported values on the original project after deployment. If the values
+remain high, a hard-reload Edge trace with the network waterfall and layout-shift sources
+can identify the hosted delay and source rectangles.

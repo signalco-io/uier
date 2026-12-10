@@ -110,7 +110,7 @@ const boardCards = [3, 2, 4];
  * with the opening view pressed (uier #403, #411). Group by needs the project's labels (uier #429) and the count line
  * its unread comments, so they appear with the loaded comments, never here.
  */
-function FiltersPlaceholder({ view, status }: { view: CommentsView; status: StatusFilter }) {
+function FiltersPlaceholder({ view, status, showStatusTabs = view === 'list' }: { view: CommentsView; status: StatusFilter; showStatusTabs?: boolean }) {
     const { t } = useAppI18n();
     const activeShown = isActiveStatusFilter(status);
     const tabs = [
@@ -120,7 +120,7 @@ function FiltersPlaceholder({ view, status }: { view: CommentsView; status: Stat
     ];
     return (
         <div inert aria-hidden="true" className={cn('flex min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap', filtersDivider)}>
-            {view === 'list' && (
+            {showStatusTabs && (
                 <div className={cn(statusTabsBox, 'overflow-x-hidden')}>
                     <div className={cn('flex w-max min-w-full items-center sm:min-w-0', segmentedGroup)}>
                         {tabs.map(tab => (
@@ -171,7 +171,7 @@ function CommentsSkeleton({ title, view, status }: { title: string; view: Commen
         return (
             <div role="status" aria-label={t(title)} data-project-comments="" data-comments-loading={view} data-comments-expected="empty" className="@container/comments flex flex-col gap-2">
                 <span className="sr-only">{t(title)}…</span>
-                <FiltersPlaceholder view={view} status={status} />
+                <FiltersPlaceholder view={view} status={status} showStatusTabs={view === 'list' && status !== 'active'} />
                 <EmptyOutline />
             </div>
         );

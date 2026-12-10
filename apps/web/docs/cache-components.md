@@ -17,6 +17,10 @@ static header; neither tokens nor preferences enter a shared cache.
 App layouts and pages put their request reads beneath explicit Suspense boundaries. No private names,
 permissions, comments or form values are prerendered.
 
+The root layout preloads Geist Sans for visible text. Geist Mono uses the same bundled font and
+loads on first use, so a page such as an empty Comments tab has no Mono transfer competing with
+its render-blocking CSS (uier #523).
+
 **The frame first** ([loading states](../../../docs/design/loading-states/README.md)). Nothing above a group's
 layout waits for the request (`(app)/layout.tsx` only mounts providers), so each group's own frame is the static
 shell of its pages and the first bytes of a full load draw it. `AppBoundary` (`src/components/app/AppBoundary.tsx`)

@@ -136,6 +136,9 @@ the separately bundled review toolbar owns its own query cache.
   then widens). Page checks, which the shell knows nothing about, remember in this browser whether the project had a
   checked page (`pageChecksSeen`): one that had none loads as its one box, without headings to take away again. `e2e/instant-nav.spec.ts` holds each tab switch in its loading state (`instant()`) and checks
   that the header and the project's name do not move when the page arrives (`pnpm test:instant`).
+  An empty Active inbox and its loading outline share the same search row in List and Board.
+  The empty List omits the zero-count status row, so restoring a legacy Board preference after
+  the initial paint keeps the empty state in place (uier #524).
 - **Sidebar project order.** `ProjectOrderMenu` has two labelled radio groups: Sort (Recent activity, Recently
   created, Name) and Group (None, Client once an active project has one, Status). Only Group → Status lists the done
   projects too, under Active and Done, and the header then reads "All projects" (`listsProject`).
