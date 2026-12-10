@@ -76,7 +76,7 @@ function getScriptOrigin(script: HTMLScriptElement | null) {
     }
 
     try {
-        const url = new URL(script.src, window.location.href);
+        const url = new URL(script.src, location.href);
         return url.protocol === 'http:' || url.protocol === 'https:'
             ? url.origin
             : undefined;

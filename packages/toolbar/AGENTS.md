@@ -197,7 +197,8 @@ text. Drafts are local to each browser origin and expire after seven days.
   UI kit ([its guide](../ui-primitives/AGENTS.md)). Do not add Next.js-only imports; this runs in any page.
 - Icon-only controls show their names with `IconTooltip` / `useIconTooltip`, never `title`
   ([docs/comment-thread.md](docs/comment-thread.md#icon-buttons)).
-- Keep the loader below 7.5 KB raw / 3.1 KB gzip (`e2e/toolbar-assets.api.spec.ts`). React, styles,
+- Keep the loader below 7.5 KB raw / 3.1 KB gzip (`e2e/toolbar-assets.api.spec.ts`). Its pinned review hash and SRI
+  compress differently on every build (about 15 bytes of gzip spread), so keep at least 20 bytes of headroom. React, styles,
   fonts and screenshots belong to the review bundle and must not load for ordinary visitors.
   Background member checks need only Authorization; keep guest-id generation out of the loader.
   `e2e/toolbar-bootstrap.spec.ts` covers deferred loading, configuration/identity handoff, concurrent
