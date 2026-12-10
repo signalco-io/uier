@@ -338,6 +338,90 @@ test('uier pages can comment on a menu inside an open thread, and the comment op
     await context.close();
 });
 
+/** A visitor's first comment, on the landing page's heading, with its thread open */
+async function firstThread(page: Page, origin: string) {
+    await openLanding(page, origin, { dismissHint: true });
+    await toolbar(page).getByRole('button', { name: 'Add comment' }).click();
+    await page.mouse.click(...await middleOf(page.getByRole('heading', { level: 1 })));
+    await send(page, 'The heading could be shorter.');
+    return threadWith(page, 'The heading could be shorter.');
+}
+
+test('a comment saved on the old Copy menu opens Thread options on Copy issue (uier #528)', async ({ browser }, testInfo) => {
+    const { context, page } = await newVisitor(browser, testInfo);
+    const origin = isolatedOrigin(testInfo);
+    const thread = await firstThread(page, origin);
+    await thread.getByRole('button', { name: 'Thread options', exact: true }).click();
+    const menu = page.getByRole('dialog', { name: 'Thread options', exact: true });
+    const copyIssue = menu.getByRole('button', { name: /^Copy issue/ });
+    await expect(copyIssue).toBeVisible();
+    await animationsFinished(menu);
+
+    // Saved as toolbars before uier #528 saved it: on the Copy menu's first item, opened by Copy in the thread's header
+    const legacyCopyMenu = '#uier-toolbar>>>div.uier-copy-menu>div:nth-of-type(1)>button:nth-of-type(1)';
+    let optionsSelector = '';
+    await page.route('**/api/comments', async route => {
+        const request = route.request();
+        if (request.method() !== 'POST') return route.fallback();
+        const body = request.postDataJSON();
+        optionsSelector = body.position.layer.nested[0];
+        body.position.selector = legacyCopyMenu;
+        body.position.layer.nested = [optionsSelector.replace(/>span:nth-of-type\(\d+\)>button:nth-of-type\(1\)$/, '>span:nth-of-type(9)>button:nth-of-type(1)')];
+        await route.fallback({ postData: JSON.stringify(body) });
+    });
+    await toolbar(page).getByRole('button', { name: 'Add comment' }).click();
+    await pointAt(page, copyIssue);
+    const legacy = await send(page, 'Say where the issue is copied to.');
+    await page.unroute('**/api/comments');
+    expect(optionsSelector).toMatch(/>span:nth-of-type\(\d+\)>button:nth-of-type\(1\)$/);
+    expect(legacy.position.selector).toBe(legacyCopyMenu);
+    expect(legacy.position.layer?.nested).toEqual([expect.stringMatching(/>span:nth-of-type\(9\)>button:nth-of-type\(1\)$/)]);
+
+    // A link to it opens the thread, then Thread options, then the comment on Copy issue
+    await page.goto(`${origin}/?uier-comment=${legacy.id}`);
+    await expect(thread).toBeVisible();
+    await expect(menu).toBeVisible();
+    const reply = threadWith(page, 'Say where the issue is copied to.');
+    await expect(reply.locator('[data-uier-anchor-state]')).toHaveAttribute('data-uier-anchor-state', 'exact');
+    const pin = page.locator(`[data-uier-comment="${legacy.id}"]`);
+    await expect.poll(async () => contains((await copyIssue.boundingBox())!, (await pin.boundingBox())!, 40)).toBe(true);
+    await context.close();
+});
+
+test('a comment on an item under Attach to comment opens Thread options and its items again (uier #528)', async ({ browser }, testInfo) => {
+    const { context, page } = await newVisitor(browser, testInfo);
+    // Tall enough that Thread options with Attach to comment's items open leaves the pill's Add comment uncovered
+    await page.setViewportSize({ width: page.viewportSize()!.width, height: 1200 });
+    const origin = isolatedOrigin(testInfo);
+    const thread = await firstThread(page, origin);
+    await thread.getByRole('button', { name: 'Thread options', exact: true }).click();
+    const menu = page.getByRole('dialog', { name: 'Thread options', exact: true });
+    const attach = menu.getByRole('button', { name: 'Attach to comment', exact: true });
+    await attach.click();
+    // Its items are a layer of their own, which Attach to comment opens
+    const items = menu.getByRole('group', { name: 'Attach to comment', exact: true });
+    await expect(attach).toHaveAttribute('aria-controls', (await items.getAttribute('id'))!);
+    const upload = items.getByRole('button', { name: 'Upload recording', exact: true });
+    await expect(upload).toBeVisible();
+    await animationsFinished(menu);
+
+    await toolbar(page).getByRole('button', { name: 'Add comment' }).click();
+    await pointAt(page, upload);
+    const comment = await send(page, 'Say which formats work.');
+    expect(comment.position.selector).toMatch(/^#uier-toolbar>>>div\.uier-thread-menu>/);
+    expect(comment.position.layer?.nested).toHaveLength(2);
+
+    // A link to it opens the thread, Thread options and Attach to comment's items, then the comment on Upload recording
+    await page.goto(`${origin}/?uier-comment=${comment.id}`);
+    await expect(thread).toBeVisible();
+    await expect(upload).toBeVisible();
+    const reply = threadWith(page, 'Say which formats work.');
+    await expect(reply.locator('[data-uier-anchor-state]')).toHaveAttribute('data-uier-anchor-state', 'exact');
+    const pin = page.locator(`[data-uier-comment="${comment.id}"]`);
+    await expect.poll(async () => contains((await upload.boundingBox())!, (await pin.boundingBox())!, 40)).toBe(true);
+    await context.close();
+});
+
 test('uier pages can comment on a toolbar popover, which Show on page opens again', async ({ browser }, testInfo) => {
     const { context, page } = await newVisitor(browser, testInfo);
     await openLanding(page, isolatedOrigin(testInfo), { dismissHint: true });

@@ -252,13 +252,14 @@ export function CommentThreadItem({ comment, threadItem, first, header, optionsR
         };
         return (
             <div ref={rootRef} className="flex flex-col gap-1">
-                {/* Attach to comment is in Thread options (uier #528); its file inputs and what it is saving stay here */}
+                {/* Attach to comment is in Thread options (uier #528); its file inputs and what it is saving stay here, beside the
+                    header and without a wrapper of their own, so the header's DOM path is the same for every reviewer */}
                 <CommentAttach comment={comment} panel={attachPanel} disabled={pending}>
                     {attach => header?.({
                         author: authorLine,
                         device: <CommentDevice device={comment.device} reproduction={comment.reproduction} />,
                         reaction: !editing && <ReactionPicker comment={comment} item={threadItem} disabled={pending} />,
-                        actions: actions && { ...actions, attach }
+                        actions: actions && { ...actions, attach: attach.items.length ? attach : undefined }
                     })}
                 </CommentAttach>
                 {body}

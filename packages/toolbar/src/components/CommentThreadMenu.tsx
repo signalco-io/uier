@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { Popper } from '@uier/ui-primitives/Popper';
 import { IconButton } from '@uier/ui-primitives/IconButton';
 import { Button } from '@uier/ui-primitives/Button';
@@ -8,7 +8,7 @@ import { Stack } from '@uier/ui-primitives/Stack';
 import { cx } from '@uier/ui-primitives/cx';
 import { Row } from '@uier/ui-primitives/Row';
 import { ArrowDownToLine, ArrowUp, Check, Delete, Edit, ExternalLink, FileText, Link, Mail, MoreHorizontal, Mute, MyLocation, Paperclip, Pin, PinOff, Undo, User, Verified, Volume2 } from '@uier/ui-icons';
-import type { AttachMenuItem } from './CommentAttach';
+import type { AttachMenu } from './CommentAttach';
 import { useToolbarPortalContainer } from './CommentsBootstrapperContext';
 import { destructiveTextClassName, floatingShadowClassName } from './@types/Comments';
 import { useIconTooltip } from './IconTooltip';
@@ -28,7 +28,7 @@ export type FirstMessageActions = {
     /** Deleting asks first, with `confirmText` (e.g. "Delete this comment and your 2 replies?") */
     delete?: { confirmText: string; onDelete: () => void };
     /** Attach to comment: what may still be added to it (`CommentAttach`), shown under the item (uier #528) */
-    attach?: AttachMenuItem[];
+    attach?: AttachMenu;
 };
 
 export type ThreadMenuActions = {
@@ -52,7 +52,7 @@ export type ThreadMenuActions = {
 /** An item with a line under its name: as tall as its two lines, the icon beside the first */
 const describedItemClassName = 'h-auto items-start py-1.5 text-left [&>span:first-child]:mt-0.5';
 
-function MenuButton({ icon, buttonRef, onClick, disabled, label, href, title, className, children, ...rest }: { icon?: ReactNode; buttonRef?: Ref<HTMLButtonElement>; onClick: () => void; disabled?: boolean; label?: string; href?: string; title?: string; className?: string; children: ReactNode; 'aria-expanded'?: boolean; 'data-uier-attach-evidence'?: string }) {
+function MenuButton({ icon, buttonRef, onClick, disabled, label, href, title, className, children, ...rest }: { icon?: ReactNode; buttonRef?: Ref<HTMLButtonElement>; onClick: () => void; disabled?: boolean; label?: string; href?: string; title?: string; className?: string; children: ReactNode; 'aria-expanded'?: boolean; 'aria-controls'?: string; 'data-uier-attach-evidence'?: string; 'data-uier-copy'?: string }) {
     return (
         <Button {...rest} ref={buttonRef} variant="plain" size="sm" fullWidth className={cx('justify-start gap-2.5', className)}
             startDecorator={icon && <span className="flex size-4 shrink-0 items-center justify-center" aria-hidden="true">{icon}</span>}
@@ -78,6 +78,7 @@ export function CommentThreadMenu({ className, actions, triggerRef }: { classNam
     const [open, setOpen] = useState(false);
     const [choosingPriority, setChoosingPriority] = useState(false);
     const [choosingAttach, setChoosingAttach] = useState(false);
+    const attachGroupId = useId();
     const [confirming, setConfirming] = useState(false);
     const firstRef = useRef<HTMLButtonElement>(null);
     const confirmRef = useRef<HTMLButtonElement>(null);
@@ -89,7 +90,7 @@ export function CommentThreadMenu({ className, actions, triggerRef }: { classNam
     const { triggerProps, tooltip } = useIconTooltip(t.thread.options);
     const { message, assign, priority, verify, follow, mute, markUnread, archive, openInApp, copy } = actions;
     const edit = message?.onEdit, reattach = message?.onReattach, remove = message?.delete;
-    const attach = message?.attach?.length ? message.attach : undefined;
+    const attach = message?.attach?.items.length ? message.attach : undefined;
     if (!edit && !reattach && !attach && !remove && !assign && !priority && !verify && !follow && !mute && !markUnread && !archive && !openInApp && !copy) return null;
     const close = () => { setOpen(false); setChoosingPriority(false); setChoosingAttach(false); setConfirming(false); };
     const run = (action: () => void) => { close(); action(); };
@@ -139,6 +140,8 @@ export function CommentThreadMenu({ className, actions, triggerRef }: { classNam
                     className={className}
                     aria-label={t.thread.options}
                     data-uier-thread-control=""
+                    // Saved anchors on the old Copy button open this menu instead (`legacyToolbarAnchors.ts`)
+                    data-uier-thread-options=""
                     onPointerDownCapture={triggerPress.onPointerDown}
                     {...triggerProps}>
                     <MoreHorizontal size={16} />
@@ -163,14 +166,17 @@ export function CommentThreadMenu({ className, actions, triggerRef }: { classNam
                 {reattach && (
                     <MenuButton buttonRef={takeFirst()} icon={<MyLocation size={16} />} label={t.thread.reattach} disabled={message?.disabled} onClick={() => { leaveFocus.current = true; run(reattach); }}>{t.thread.reattachMenu}</MenuButton>
                 )}
-                {attach && <>
+                {/* An image pasted with the keyboard on it or its items attaches it. Its items are a layer of their own
+                    (`aria-controls`), so a comment on one of them opens them again (docs/toolbar-review.md) */}
+                {attach && <div className="contents" onPaste={attach.onPaste}>
                     <MenuButton buttonRef={takeFirst()} icon={<Paperclip size={16} />} disabled={message?.disabled}
-                        aria-expanded={choosingAttach} data-uier-attach-evidence="" onClick={() => setChoosingAttach(!choosingAttach)}>
+                        aria-expanded={choosingAttach} aria-controls={choosingAttach ? attachGroupId : undefined} data-uier-attach-evidence=""
+                        onClick={() => setChoosingAttach(!choosingAttach)}>
                         {t.attachments.attachToComment}
                     </MenuButton>
                     {choosingAttach && (
-                        <div role="group" aria-label={t.attachments.attachToComment} data-uier-attach-evidence="" className="flex flex-col pl-6">
-                            {attach.map(item => (
+                        <div id={attachGroupId} role="group" aria-label={t.attachments.attachToComment} data-uier-attach-evidence="" className="flex flex-col pl-6">
+                            {attach.items.map(item => (
                                 <Button key={item.key} variant="plain" size="sm" fullWidth className="justify-start gap-2 font-normal"
                                     aria-describedby={item.describedBy} disabled={item.disabled || message?.disabled}
                                     startDecorator={<span className="flex size-4 shrink-0 items-center justify-center" aria-hidden="true">{item.icon}</span>}
@@ -181,7 +187,7 @@ export function CommentThreadMenu({ className, actions, triggerRef }: { classNam
                             ))}
                         </div>
                     )}
-                </>}
+                </div>}
                 {assign && (
                     // The visible words are part of the name: "Assigned to you. Change assignee"
                     <MenuButton buttonRef={takeFirst()} icon={<User size={16} />} label={t.thread.changeAssignee(assign.label)} onClick={() => run(assign.onAssign)}>
@@ -241,13 +247,13 @@ export function CommentThreadMenu({ className, actions, triggerRef }: { classNam
                 )}
                 {copy && <>
                     {/* Each says what it copies, as the app's Copy menu does */}
-                    <MenuButton buttonRef={takeFirst()} icon={<FileText size={16} />} className={describedItemClassName} disabled={copy.pending} onClick={() => run(copy.onCopyIssue)}>
+                    <MenuButton buttonRef={takeFirst()} icon={<FileText size={16} />} className={describedItemClassName} data-uier-copy="issue" disabled={copy.pending} onClick={() => run(copy.onCopyIssue)}>
                         <span className="flex flex-col whitespace-normal">
                             {t.copy.issue}
                             <span className="text-xs font-normal text-muted-foreground">{t.copy.issueDescription}</span>
                         </span>
                     </MenuButton>
-                    <MenuButton icon={<Link size={16} />} className={describedItemClassName} disabled={!copy.linkAvailable} onClick={() => run(copy.onCopyLink)}>
+                    <MenuButton icon={<Link size={16} />} className={describedItemClassName} data-uier-copy="link" disabled={!copy.linkAvailable} onClick={() => run(copy.onCopyLink)}>
                         <span className="flex flex-col whitespace-normal">
                             {t.copy.link}
                             <span className="text-xs font-normal text-muted-foreground">{copy.linkAvailable ? t.copy.linkDescription : t.copy.linkUnavailable}</span>

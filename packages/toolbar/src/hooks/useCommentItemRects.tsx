@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { CommentAnchor, CommentItemPosition, CommentPoint, CommentSelection, isCommentArea } from '../components/@types/Comments';
 import { getDomVersion, useLayoutVersion } from './useLayoutVersion';
 import { nestedToolbarOpener, queryAnchorElements } from '../toolbarReview';
+import { currentToolbarAnchor } from '../legacyToolbarAnchors';
 import { getToolbarHost } from '../mount';
 import { isInActiveModal, layerOpenerIsExpanded } from '../modalLayer';
 
@@ -30,7 +31,8 @@ function pointMatches(position: CommentPoint): Element[] {
 }
 
 /** The element a comment is anchored to (the start of a text selection), if it is on the page */
-export function resolveAnchorElement(position: CommentItemPosition | null | undefined): Element | null {
+export function resolveAnchorElement(saved: CommentItemPosition | null | undefined): Element | null {
+    const position = currentToolbarAnchor(saved);
     if (!position) {
         return null;
     }
@@ -43,7 +45,8 @@ export function resolveAnchorElement(position: CommentItemPosition | null | unde
 }
 
 /** Fresh, unique selector evidence for a preview. Closed-layer opener placement is not a target. */
-export function resolvePreviewAnchor(position: CommentAnchor): { element: Element; end: Element } | null {
+export function resolvePreviewAnchor(saved: CommentAnchor): { element: Element; end: Element } | null {
+    const position = currentToolbarAnchor(saved);
     const starts = position.type === 'point' ? pointMatches(position) : selectorMatches(position.startSelector);
     const ends = position.type === 'text' && position.endSelector ? selectorMatches(position.endSelector) : starts;
     if (starts.length !== 1 || ends.length !== 1 || !isShown(starts[0]) || !isShown(ends[0])) return null;
@@ -334,7 +337,8 @@ function resolveText(position: CommentSelection): { range: Range | null; state: 
     return result;
 }
 
-export function resolveTextRange(position: CommentSelection): Range | null {
+export function resolveTextRange(saved: CommentSelection): Range | null {
+    const position = currentToolbarAnchor(saved);
     try { return resolveText(position).range; } catch { return null; }
 }
 
@@ -403,7 +407,9 @@ export function lowestRect(rects: DOMRect[]) {
  * text is not on the page). Never throws; an unresolvable position (and feedback about the whole
  * page) has no rects.
  */
-export function getCommentItemRects(position: CommentItemPosition | null | undefined): DOMRect[] {
+export function getCommentItemRects(saved: CommentItemPosition | null | undefined): DOMRect[] {
+    // Anchors on toolbar parts that have moved are read as today's parts
+    const position = currentToolbarAnchor(saved);
     if (!position) {
         return [];
     }
@@ -456,7 +462,8 @@ function closedLayerPlacement(position: CommentAnchor): CommentPlacement | undef
  * Missing or ambiguous anchors stay in the inbox, without an unrelated fallback pin. The one
  * fallback is the opener of the closed menu, popover or dialog that the anchor was saved in.
  */
-export function getCommentPlacement(position: CommentItemPosition | null | undefined): CommentPlacement {
+export function getCommentPlacement(saved: CommentItemPosition | null | undefined): CommentPlacement {
+    const position = currentToolbarAnchor(saved);
     try {
         if (!position || position.type === 'page') return { rects: [], state: 'page' };
         if (position.type === 'point') {

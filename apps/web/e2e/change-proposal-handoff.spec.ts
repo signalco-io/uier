@@ -87,8 +87,11 @@ test('an invited reviewer opens a change suggestion from the toolbar Copy link',
         expect(issue).toContain('padding-left: 18px;');
 
         await press(copy);
-        // Thread options focuses its first item; ↑ and ↓ move between them as before
-        await copyIssue.focus();
+        // Opening Thread options focuses its first enabled item; ↓ reaches Copy issue, then Copy link
+        await expect(copyMenu.locator('button:not(:disabled), a[href]').first()).toBeFocused();
+        const isFocused = (target: typeof copyIssue) => target.evaluate(element => (element.getRootNode() as ShadowRoot).activeElement === element);
+        for (let presses = 0; presses < 20 && !await isFocused(copyIssue); presses++) await page.keyboard.press('ArrowDown');
+        await expect(copyIssue).toBeFocused();
         await page.keyboard.press('ArrowDown');
         await expect(copyLink).toBeFocused();
         await page.keyboard.press('Escape');

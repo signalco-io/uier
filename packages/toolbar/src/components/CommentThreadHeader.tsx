@@ -223,9 +223,11 @@ function CommentNumber({ number, href }: { number: number; href?: string }) {
     const text = <><span className="sr-only">{t.thread.commentNumberPrefix}</span>#{number}</>;
     if (!href) return <span className="truncate font-mono text-xs tabular-nums text-muted-foreground">{text}</span>;
     return <>
+        {/* On a touch screen the link itself is 44 × 44 px, taking its room in the line, so its hit area never
+            reaches over the status beside it */}
         <a href={href} target="_blank" rel="noopener noreferrer" data-uier-thread-number="" {...triggerProps}
-            className="truncate rounded-sm font-mono text-xs tabular-nums text-muted-foreground underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring">
-            {text}
+            className="inline-flex min-w-0 items-center justify-center rounded-sm font-mono text-xs tabular-nums text-muted-foreground underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11 pointer-coarse:min-w-11">
+            <span className="truncate">{text}</span>
         </a>
         {tooltip}
     </>;

@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState, type ClipboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Popper } from '@uier/ui-primitives/Popper';
 import { IconButton } from '@uier/ui-primitives/IconButton';
@@ -37,6 +37,9 @@ export const ThreadRecordingContext = createContext<RecordingState | undefined>(
 /** One way to add evidence, as Thread options lists it (uier #528) */
 export type AttachMenuItem = { key: string; label: string; icon: ReactNode; describedBy?: string; disabled?: boolean; onChoose: () => void };
 
+/** What Thread options shows for Attach to comment, and its paste handler (an image pasted on it or its items) */
+export type AttachMenu = { items: AttachMenuItem[]; onPaste: (event: ClipboardEvent<HTMLElement>) => void };
+
 type AttachProps = {
     comment: CommentItem;
     panel: HTMLElement | null;
@@ -45,7 +48,7 @@ type AttachProps = {
      * Lays out what may be added somewhere else instead of the paperclip and its menu: the thread's header puts
      * them in Thread options. Called with none when the person may not edit the comment.
      */
-    children?: (items: AttachMenuItem[]) => ReactNode;
+    children?: (attach: AttachMenu) => ReactNode;
 };
 
 /** Whether a capture is being chosen or is running: the thread stays open so Stop stays in reach */
@@ -68,7 +71,7 @@ class CaptureFailed extends Error {}
  */
 export function CommentAttach({ comment, panel, disabled, children }: AttachProps) {
     // Project DTOs carry the permission; public comments belong to their author
-    if (comment.pending || !(comment.permissions?.edit ?? comment.isMine)) return children ? children([]) : null;
+    if (comment.pending || !(comment.permissions?.edit ?? comment.isMine)) return children ? children({ items: [], onPaste: () => undefined }) : null;
     return <AttachControl comment={comment} panel={panel} disabled={disabled}>{children}</AttachControl>;
 }
 
@@ -193,6 +196,13 @@ function AttachControl({ comment, panel, disabled, children }: AttachProps) {
     ];
     const items = candidates.filter((item): item is AttachMenuItem => Boolean(item));
 
+    // A paste with the keyboard while Attach or its menu (or Thread options' Attach to comment and its items) has the focus
+    const onPaste = (event: ClipboardEvent<HTMLElement>) => {
+        if (!items.length || !offerImage || imageDisabled) return;
+        const file = [...event.clipboardData.files][0];
+        if (file) { event.preventDefault(); setOpen(false); void supplyImage(async () => file); }
+    };
+
     const status = stage === 'capturing' ? t.attachments.capturing : stage === 'reading' ? t.attachments.reading
         : savingImage ? t.screenshot.saving : attachRecording.isPending ? t.recording.attaching : '';
     const showRecording = !hasRecording && (recording.clip || recording.busy || recording.error);
@@ -204,13 +214,7 @@ function AttachControl({ comment, panel, disabled, children }: AttachProps) {
         </>}
         {!hasRecording && <span id={recordingLimitsId} className="sr-only">{t.recording.limits} {t.recording.navigation}</span>}
         {/* An image pasted with the keyboard while Attach or its menu has the focus (events come up the React tree) */}
-        <span className="contents" onPaste={event => {
-            if (!items.length || !offerImage || imageDisabled) return;
-            // In Thread options: only while Attach to comment or one of its items has the focus
-            if (children && !(event.target instanceof Element && event.target.closest('[data-uier-attach-evidence]'))) return;
-            const file = [...event.clipboardData.files][0];
-            if (file) { event.preventDefault(); setOpen(false); void supplyImage(async () => file); }
-        }}>{children ? children(items) : items.length > 0 && <>{tip.tooltip}<Popper
+        {children ? children({ items, onPaste }) : items.length > 0 && <span className="contents" onPaste={onPaste}>{tip.tooltip}<Popper
             container={container}
             open={open}
             onOpenChange={setOpen}
@@ -237,7 +241,7 @@ function AttachControl({ comment, panel, disabled, children }: AttachProps) {
                     {item.label}
                 </Button>
             ))}</Stack>
-        </Popper></>}</span>
+        </Popper></span>}
         {offerImage && <input ref={imageInput} type="file" accept={screenshotContentTypes.join(',')} aria-label={t.screenshot.uploadInput}
             className="hidden" disabled={imageDisabled}
             onChange={event => {
