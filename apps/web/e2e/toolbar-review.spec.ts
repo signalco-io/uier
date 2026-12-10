@@ -388,18 +388,18 @@ test('a comment saved on the old Copy menu opens Thread options on Copy issue (u
     await context.close();
 });
 
-test('a comment on an item under Attach to comment opens Thread options and its items again (uier #528)', async ({ browser }, testInfo) => {
+test('a comment on an item under Attach opens Thread options and its items again (uier #528)', async ({ browser }, testInfo) => {
     const { context, page } = await newVisitor(browser, testInfo);
-    // Tall enough that Thread options with Attach to comment's items open leaves the pill's Add comment uncovered
+    // Tall enough that Thread options with Attach's items open leaves the pill's Add comment uncovered
     await page.setViewportSize({ width: page.viewportSize()!.width, height: 1200 });
     const origin = isolatedOrigin(testInfo);
     const thread = await firstThread(page, origin);
     await thread.getByRole('button', { name: 'Thread options', exact: true }).click();
     const menu = page.getByRole('dialog', { name: 'Thread options', exact: true });
-    const attach = menu.getByRole('button', { name: 'Attach to comment', exact: true });
+    const attach = menu.getByRole('button', { name: 'Attach', exact: true });
     await attach.click();
-    // Its items are a layer of their own, which Attach to comment opens
-    const items = menu.getByRole('group', { name: 'Attach to comment', exact: true });
+    // Its items are a layer of their own, which Attach opens
+    const items = menu.getByRole('group', { name: 'Attach', exact: true });
     await expect(attach).toHaveAttribute('aria-controls', (await items.getAttribute('id'))!);
     const upload = items.getByRole('button', { name: 'Upload recording', exact: true });
     await expect(upload).toBeVisible();
@@ -411,7 +411,7 @@ test('a comment on an item under Attach to comment opens Thread options and its 
     expect(comment.position.selector).toMatch(/^#uier-toolbar>>>div\.uier-thread-menu>/);
     expect(comment.position.layer?.nested).toHaveLength(2);
 
-    // A link to it opens the thread, Thread options and Attach to comment's items, then the comment on Upload recording
+    // A link to it opens the thread, Thread options and Attach's items, then the comment on Upload recording
     await page.goto(`${origin}/?uier-comment=${comment.id}`);
     await expect(thread).toBeVisible();
     await expect(upload).toBeVisible();

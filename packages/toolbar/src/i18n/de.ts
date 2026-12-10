@@ -311,6 +311,7 @@ export const de: Messages = {
             : `Weitere Optionen für ${own ? 'Ihre' : 'diese'} Antwort`,
         reattach: 'Kommentar neu verankern',
         reattachMenu: 'Neu verankern',
+        attachMenu: 'Anhängen',
         deleteMenu: 'Löschen…'
     },
     agents: {

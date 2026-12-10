@@ -27,7 +27,7 @@ export type FirstMessageActions = {
     onReattach?: () => void;
     /** Deleting asks first, with `confirmText` (e.g. "Delete this comment and your 2 replies?") */
     delete?: { confirmText: string; onDelete: () => void };
-    /** Attach to comment: what may still be added to it (`CommentAttach`), shown under the item (uier #528) */
+    /** Attach: what may still be added to it (`CommentAttach`), shown under the item (uier #528) */
     attach?: AttachMenu;
 };
 
@@ -172,10 +172,10 @@ export function CommentThreadMenu({ className, actions, triggerRef }: { classNam
                     <MenuButton buttonRef={takeFirst()} icon={<Paperclip size={16} />} disabled={message?.disabled}
                         aria-expanded={choosingAttach} aria-controls={choosingAttach ? attachGroupId : undefined} data-uier-attach-evidence=""
                         onClick={() => setChoosingAttach(!choosingAttach)}>
-                        {t.attachments.attachToComment}
+                        {t.thread.attachMenu}
                     </MenuButton>
                     {choosingAttach && (
-                        <div id={attachGroupId} role="group" aria-label={t.attachments.attachToComment} data-uier-attach-evidence="" className="flex flex-col pl-6">
+                        <div id={attachGroupId} role="group" aria-label={t.thread.attachMenu} data-uier-attach-evidence="" className="flex flex-col pl-6">
                             {attach.items.map(item => (
                                 <Button key={item.key} variant="plain" size="sm" fullWidth className="justify-start gap-2 font-normal"
                                     aria-describedby={item.describedBy} disabled={item.disabled || message?.disabled}

@@ -311,6 +311,7 @@ export const fr: Messages = {
             : `Plus d’options pour ${own ? 'votre' : 'cette'} réponse`,
         reattach: 'Réancrer le commentaire',
         reattachMenu: 'Réancrer',
+        attachMenu: 'Joindre',
         deleteMenu: 'Supprimer…'
     },
     agents: {

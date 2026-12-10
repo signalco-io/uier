@@ -312,6 +312,7 @@ export const it: Messages = {
             : `Altre opzioni per ${own ? 'la tua' : 'questa'} risposta`,
         reattach: 'Ancora di nuovo il commento',
         reattachMenu: 'Ancora di nuovo',
+        attachMenu: 'Allega',
         deleteMenu: 'Elimina…'
     },
     agents: {

@@ -45,7 +45,7 @@ Checked in `apps/web/e2e/toolbar-thread.spec.ts`.
   `bg-border` lines so the gap reads as hidden messages (uier #443). Using it shows them and moves focus to the first.
 - No thread activity (who changed what): that history is in the app only (uier #374).
 - A saved screenshot is a thumbnail ([saved images](screenshots.md#saved-images)).
-- Without a screenshot there is no row for one: its author adds one with **Attach to comment** in
+- Without a screenshot there is no row for one: its author adds one with **Attach** in
   Thread options ([the header](#the-header)) ([uier #473](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects&comment=comment_qLw4Rx21hSb1QWTtYlSeN)).
 
 ## Reviewing a saved suggestion
@@ -113,7 +113,7 @@ their own, at the right, rather than cover the status. `e2e/toolbar-thread.spec.
 - The first message's device marks ([device details](device-details.md)).
 - Add reaction to the first message ([reactions](reactions.md)), hidden while it is edited.
 - Add reaction and Thread options are 24 px buttons with 14 px and 16 px icons; a coarse pointer still gets its 44 px
-  hit area. Attach to comment and Copy are in Thread options ([uier #528](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_6hSfRv6SK5sV7gpAG_ECe)).
+  hit area. Attach and Copy are in Thread options ([uier #528](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_6hSfRv6SK5sV7gpAG_ECe)).
 - Then **Thread options** (`CommentThreadMenu.tsx`), the thread's one menu: first the first message's Edit and
   Reattach, then the triage and email controls each person may use: assign (the people open under the line: Unassign, the people, Done; until the people load, two outlines of a
   person's row hold their place, `aria-hidden`, and a visually hidden `role="status"` says "Loading people…"),
@@ -127,8 +127,8 @@ their own, at the right, rather than cover the status. `e2e/toolbar-thread.spec.
   Its items say what they do without repeating "comment" (Reattach, Archive, Restore): the menu is the thread's, and
   their accessible names keep it ("Reattach comment"), which contain the visible words. Icons sit 10 px from their
   labels ([uier #529](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_p-rx4F4ej0SS5Lx67cbIA)).
-  - **Attach to comment** (`CommentAttach.tsx`, [uier #473](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects&comment=comment_qLw4Rx21hSb1QWTtYlSeN), in Thread options since [uier #528](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_6hSfRv6SK5sV7gpAG_ECe)),
-    after Reattach comment, for those who may edit the comment, while it has no screenshot or no recording. It opens
+  - **Attach** (`CommentAttach.tsx`, [uier #473](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects&comment=comment_qLw4Rx21hSb1QWTtYlSeN), in Thread options since [uier #528](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_6hSfRv6SK5sV7gpAG_ECe)),
+    after Reattach, for those who may edit the comment, while it has no screenshot or no recording. It opens
     its ways under it like Priority: a screenshot of the page, an image, a paste or a recording
     ([saved images](screenshots.md#saved-images)); a keyboard paste on it or them attaches an image. What is being
     saved, a capture and its clip show under the first message's text. Hidden while the message is edited.

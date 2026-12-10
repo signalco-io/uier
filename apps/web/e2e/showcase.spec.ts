@@ -143,8 +143,9 @@ test('visitors leave public feedback; only the author resolves or deletes it', a
     await visitorThread.getByRole('button', { name: 'Thread options', exact: true }).click();
     const visitorOptions = visitor.getByRole('dialog', { name: 'Thread options', exact: true });
     await expect(visitorOptions.getByRole('button', { name: /^Copy link/ })).toBeVisible();
-    for (const name of ['Edit', 'Reattach comment', 'Delete…', 'Attach to comment'])
+    for (const name of ['Edit', 'Reattach comment', 'Delete…'])
         await expect(visitor.getByRole('button', { name, exact: true })).toHaveCount(0);
+    await expect(visitorOptions.getByRole('button', { name: 'Attach', exact: true })).toHaveCount(0);
     await visitor.keyboard.press('Escape');
     await expect(visitorOptions).toBeHidden();
 

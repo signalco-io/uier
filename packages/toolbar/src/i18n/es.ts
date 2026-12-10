@@ -312,6 +312,7 @@ export const es: Messages = {
             : `Más opciones para ${own ? 'tu' : 'esta'} respuesta`,
         reattach: 'Volver a anclar el comentario',
         reattachMenu: 'Volver a anclar',
+        attachMenu: 'Adjuntar',
         deleteMenu: 'Eliminar…'
     },
     agents: {

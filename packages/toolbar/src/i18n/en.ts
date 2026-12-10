@@ -317,6 +317,8 @@ export const en = {
         moreOptionsFor: (own: boolean, kind: 'comment' | 'reply') => `More options for ${own ? 'your' : 'this'} ${kind}`,
         reattach: 'Reattach comment',
         reattachMenu: 'Reattach',
+        /** Thread options' Attach (uier #528, #529): adds a screenshot, image or recording to the first message */
+        attachMenu: 'Attach',
         deleteMenu: 'Delete…'
     },
     agents: {

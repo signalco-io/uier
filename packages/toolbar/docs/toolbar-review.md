@@ -80,7 +80,7 @@ only trusted presses, so these clicks (and a page script's) never pin a comment.
   (`div.uier-copy-menu`) into Thread options ([uier #528](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_6hSfRv6SK5sV7gpAG_ECe)): an anchor on either item is on that item
   (`data-uier-copy`), one elsewhere in the old menu on Thread options' menu, and the saved Copy button that opened it
   is Thread options' button (`data-uier-thread-options`) in the same header row. Only these exact shapes are rewritten.
-- Thread options' Attach to comment opens its items as a layer of its own (the group's id in its `aria-controls`), so a
+- Thread options' Attach opens its items as a layer of its own (the group's id in its `aria-controls`), so a
   comment on Upload recording saves it as a nested opener and a link to it opens the thread, Thread options and the
   items again. The thread's header has the same DOM path for every reviewer: what only an editor gets (Attach's file
   inputs) adds no wrapper around it.

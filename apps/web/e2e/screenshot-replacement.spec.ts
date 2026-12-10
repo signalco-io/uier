@@ -44,7 +44,7 @@ test('saved evidence: upload fallback, validation, denied clipboard and failed r
     const id = await savedFeedback(page);
     const thread = page.getByRole('dialog', { name: 'Comment thread' });
     const input = thread.getByLabel('Upload screenshot image');
-    // Without a screenshot there is no row for one: Attach to comment, in Thread options, adds it (uier #528)
+    // Without a screenshot there is no row for one: Attach, in Thread options, adds it (uier #528)
     await expect(thread.getByRole('button', { name: 'Thread options', exact: true })).toBeVisible();
     await expect(thread.getByText('No screenshot', { exact: true })).toHaveCount(0);
     await expect(thread.getByRole('region', { name: 'Screenshot evidence' })).toHaveCount(0);
@@ -59,7 +59,7 @@ test('saved evidence: upload fallback, validation, denied clipboard and failed r
     await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { read: async () => { throw new DOMException('Denied', 'NotAllowedError'); } } }));
     await (await openAttach(page, thread)).items.getByRole('button', { name: 'Paste image', exact: true }).click();
     await expect(thread.getByRole('alert')).toContainText('Clipboard access was denied');
-    // A keyboard paste on Attach to comment is the fallback
+    // A keyboard paste on Attach is the fallback
     const { attach } = await openAttach(page, thread);
     await attach.evaluate((element, data) => {
         const bytes = Uint8Array.from(atob(data.split(',')[1]!), c => c.charCodeAt(0));

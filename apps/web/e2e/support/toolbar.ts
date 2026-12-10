@@ -253,15 +253,15 @@ export async function copyFromThread(page: Page, thread: Locator, what: 'Copy is
 }
 
 /**
- * Attach to comment, in a thread's Thread options (uier #528): opens the menu and the item's group, and returns
+ * Attach, in a thread's Thread options (uier #528): opens the menu and the item's group, and returns
  * the menu, the item and its group (Take screenshot, Attach image, Paste image, Record screen, Upload recording)
  */
 export async function openAttach(page: Page, thread: Locator) {
     await thread.getByRole('button', { name: 'Thread options', exact: true }).click();
     const menu = page.getByRole('dialog', { name: 'Thread options', exact: true });
-    const attach = menu.getByRole('button', { name: 'Attach to comment', exact: true });
+    const attach = menu.getByRole('button', { name: 'Attach', exact: true });
     await attach.click();
-    const items = menu.getByRole('group', { name: 'Attach to comment', exact: true });
+    const items = menu.getByRole('group', { name: 'Attach', exact: true });
     await expect(items).toBeVisible();
     return { menu, attach, items };
 }

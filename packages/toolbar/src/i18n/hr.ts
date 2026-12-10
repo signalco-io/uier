@@ -312,6 +312,7 @@ export const hr: Messages = {
             : `Više mogućnosti za ${own ? 'vaš' : 'ovaj'} odgovor`,
         reattach: 'Ponovno pričvrsti komentar',
         reattachMenu: 'Ponovno pričvrsti',
+        attachMenu: 'Priloži',
         deleteMenu: 'Izbriši…'
     },
     agents: {
