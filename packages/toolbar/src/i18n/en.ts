@@ -262,6 +262,8 @@ export const en = {
         prioritySet: (priority: string) => `Priority set to ${priority}`,
         linkCopied: 'Link copied',
         commentNumberPrefix: 'Comment ',
+        /** The page check a comment was posted from, on its icon: "From page check: SEO" */
+        fromCheck: (check: string) => `From page check: ${check}`,
         requestNewCheck: 'Request a new check',
         requestVerification: 'Request verification',
         linkNotCopied: 'The link could not be copied. Copy it from here:',
@@ -315,6 +317,8 @@ export const en = {
         moreOptionsFor: (own: boolean, kind: 'comment' | 'reply') => `More options for ${own ? 'your' : 'this'} ${kind}`,
         reattach: 'Reattach comment',
         reattachMenu: 'Reattach',
+        /** Thread options' Attach (uier #528, #529): adds a screenshot, image or recording to the first message */
+        attachMenu: 'Attach',
         deleteMenu: 'Delete…'
     },
     agents: {

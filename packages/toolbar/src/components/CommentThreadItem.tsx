@@ -51,13 +51,13 @@ function MessageAgent({ agent }: { agent: MessageAgentView }) {
  * A message's avatar names its author on hover or keyboard focus (uier #323): the full name, "(you)" and
  * the agent that wrote it for them, with the model and reasoning level members get.
  */
-function MessageAuthorAvatar({ name, person, agent }: { name: string; person: string; agent?: MessageAgentView }) {
+function MessageAuthorAvatar({ name, person, agent, className }: { name: string; person: string; agent?: MessageAgentView; className?: string }) {
     const t = useMessages();
     const label = agent ? `${person}. ${t.thread.writtenBy(agentDescription(agent, t))}` : person;
     const { triggerProps, tooltip } = useIconTooltip(label, undefined, { prose: Boolean(agent) });
     return <>
         <Avatar size="sm" role="img" aria-label={label} tabIndex={0} {...triggerProps}
-            className="shrink-0 border bg-accent text-[11px] font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            className={`shrink-0 border bg-accent text-[11px] font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring${className ? ` ${className}` : ''}`}>
             {avatarText(name)}
         </Avatar>
         {tooltip}
@@ -101,8 +101,8 @@ function deleteConfirmText(comment: CommentItem, first: boolean | undefined, t: 
         : t.thread.deleteComment;
 }
 
-/** The first message's part of the thread's header line: its author line, Add reaction, Attach to comment and its options */
-export type ThreadHeaderMessage = { author?: ReactNode; device?: ReactNode; reaction?: ReactNode; attach?: ReactNode; actions?: FirstMessageActions };
+/** The first message's part of the thread's header line: its author line, Add reaction and its options (Attach to comment among them) */
+export type ThreadHeaderMessage = { author?: ReactNode; device?: ReactNode; reaction?: ReactNode; actions?: FirstMessageActions };
 
 /**
  * One message. A reply has its avatar column and its own header line with Add reaction and More options. The
@@ -199,8 +199,11 @@ export function CommentThreadItem({ comment, threadItem, first, header, optionsR
     };
 
     // In a wrapping row: a long name truncates on a line of its own, and "via" the agent and the time move
-    // under it, each whole, never over the actions (uier #510)
+    // under it, each whole, never over the actions (uier #510). In the header the first message's avatar starts it,
+    // as a reply's does (uier #530), and its kind ends it (uier #525)
     const authorLine = <>
+        {/* The avatar is a div, not a span: the author line's spans keep the anchors they had before it */}
+        {merged && <MessageAuthorAvatar name={authorName} person={isMe ? t.thread.authorYou(person) : person} agent={agent} className="mr-1" />}
         <Typography level="body2" semiBold noWrap className="min-w-0 max-w-full text-foreground" title={authorName}>
             {isMe ? t.thread.you : agent ? person : authorName}
         </Typography>
@@ -211,11 +214,12 @@ export function CommentThreadItem({ comment, threadItem, first, header, optionsR
             </span>
         )}
         {first && !merged && <CommentDevice device={comment.device} reproduction={comment.reproduction} />}
+        {merged && comment.kind !== 'comment' && <span className="ml-1 inline-flex shrink-0"><CommentKindLabel kind={comment.kind} feedbackType={comment.feedbackType} /></span>}
     </>;
 
     const body = (
         <Stack spacing={1} className="min-w-0">
-            {first && <CommentKindLabel kind={comment.kind} feedbackType={comment.feedbackType} />}
+            {first && !merged && <CommentKindLabel kind={comment.kind} feedbackType={comment.feedbackType} />}
             {Boolean(quote?.length) && (
                 <blockquote className="m-0 line-clamp-4 border-l-2 border-border pl-2.5 text-sm text-secondary-foreground">
                     {quote}
@@ -249,13 +253,16 @@ export function CommentThreadItem({ comment, threadItem, first, header, optionsR
         };
         return (
             <div ref={rootRef} className="flex flex-col gap-1">
-                {header?.({
-                    author: authorLine,
-                    device: <CommentDevice device={comment.device} reproduction={comment.reproduction} />,
-                    reaction: !editing && <ReactionPicker comment={comment} item={threadItem} disabled={pending} />,
-                    attach: !editing && <CommentAttach comment={comment} panel={attachPanel} disabled={pending} />,
-                    actions
-                })}
+                {/* Attach to comment is in Thread options (uier #528); its file inputs and what it is saving stay here, beside the
+                    header and without a wrapper of their own, so the header's DOM path is the same for every reviewer */}
+                <CommentAttach comment={comment} panel={attachPanel} disabled={pending}>
+                    {attach => header?.({
+                        author: authorLine,
+                        device: <CommentDevice device={comment.device} reproduction={comment.reproduction} />,
+                        reaction: !editing && <ReactionPicker comment={comment} item={threadItem} disabled={pending} />,
+                        actions: actions && { ...actions, attach: attach.items.length ? attach : undefined }
+                    })}
+                </CommentAttach>
                 {body}
             </div>
         );

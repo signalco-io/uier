@@ -256,6 +256,7 @@ export const hr: Messages = {
         prioritySet: (priority: string) => `Prioritet: ${priority}`,
         linkCopied: 'Poveznica je kopirana',
         commentNumberPrefix: 'Komentar ',
+        fromCheck: (check: string) => `Iz provjere stranice: ${check}`,
         requestNewCheck: 'Zatraži novu provjeru',
         requestVerification: 'Zatraži provjeru',
         linkNotCopied: 'Poveznica nije kopirana. Kopirajte je odavde:',
@@ -311,6 +312,7 @@ export const hr: Messages = {
             : `Više mogućnosti za ${own ? 'vaš' : 'ovaj'} odgovor`,
         reattach: 'Ponovno pričvrsti komentar',
         reattachMenu: 'Ponovno pričvrsti',
+        attachMenu: 'Priloži',
         deleteMenu: 'Izbriši…'
     },
     agents: {

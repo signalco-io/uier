@@ -1,6 +1,6 @@
 import { parseScreenshot, sanitizeScreenshot, type ParsedScreenshot } from '../src/lib/comments/screenshot';
 import { expect, test, type Page } from '@playwright/test';
-import { isolatedOrigin, newVisitor, openLanding } from './support/toolbar';
+import { isolatedOrigin, newVisitor, openAttach, openLanding } from './support/toolbar';
 import { pngImage, jpegImage } from './support/images';
 import { expectNoAxeViolations } from './accessibility';
 
@@ -44,9 +44,8 @@ test('saved evidence: upload fallback, validation, denied clipboard and failed r
     const id = await savedFeedback(page);
     const thread = page.getByRole('dialog', { name: 'Comment thread' });
     const input = thread.getByLabel('Upload screenshot image');
-    // Without a screenshot there is no row for one: Attach, among the first message's actions, adds it
-    const attach = thread.getByRole('button', { name: 'Attach to comment', exact: true });
-    await expect(attach).toBeVisible();
+    // Without a screenshot there is no row for one: Attach, in Thread options, adds it (uier #528)
+    await expect(thread.getByRole('button', { name: 'Thread options', exact: true })).toBeVisible();
     await expect(thread.getByText('No screenshot', { exact: true })).toHaveCount(0);
     await expect(thread.getByRole('region', { name: 'Screenshot evidence' })).toHaveCount(0);
     await input.setInputFiles({ name: 'invalid.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg/>') });
@@ -58,10 +57,10 @@ test('saved evidence: upload fallback, validation, denied clipboard and failed r
     await expect(thread.getByRole('alert')).toContainText('at most 25 MB');
     // Paste image asks the browser for the clipboard; a denied read says so and leaves the comment as it is
     await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { read: async () => { throw new DOMException('Denied', 'NotAllowedError'); } } }));
-    await attach.click();
-    await page.getByRole('dialog', { name: 'Attach to comment', exact: true }).getByRole('button', { name: 'Paste image', exact: true }).click();
+    await (await openAttach(page, thread)).items.getByRole('button', { name: 'Paste image', exact: true }).click();
     await expect(thread.getByRole('alert')).toContainText('Clipboard access was denied');
     // A keyboard paste on Attach is the fallback
+    const { attach } = await openAttach(page, thread);
     await attach.evaluate((element, data) => {
         const bytes = Uint8Array.from(atob(data.split(',')[1]!), c => c.charCodeAt(0));
         const transfer = new DataTransfer();
@@ -73,8 +72,8 @@ test('saved evidence: upload fallback, validation, denied clipboard and failed r
     await expect(thread.getByRole('alert')).toHaveCount(0);
     expect(await storedImage(page, id)).toBe(cleanPng);
     // With a screenshot, its replacement stays in the expanded view; Attach still offers a recording
-    await attach.click();
-    await expect(page.getByRole('dialog', { name: 'Attach to comment', exact: true }).getByRole('button', { name: 'Attach image', exact: true })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect((await openAttach(page, thread)).items.getByRole('button', { name: 'Attach image', exact: true })).toHaveCount(0);
     await page.keyboard.press('Escape');
     await input.setInputFiles(imageFile());
     await expect(thread.getByRole('status')).toContainText('Screenshot replaced.');
