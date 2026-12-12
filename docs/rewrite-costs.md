@@ -1,8 +1,12 @@
 # Rewrite usage, cost estimates and model evaluation
 
-Tracking: [#277](https://github.com/signalco-io/uier/issues/277). The selected production default is
-`claude-sonnet-5-5`. The [bounded live comparison](rewrite-evaluation-2026-11-02.md) records measured token
-usage, provisional quality findings and the remaining provider-charge reconciliation gap.
+[#285](https://github.com/signalco-io/uier/pull/285) shipped shared usage telemetry, versioned cost
+estimates and the daily report. [#334](https://github.com/signalco-io/uier/pull/334) selected Sonnet 5.5
+(`claude-sonnet-5-5`) as the production default after a
+[bounded live comparison](rewrite-evaluation-2026-11-02.md).
+[#277](https://github.com/signalco-io/uier/issues/277) remains open for
+[independent quality scoring](#independent-quality-scoring) and
+[Anthropic usage and charge reconciliation](#reconcile-anthropic-usage-and-charges).
 
 ## Baseline and evidence gap, 2 November 2026
 
@@ -24,8 +28,9 @@ unknown; independent quality review and provider-charge reconciliation remain fo
 
 Both rewrite routes call `src/lib/rewrite/suggest.ts`, and so do both page suggestion routes
 ([page suggestions](api.md#page-suggestions), through the same `createSuggestionCall`). After a configured call completes, its
-`finally` block emits **one** JSON `rewrite_usage` v1 event through existing server logs; a page
-suggestion's event adds `feature: "page_suggestions"`, so daily reports include both and can tell them apart. Events
+`finally` block emits **one** JSON `rewrite_usage` v1 event through existing server logs. A page
+suggestion's event adds `feature: "page_suggestions"`. The daily report combines both features.
+Use the event field when filtering the source export for a rewrite-only report. Events
 carry a random call id solely for deduplicating repeated log exports, UTC timestamp, deployment
 environment, allowlisted requested/returned model, fallback flag, observed SDK HTTP-attempt count,
 duration, bounded stop reason, retained suggestion count, outcome, token counters and versioned estimate.
@@ -94,7 +99,7 @@ Export the existing hosting logs as NDJSON, retaining complete JSON messages con
 string containing an event. Supply a UTC day and one environment:
 
 ```bash
-pnpm -C apps/web exec node scripts/rewrite-tools.mjs report /absolute/path/rewrite-logs.ndjson 2026-11-01 production
+pnpm -C apps/web exec node scripts/rewrite-tools.mjs report /absolute/path/rewrite-logs.ndjson 2026-12-09 production
 ```
 
 The JSON report separates observed calls/outcomes and SDK attempts, known token totals and missing
@@ -105,13 +110,42 @@ Per-result estimates divide the observed estimated subtotal (including unsuccess
 observed usable calls/suggestions: with incomplete coverage these ratios are incomplete too.
 Missing-usage calls add no invented tokens. Cache aggregate and TTL totals are alternative views.
 
-`providerCharges` deliberately remains `{ "status": "unavailable", "usd": null }`. To reconcile,
-obtain the matching UTC daily Usage/Cost Report with an authorized Anthropic admin credential or console
-export. See [Usage and Cost API](https://platform.claude.com/docs/en/build-with-claude/usage-cost-api).
-Compare the same environment/API-key scope, time window, model ids, token categories and currency;
-account for other apps sharing the key, retries, free refusals, fallback credit, discounts and taxes.
-Store only aggregate evidence, never key ids, account ids or customer content. Report missing provider
-access or incomplete log retention explicitly. An empty export is not evidence of no spending.
+`providerCharges` stays `{ "status": "unavailable", "usd": null }` in this log-only report. Record
+provider results in the reconciliation receipt.
+
+## Reconcile Anthropic usage and charges
+
+1. Reconcile the 2 November synthetic comparison separately from production. Use its recorded run
+   window (00:40:08–00:49:21 UTC) and the evaluation key to match the checked-in usage evidence. The
+   original Console view was current through 00:37 UTC, before the run. For a production baseline,
+   pick a completed UTC day with retained hosting logs and run the daily report. The 1 November
+   investigation predates telemetry, so keep its missing application counts marked unavailable.
+2. Have an authorized Anthropic operator export both Usage and Cost data from
+   [Claude Console](https://support.claude.com/en/articles/9534590-cost-and-usage-reporting-in-the-claude-console)
+   or the
+   [Usage and Cost Analytics API](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api).
+   Match UTC bounds, workspace and API key where supported, and group by served model. Use daily
+   buckets for production and the narrowest available buckets covering the synthetic run. Collect
+   all pages and verify that the report refresh timestamp reaches the end of the window. If a report
+   only exposes daily or workspace totals, record that scope. A stale or incomplete export leaves the
+   corresponding values unavailable.
+3. Compare uncached input, output, cache reads and cache writes by model and scope where available.
+   Compare the app's versioned estimate with the provider's list-rate amount if supplied, and record
+   the provider-reported amount and currency separately. The
+   [Analytics Cost endpoint](https://platform.claude.com/docs/en/api/beta/organization/analytics/cost/list)
+   returns `list_amount` and `amount` in fractional USD cents. Divide by 100 for dollars. The reported
+   `amount` reflects discounts before credits. Keep invoice totals and credit deductions in their own
+   fields. Verify units if using a Console export.
+4. Explain the differences the evidence supports. Production page suggestions share `rewrite_usage`
+   and AI thread titles use the same provider key with separate telemetry. Other key or workspace
+   traffic, unobserved retries, fallback, refusals, discounts and missing logs may affect the comparison.
+   Where attribution is unavailable, label the provider total with its actual scope and leave the
+   rewrite-only charge or unexplained difference open.
+
+Attach an aggregate receipt to [#277](https://github.com/signalco-io/uier/issues/277) with the UTC
+window and scope, data sources and refresh time, token totals, estimated USD with known/partial/unknown
+coverage, provider amounts and currency, and any unresolved differences. Keep raw exports, account and
+key identifiers, and customer content in authorized storage.
 
 ## Reproducible comparison and decision
 
@@ -176,3 +210,21 @@ To change the selected model, update `REWRITE_MODEL` in `suggest.ts`, update the
 HTTP stub's expected model and API docs, and rerun accounting/API/desktop/mobile tests. Keep the
 versioned `REWRITE_CANDIDATES` comparison list distinct and independent of the production default. Revert by restoring
 `claude-opus-5-5` in those same places. Do not change budgets or retry policy to improve benchmark results.
+
+## Independent quality scoring
+
+1. Obtain the privately retained synthetic inputs, instructions and all 16 output bundles from the
+   2 November comparison. Give an independent human reviewer a freshly blinded packet with the eight
+   matched pairs. Hide model identities, costs, latencies and the provisional assistant scores until
+   the reviewer submits their scores. Record the languages the reviewer can assess and flag any case
+   that still needs a qualified reviewer.
+2. Apply the five-dimension rubric above to the same corpus. Use the lowest suggestion score in each
+   dimension as the bundle score. A full pass requires all five dimensions to score 2. Freeze the
+   scores before revealing the models, then review the meaning and instruction failures, including the
+   maximum-length case.
+3. Record the review date, corpus version, per-case scores, aggregate pass counts, unscored cases and
+   the resulting model recommendation in [#277](https://github.com/signalco-io/uier/issues/277).
+   Keep the private packet and generated text in authorized storage.
+
+The saved outputs support this review without new inference. If the packet cannot be recovered, record
+that gap in #277 and obtain approval before running a replacement paid comparison.
