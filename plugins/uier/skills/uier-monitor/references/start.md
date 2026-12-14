@@ -81,9 +81,11 @@ Detect the harness from your tools:
 | Other | none of these | none: max 1, build each group yourself | foreground loop | the watcher polls PRs |
 
 Record `harness.prWatch: true` only in T3 for GitHub repositories; use `false` for GitLab so the
-helper polls every open MR. In T3, call `orchestrator_capabilities` once, plus
-`search: "gpt"`, `search: "claude"` and `search: "fable"` for the full model lists, and record your
-own thread id (`harness.threadId`). Record which Claude instances list a `claude-fable-*` model.
+helper polls every open MR. In T3, use `orchestrator_capabilities` to record your thread id
+(`harness.threadId`) and resolve the models in `SKILL.md`, Models. When the catalog is truncated,
+use the available family searches (`astra`, `opus`, `fable`). Record which Claude instances offer
+Fable in `harness.fable`. Reuse the resolved routes on ordinary wakes. If a delegate rejects a
+model id, refresh the catalog and resolve that family again before retrying.
 
 On first start, call `t3_thread_organize` with `action: "pin"` and no `threadId` (this thread),
 then `M patch` `harness.pinnedAt` to the successful pin's UTC timestamp. Name the thread too
@@ -106,8 +108,11 @@ provider counts when it lists `canRunChildTask: true` and no constraints.
 
 **Elsewhere.** Claude Code: `Agent` with `subagent_type: "general-purpose"`, `isolation: "worktree"`,
 `model: "opus"` (or `"fable"` where `SKILL.md` routes to Fable and the plan offers it) and the
-effort from `SKILL.md` (this skill asks for it). Codex: the inherited model, with the effort when
-`spawn_agent` takes one.
+effort from `SKILL.md` (this skill asks for it). In standalone Codex, use the newest GPT Astra
+from `list_agent_models` when model selection is available. If an override requires a fresh
+context, pass `fork_turns: "none"` with the session brief. When the client only supports
+inheritance, keep the session model.
+Pass the requested effort when `spawn_agent` supports it.
 
 ## Repository workflow
 
