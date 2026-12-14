@@ -167,7 +167,8 @@ for a stopped monitor must leave it unpinned. `status` and `dashboard` do not ch
 
 **Resume** (saved state: a tick, a context reset or the person starting it again):
 1. Install the helper and the fix-session rules. Record `harness.mcpActingAs` from `list_projects`.
-2. `M context`, then `M context --take`.
+2. `M context`, then `M context --take`. On an active resume, refresh the default models for new
+   sessions (Models and `references/start.md`, Harness).
 3. For each group marked `building`, `fixing` or `reviewing`, read its session's result once (T3
    `task_status`; its completion may have reached an earlier session). For each open PR/MR, read it
    with the host CLI (`gh pr view` or `glab mr view`). The watcher rechecks pending deploys.
@@ -237,19 +238,25 @@ skill: tick", and end the turn. Elsewhere, tell the person once that `/clear` fo
 
 ## Models
 
+On first start and active resume, resolve each family from the selected provider instance's
+catalog. Pick the highest numeric major, then minor (a missing minor counts as zero). Use the
+exact listed id in `harness.routing` and when starting a session. Never invent a "latest" alias.
+Replace stale defaults, keeping explicit user choices, provider restrictions and usage limits.
+Leave running sessions and their recorded models alone.
+
 In T3 with both Claude and OpenAI (Codex) providers:
 
 | Work | Provider | Model | Effort |
 | --- | --- | --- | --- |
 | UI: components, layout, styling, interaction, UI copy (XS to M) | Claude | newest Opus | by size |
 | Complex UI (size L), redesign or branding | Claude | newest Fable when the instance lists one, else newest Opus | Fable `high`; Opus `xhigh` |
-| Backend, logic, data, API, integrations, investigation | OpenAI | newest GPT `sol` | by size, investigation at least `high` |
-| Image generation | OpenAI | newest GPT `sol` | `xhigh`, always |
-| Review of a session's PR | the provider that didn't write it | newest Opus or `sol` | `high` |
+| Backend, logic, data, API, integrations, investigation | OpenAI | newest GPT Astra | by size, investigation at least `high` |
+| Image generation | OpenAI | newest GPT Astra | `xhigh`, always |
+| Review of a session's PR | the provider that didn't write it | newest Opus or GPT Astra | `high` |
 
-- Newest means the highest version in the id: `claude-opus-<major>-<minor>`,
-  `claude-fable-<major>-<minor>`, `gpt-<major>.<minor>-sol`. In November 2026 that is
-  `claude-opus-5-5`, `claude-fable-5-2` and `gpt-6.2-sol`.
+- Match only the requested family, using `gpt-<version>-astra` (dot-separated version),
+  `claude-opus-<version>` or `claude-fable-<version>` (hyphen-separated version).
+  If the selected OpenAI instance lacks Astra, report it and ask before switching families.
 - Fable isn't on every Claude plan. Use it only when `orchestrator_capabilities` lists a
   `claude-fable-*` model for the Claude instance you route to (`harness.fable`); otherwise use Opus.
 - Effort by size: XS and S `medium`, M `high`, L `xhigh`. A group uses its largest item.
@@ -257,7 +264,7 @@ In T3 with both Claude and OpenAI (Codex) providers:
 - Only one provider: use it for everything. Claude only: image generation can't run; do vector (SVG)
   work on Fable at `high` or Opus at `xhigh`, and for raster images reply that it needs an
   image-capable agent and leave the comment open. OpenAI only: complex UI, redesign and branding
-  run on `sol` at `xhigh`.
+  run on the newest GPT Astra at `xhigh`.
 - Usage limits: when a session ends on a usage limit, patch `limits.<instance>.until` (the reset
   time it names, else five hours from now), start the group again on the other provider with the
   matching model, and route new sessions there until the limit passes. When the limit hit you, the
@@ -535,8 +542,8 @@ Then either Done, or verification when the item needs it:
 write `groups.<id>.closing`:
 
 ```json
-{ "agent": "claude", "model": "claude-opus-5-5", "reasoning": "medium",
-  "items": { "<commentId>": { "reply": "Fixed in [`{sha7}`]({commitUrl}) ([PR #12](…)), deployed to uier.io. …\n\nClaude session: `…` (claude-opus-5-5, medium)" } } }
+{ "agent": "claude", "model": "<session model id>", "reasoning": "medium",
+  "items": { "<commentId>": { "reply": "Fixed in [`{sha7}`]({commitUrl}) ([PR #12](…)), deployed to uier.io. …\n\nClaude session: `…` (<session model id>, medium)" } } }
 ```
 
 - `{sha}`, `{sha7}` and `{commitUrl}` are filled with the merge commit.

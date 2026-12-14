@@ -375,11 +375,13 @@ no slots.
   fixes collect for two quiet minutes, up to ten minutes from the first held item or five items.
   The orchestrator triages the whole incoming batch before starting sessions, releases all due
   groups together, and starts urgent fixes or follow-ups immediately. Required checks are unchanged.
-- **Models in T3.** UI work runs on the newest Claude Opus and backend work and investigations on the
-  newest GPT sol. Complex UI (size L), redesigns and branding run on the newest Claude Fable at high
-  when the Claude instance offers Fable (not every plan does), and on Opus at xhigh otherwise. Image
-  generation runs on GPT sol at xhigh. Effort follows size: medium for simple fixes, high for
-  rearrangements and new simple components, xhigh for complex work.
+- **Models.** On start and active resume, the monitor picks the newest available version in each
+  family for new sessions. Explicit choices and running sessions stay unchanged. In T3, GPT Astra
+  handles backend work, investigations and image generation (always xhigh for images). Claude Opus
+  handles UI work. Complex UI (size L), redesigns and branding use Claude Fable at high when
+  available, otherwise Opus at xhigh. The other provider reviews PRs at high using Opus or Astra.
+  Effort follows size for other work, from medium for simple fixes to xhigh for complex work.
+  Standalone Codex prefers the newest GPT Astra when it can select a model.
 - **Testing.** Sessions iterate on one spec and one project, then widen once before handing over.
   The smallest fixes run typecheck and the closest test file, and CI runs the full suite. Larger
   fixes run `pnpm test` once before the PR. A session rebases only when `main` moved, and re-tests
