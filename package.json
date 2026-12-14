@@ -10,7 +10,7 @@
   },
   "license": "AGPL-3.0-only",
   "type": "module",
-  "packageManager": "pnpm@12.26.0",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": "26.x"
   },
@@ -23,6 +23,6 @@
     "test:full": "PLAYWRIGHT_FULL=1 turbo run test"
   },
   "devDependencies": {
-    "turbo": "2.11.13"
+    "turbo": "2.11.14"
   }
 }
