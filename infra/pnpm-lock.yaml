@@ -189,21 +189,21 @@ importers:
         specifier: 3.32.0
         version: 3.32.0(typescript@7.0.2)
       '@pulumi/cloudflare':
-        specifier: 6.24.0
-        version: 6.24.0(typescript@7.0.2)
+        specifier: 6.25.0
+        version: 6.25.0(typescript@7.0.2)
       '@pulumi/pulumi':
-        specifier: 3.279.0
-        version: 3.279.0(typescript@7.0.2)
+        specifier: 3.280.0
+        version: 3.280.0(typescript@7.0.2)
       '@pulumi/random':
         specifier: 4.21.6
         version: 4.21.6(typescript@7.0.2)
       '@pulumiverse/vercel':
-        specifier: 5.29.0
-        version: 5.29.0(typescript@7.0.2)
+        specifier: 5.31.0
+        version: 5.31.0(typescript@7.0.2)
     devDependencies:
       '@types/node':
-        specifier: 26.6.11
-        version: 26.6.11
+        specifier: 26.6.12
+        version: 26.6.12
       typescript:
         specifier: 7.0.2
         version: 7.0.2
@@ -378,11 +378,11 @@ packages:
   '@pulumi/azure-native@3.32.0':
     resolution: {integrity: sha512-dZttV3BOJR7rvBi0G5DwJNe0/QmpnQRlrlcO4hgcAXrdz93+ISatFjOTEPBX1B4jAk6MWgukws5NkQdr7ecg+g==}
 
-  '@pulumi/cloudflare@6.24.0':
-    resolution: {integrity: sha512-UsgQbHLExQgIFLoGjACgpTeRp359khU6wCNyQ7CNqK6hzgRgyOWKRXg1GqZYOKLEXmA/nKv32p+2S3gM0Va1Vg==}
+  '@pulumi/cloudflare@6.25.0':
+    resolution: {integrity: sha512-5hhE7GqskZD0gXAPpFehRDiJlFE6DBhjrb2b2YdpUEPtt2hsOgITtWG5qg4CpX6UNcqkyjyZCumbgQ0REngtZw==}
 
-  '@pulumi/pulumi@3.279.0':
-    resolution: {integrity: sha512-KcUrOZUKIniGJd9vnJThDXSGW24HRW2AexquhXeJLdRNz+GXwB0C/C1wtSVh2Xzjiway1DFgkpjmWrgTQUiozQ==}
+  '@pulumi/pulumi@3.280.0':
+    resolution: {integrity: sha512-pbY/etNqDail4iyjhPZKQ/M+VWtnmVEugPbHHgik48OPk0wBo1TDe2H7DilykYfKsMvCd2l02s29xWu7/Bnrcw==}
     engines: {node: '>=22'}
     peerDependencies:
       ts-node: '>= 7.0.1 < 12'
@@ -396,14 +396,14 @@ packages:
   '@pulumi/random@4.21.6':
     resolution: {integrity: sha512-HsWUATAcKxceBcvNzPIdkC7sXyWWiGZmd/y4eZKF5nSAwCgpOPReZ+LLFbkl2bvKGHc3nNX5vIM84YU2dpSD1Q==}
 
-  '@pulumiverse/vercel@5.29.0':
-    resolution: {integrity: sha512-M0StNPgOrYAgummEdUgs5xrJn1XDg0RHcarEYo0FqwcEsLD5fZHnO1hzdojb3aZnfzOUkCyL9+cUsSgqhrZIwQ==}
+  '@pulumiverse/vercel@5.31.0':
+    resolution: {integrity: sha512-4LUdECTwzrW5IFsmzxtGutoBpxT9qAHihYRKnMHTDYj7+jwh9152oFVKoCwqsxRjwLj4JS+oVqUK1Oc2k/vzfA==}
 
   '@types/google-protobuf@3.15.12':
     resolution: {integrity: sha512-40um9QqwHjRS92qnOaDpL7RmDK15NuZYo9HihiJRbYkMQZlWnuH8AdvbMy8/o6lgLmKbDUKa+OALCltHdbOTpQ==}
 
-  '@types/node@26.6.11':
-    resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
+  '@types/node@26.6.12':
+    resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
 
   '@types/semver@7.8.0':
     resolution: {integrity: sha512-1mAINjtQCXXeLkJ9ehXkwOcBpqtLxiVtKhpUf83DdRNdQKV0iXZpaHYqRr7nj+wvxuJzoAmAwXI+sCNMv1CzLQ==}
@@ -940,21 +940,21 @@ snapshots:
 
   '@pulumi/azure-native@3.32.0(typescript@7.0.2)':
     dependencies:
-      '@pulumi/pulumi': 3.279.0(typescript@7.0.2)
+      '@pulumi/pulumi': 3.280.0(typescript@7.0.2)
     transitivePeerDependencies:
       - supports-color
       - ts-node
       - typescript
 
-  '@pulumi/cloudflare@6.24.0(typescript@7.0.2)':
+  '@pulumi/cloudflare@6.25.0(typescript@7.0.2)':
     dependencies:
-      '@pulumi/pulumi': 3.279.0(typescript@7.0.2)
+      '@pulumi/pulumi': 3.280.0(typescript@7.0.2)
     transitivePeerDependencies:
       - supports-color
       - ts-node
       - typescript
 
-  '@pulumi/pulumi@3.279.0(typescript@7.0.2)':
+  '@pulumi/pulumi@3.280.0(typescript@7.0.2)':
     dependencies:
       '@grpc/grpc-js': 1.14.6
       '@logdna/tail-file': 2.2.0
@@ -987,15 +987,15 @@ snapshots:
 
   '@pulumi/random@4.21.6(typescript@7.0.2)':
     dependencies:
-      '@pulumi/pulumi': 3.279.0(typescript@7.0.2)
+      '@pulumi/pulumi': 3.280.0(typescript@7.0.2)
     transitivePeerDependencies:
       - supports-color
       - ts-node
       - typescript
 
-  '@pulumiverse/vercel@5.29.0(typescript@7.0.2)':
+  '@pulumiverse/vercel@5.31.0(typescript@7.0.2)':
     dependencies:
-      '@pulumi/pulumi': 3.279.0(typescript@7.0.2)
+      '@pulumi/pulumi': 3.280.0(typescript@7.0.2)
     transitivePeerDependencies:
       - supports-color
       - ts-node
@@ -1003,7 +1003,7 @@ snapshots:
 
   '@types/google-protobuf@3.15.12': {}
 
-  '@types/node@26.6.11':
+  '@types/node@26.6.12':
     dependencies:
       undici-types: 8.9.0
 
@@ -1194,7 +1194,7 @@ snapshots:
       '@protobufjs/path': 1.1.2
       '@protobufjs/pool': 1.1.0
       '@protobufjs/utf8': 1.1.2
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
       long: 5.3.2
 
   require-directory@2.1.1: {}
