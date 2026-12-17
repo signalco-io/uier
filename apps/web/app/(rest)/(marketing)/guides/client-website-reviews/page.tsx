@@ -81,11 +81,11 @@ export default function ClientReviewGuide() {
                 <GuidePicture className="rounded-2xl border"><ReviewLinkSpecimen /></GuidePicture>
             </GuideStep>
 
-            <GuideStep {...sections.feedback} lead="Ask for one comment per problem, on the spot it is about.">
+            <GuideStep {...sections.feedback} lead="Ask for one comment per problem. Describe what you expected and what happened.">
                 <GuideCard>
                     <PinnedSpecimen />
                     <Tips bare tips={[
-                        { title: 'Point to the problem', icon: MousePointerClickIcon, text: 'Pin a comment to an element or select the words you want to discuss. Describe the result you expected and what happened.' },
+                        { title: 'Point to the problem', icon: MousePointerClickIcon, text: <><InlineLink href={KnownPages.PinnedComments}>Pin a comment</InlineLink> to an element or select the words you want to discuss. Check the <InlineLink href={KnownPages.Screenshots}>screenshot for private details</InlineLink> before you post.</> },
                         { title: 'Keep one issue in a thread', icon: MessagesSquareIcon, text: 'Reply in the same thread when you need more context. Separate unrelated changes so each one can be assigned and verified.' }
                     ]} />
                 </GuideCard>

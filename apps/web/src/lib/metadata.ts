@@ -16,14 +16,16 @@ const brandCard = { url: '/opengraph-image', ...socialCardSize, alt: `${brand.na
  * site (the landing page) and gets the brand card: the root image file is not inherited once a
  * page sets its own Open Graph.
  */
-export function publicPageMetadata(path: string, { title, description = brand.shortDescription }: {
+export function publicPageMetadata(path: string, { title, searchTitle = title, description = brand.shortDescription }: {
     title?: string;
+    /** A more descriptive document title when the shorter title also labels a social card. */
+    searchTitle?: string;
     description?: string;
 } = {}): Metadata {
     const socialTitle = title ? `${title} · ${brand.name}` : `${brand.name} · ${brand.tagline}`;
     const canonical = new URL(path, brand.url).href;
     return {
-        ...(title ? { title } : {}),
+        ...(searchTitle ? { title: searchTitle } : {}),
         description,
         alternates: { canonical },
         openGraph: {

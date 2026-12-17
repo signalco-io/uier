@@ -16,7 +16,7 @@ import { KnownPages } from '../../../../../src/knownPages';
 const title = 'Pinned comments';
 const description = `Pin feedback to an element, an area or a few words on a live website. Each pin stays on its spot when the page scrolls, resizes or reloads.`;
 
-export const metadata = publicPageMetadata(KnownPages.PinnedComments, { title, description });
+export const metadata = publicPageMetadata(KnownPages.PinnedComments, { title, searchTitle: 'Pin comments to text and elements on a live website', description });
 
 const steps = [
     {

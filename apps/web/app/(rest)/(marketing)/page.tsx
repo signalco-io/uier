@@ -26,9 +26,9 @@ import { extensionStoreUrl, firefoxExtensionRelease } from '../../../src/lib/ext
 
 export const metadata = {
     ...publicPageMetadata('/', {
-        description: 'Website feedback on the page: collect client comments, report bugs and hand the context to your team or coding agent.'
+        description: 'Collect client feedback, pin comments on live websites and report bugs with screenshots. Free and open source, with GitHub, Linear and coding agent integrations.'
     }),
-    title: { absolute: `Website feedback for client reviews and bug reports · ${brand.name}` },
+    title: { absolute: `Free website feedback and annotation tool · ${brand.name}` },
     verification: { other: { 'msvalidate.01': '16CF0F06FF0F10896508557122F1DA5C' } }
 };
 
@@ -138,7 +138,14 @@ const details: { title: string; text: ReactNode; icon: ReactNode }[] = [
 ];
 
 // The install guide's tabs (src/components/app/projects/InstallGuide.tsx)
-const platforms = ['HTML', 'Next.js', 'React', 'WordPress', 'Webflow', 'Shopify'];
+const platforms = [
+    { name: 'HTML', href: KnownPages.HtmlGuide },
+    { name: 'Next.js', href: KnownPages.NextJsGuide },
+    { name: 'React', href: KnownPages.ReactGuide },
+    { name: 'WordPress', href: KnownPages.WordPressGuide },
+    { name: 'Webflow', href: KnownPages.WebflowGuide },
+    { name: 'Shopify', href: KnownPages.ShopifyGuide }
+];
 
 // The desktop browser extension's browsers (docs/browser-extension.md): Chrome and Edge install from
 // the Chrome Web Store, and Firefox installs from Firefox Browser Add-ons.
@@ -148,7 +155,7 @@ const extensionBrowsers = [
     { name: 'Firefox', href: firefoxExtensionRelease.storeUrl }
 ];
 
-const chip = 'inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs font-medium';
+const chip = 'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors hover:border-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
 
 /** A feature tile's link: its area covers the tile, and its focus ring the tile's edge (like /integrations' tiles) */
 const tileLink = 'mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-medium text-foreground outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring';
@@ -228,7 +235,7 @@ export default function LandingPage() {
                     </Panel>
                 </div>
                 <p className="max-w-[720px] text-base leading-relaxed text-muted-foreground">
-                    Choosing a tool for your team? <InlineLink href={KnownPages.Compare}>Compare website feedback tools</InlineLink> by review workflow, bug reporting and the features each one supports.
+                    Explore the <InlineLink href={KnownPages.OpenSource}>open-source code and licenses</InlineLink> or try the <InlineLink href={KnownPages.DeveloperTools}>developer sandbox</InlineLink>. <InlineLink href={KnownPages.Compare}>Compare website feedback tools</InlineLink> by review workflow, bug reporting and the features each one supports.
                 </p>
             </section>
 
@@ -254,13 +261,12 @@ export default function LandingPage() {
                         <div className="flex flex-col gap-2">
                             <h3 className="text-xl font-semibold tracking-[-0.015em]">Review your own site</h3>
                             <p className="text-base leading-relaxed text-muted-foreground">
-                                Sign in with your email, Google, Microsoft or a passkey, create a project and invite your team. The install guide in the
-                                app has the steps for your site:
+                                Sign in with your email, Google, Microsoft or a passkey, create a project and invite your team. Choose the installation guide for your site.
                             </p>
                         </div>
                         <ul aria-label="Install guides" className="flex flex-wrap gap-2">
                             {platforms.map(platform => (
-                                <li key={platform} className={chip}>{platform}</li>
+                                <li key={platform.name}><a href={platform.href} className={chip}>{platform.name}</a></li>
                             ))}
                         </ul>
                         <div className="flex flex-col gap-3">
@@ -270,7 +276,7 @@ export default function LandingPage() {
                             <ul aria-label="Browser extension" className="flex flex-wrap gap-2">
                                 {extensionBrowsers.map(browser => (
                                     <li key={browser.name}>
-                                        <a href={browser.href} className={cx(chip, 'transition-colors hover:border-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2')}>{browser.name}</a>
+                                        <a href={browser.href} className={chip}>{browser.name}</a>
                                     </li>
                                 ))}
                             </ul>

@@ -19,7 +19,7 @@ const tiles = [
 
 const pages = [
     {
-        path: '/features/pinned-comments', title: 'Pinned comments', footer: 'Pinned comments', cover: 'pinned-comments',
+        path: '/features/pinned-comments', title: 'Pin comments to text and elements on a live website', footer: 'Pinned comments', cover: 'pinned-comments',
         h1: 'Pin each comment to what it is about',
         sections: ['How it works', 'The pin', 'When the page changes', 'Draw on the page', 'Try it', 'Questions'],
         still: 'Comments pinned to a button, an area of the map and a few words.'

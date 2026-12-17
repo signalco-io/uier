@@ -106,9 +106,10 @@ itself, so the global `:target` margin does not apply there and the layout turns
   Keep the own-website question, persisted demo ids, tagline and pricing unchanged when updating copy.
   The homepage description owns broad website-feedback, client-review and bug-report intent.
 
-The search title names website feedback, client reviews and bug reports. It is an absolute metadata
-title so the root template cannot add the brand twice. The visible h1/tagline and the brand social
-title/card remain `Say it on the page.`; the canonical and shared description stay consistent.
+The six platform links in Get started lead directly to the installation guides in both HTML and
+Markdown. The search title names the free website feedback and annotation tool. It uses absolute
+metadata so the root template cannot add the brand twice. The visible heading and social title
+keep the tagline `Say it on the page.`
 The integration tile/FAQ point to each service's dated qualification and explicitly retain pending
 Azure DevOps delivery and optional reply-import verification instead of implying every adapter is
 equally accepted. The integrations FAQ links to the MCP setup guide for coding tools and the REST API reference for custom integrations.

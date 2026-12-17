@@ -29,7 +29,14 @@ and integrations connect the comparisons to the workflows they describe. The cli
 links the Pastel comparison for reviews that include files as well as a live website.
 
 Public pages use `publicPageMetadata` (`src/lib/metadata.ts`) with their own pathname, title and
-description. Canonicals and Open Graph URLs point to the production URL without query parameters;
+description. Set `searchTitle` when the document title needs more context than the short
+label on a social card. Open Graph and Twitter keep the card title. The SEO tests check for
+duplicate document titles and descriptions across the entire public inventory.
+The client review guide links to pinned comments and screenshot privacy at the reporting step.
+The AI and open-source pages link to the MCP server, and the homepage and open-source page
+point to the developer sandbox. These links must be visible in the initial main content.
+
+Canonicals and Open Graph URLs point to the production URL without query parameters;
 never put a homepage canonical in the root layout, where other pages would inherit it.
 `next-sitemap.config.cjs` excludes app flows, notification preferences, empty verification bridges
 and metadata assets. Add public pages outside the prerender inventory through `additionalPaths` (currently `/status`).

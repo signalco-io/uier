@@ -181,7 +181,9 @@ export default function AiPage() {
                 <p className="max-w-[720px] text-sm text-muted-foreground">
                     An access token also works where no browser can sign in, such as SSH sessions, containers and CI. It lasts 30 days and reaches up to 20 projects in one workspace. Other tools are added to Account once their connection has been checked.
                 </p>
-                <InlineLink href={KnownPages.McpGuide}>Follow the MCP setup guide</InlineLink>
+                <p className="text-sm text-muted-foreground">
+                    Check what the <InlineLink href={KnownPages.McpServer}>website feedback MCP server</InlineLink> can do. <InlineLink href={KnownPages.McpGuide}>Follow the MCP setup guide</InlineLink> to connect a client.
+                </p>
             </PageSection>
 
             <PageSection

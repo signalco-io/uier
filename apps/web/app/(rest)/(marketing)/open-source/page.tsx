@@ -1,3 +1,4 @@
+import { KnownPages } from '@/src/knownPages';
 import { publicPageMetadata } from '@/src/lib/metadata';
 import { Button } from '@uier/ui-primitives/Button';
 import { kitLicense, kitPackages } from '@uier/ui-primitives/notice';
@@ -8,8 +9,8 @@ import { InlineLink, PageHeader, PageSection, Panel, Tile } from '../../../../sr
 // (and with the README "License" section).
 
 export const metadata = publicPageMetadata('/open-source', {
-    title: 'Open source',
-    description: `${brand.name} is open source: the website, the comments API, the toolbar, the brand and the infrastructure are in one public repository.`
+    title: 'Open source', searchTitle: 'Open-source website feedback tool',
+    description: `Explore the source code for the ${brand.name} website feedback toolbar, browser extensions and comments API. Check the licenses and run the app locally.`
 });
 
 const blob = (path: string) => `${brand.repository}/blob/main/${path}`;
@@ -71,7 +72,7 @@ export default function OpenSourcePage() {
         <main className="flex flex-col pb-16">
             <PageHeader
                 title="Open source"
-                lead={`${brand.name} is built in the open: everything is in one public repository.`}>
+                lead={`${brand.name} is an open-source website feedback tool. The toolbar, browser extensions and web app share one public repository.`}>
                 <div className="flex flex-wrap items-center gap-2.5">
                     <Button variant="solid" size="lg" href={brand.repository}>View on GitHub</Button>
                     <Button variant="outlined" size="lg" href={blob('CONTRIBUTING.md')}>How to contribute</Button>
@@ -125,7 +126,7 @@ export default function OpenSourcePage() {
                         <p>Open an <InlineLink href={brand.issues}>issue on GitHub</InlineLink>. Security problems go to <InlineLink href={`mailto:${brand.contact.security}`}>{brand.contact.security}</InlineLink> instead.</p>
                     </Tile>
                     <Tile title="Run it locally">
-                        <p>Node.js 26 and pnpm, then <code className="font-mono">pnpm install</code> and <code className="font-mono">pnpm dev</code>. No database needed: comments stay in memory.</p>
+                        <p>Node.js 26 and pnpm, then <code className="font-mono">pnpm install</code> and <code className="font-mono">pnpm dev</code>. The <InlineLink href={KnownPages.DeveloperTools}>local sandbox</InlineLink> keeps comments in memory. Try the <InlineLink href={KnownPages.McpServer}>MCP server</InlineLink> with a coding agent.</p>
                     </Tile>
                     <Tile title="Open a pull request">
                         <p>Against <code className="font-mono">main</code>, with Conventional Commits. Typecheck, build and end-to-end tests run on every pull request.</p>

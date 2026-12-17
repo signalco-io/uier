@@ -9,7 +9,7 @@ import { integrationCatalog, type IntegrationCatalogEntry, type IntegrationCatal
 import { slackFileSharingAvailability } from '../../../../src/lib/integrations/publication';
 import { IntegrationsCover } from './IntegrationsCover';
 
-export const metadata = publicPageMetadata('/integrations', { title: 'Integrations', description: 'Connect website feedback to Notion, GitHub, Linear, Azure DevOps and Slack, or build a custom integration with MCP or the REST API.' });
+export const metadata = publicPageMetadata('/integrations', { title: 'Integrations', searchTitle: 'Website feedback integrations', description: 'Connect website feedback to Notion, GitHub, Linear, Azure DevOps and Slack, or build a custom integration with MCP or the REST API.' });
 
 const services = Object.entries(integrationCatalog) as [IntegrationCatalogKey, IntegrationCatalogEntry][];
 

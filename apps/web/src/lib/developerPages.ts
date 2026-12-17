@@ -10,6 +10,7 @@ export const oauthAuthorizationServerPath = '/.well-known/oauth-authorization-se
 export const developerToolsPage = {
     path: KnownPages.DeveloperTools,
     title: 'Developer tools',
+    searchTitle: 'Website feedback API, MCP and developer sandbox',
     description: 'Connect an integration or coding agent to uier and test it in a local sandbox.'
 } as const;
 
@@ -22,5 +23,6 @@ export const developerApiPage = {
 export const mcpServerPage = {
     path: KnownPages.McpServer,
     title: 'uier MCP server',
+    searchTitle: 'Website feedback MCP server for coding agents',
     description: 'Bring website and file feedback into your coding agent with the uier MCP server.'
 } as const;
