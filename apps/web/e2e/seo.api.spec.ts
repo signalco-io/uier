@@ -34,6 +34,8 @@ test('unpublished guide and use-case alternatives return real 404s', async ({ re
 });
 
 test('public pages publish distinct canonical URLs in crawlable HTML', async ({ request }) => {
+    const titles = new Set<string>();
+    const descriptions = new Set<string>();
     for (const path of [...publicPaths, '/integrations/github?utm_source=seo-test']) {
         const response = await request.get(path, { headers: { 'User-Agent': 'Googlebot' } });
         expect(response.status(), path).toBe(200);
@@ -46,9 +48,33 @@ test('public pages publish distinct canonical URLs in crawlable HTML', async ({ 
         // Next normalizes the homepage to the bare origin; both serialize to the same URL.
         expect(links.map(tag => new URL(attribute(tag, 'href')!).href), path).toEqual([canonical]);
         expect(new URL(meta(html, 'og:url')!).href, path).toBe(canonical);
-        expect(meta(html, 'description'), path).toBeTruthy();
+        const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
+        const description = meta(html, 'description');
+        expect(title, path).toBeTruthy();
+        expect(description, path).toBeTruthy();
+        if (!path.includes('?')) {
+            expect(titles.has(title!), path).toBe(false);
+            expect(descriptions.has(description!), path).toBe(false);
+            titles.add(title!);
+            descriptions.add(description!);
+        }
         expect(meta(html, 'robots') ?? '', path).not.toMatch(/noindex/i);
         expect(response.headers()['x-robots-tag'] ?? '', path).not.toMatch(/noindex/i);
+    }
+});
+
+test('reviewers and developers can follow relevant links in the initial page content', async ({ request }) => {
+    const destinations = {
+        '/': ['/guides/html', '/guides/nextjs', '/guides/react', '/guides/wordpress', '/guides/webflow', '/guides/shopify', '/developers', '/open-source'],
+        '/guides/client-website-reviews': ['/features/pinned-comments', '/features/screenshots'],
+        '/open-source': ['/developers', '/mcp'],
+        '/features/ai': ['/mcp', '/guides/mcp']
+    };
+    for (const [source, targets] of Object.entries(destinations)) {
+        const html = await (await request.get(source)).text();
+        const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? '';
+        const links = [...main.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attribute(tag, 'href'));
+        expect(links, source).toEqual(expect.arrayContaining(targets));
     }
 });
 

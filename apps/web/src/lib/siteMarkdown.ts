@@ -57,6 +57,8 @@ ${brand.tagline} ${brand.shortDescription}
 
 Try the review toolbar on the [home page](${siteLink(KnownPages.Landing)}). To review your own site, [open the app](${siteLink(KnownPages.App)}) and follow the [installation guides](${siteLink(KnownPages.Guides)}), or install the [browser extension](${siteLink(KnownPages.BrowserExtension)}).
 
+Installation guides for [HTML](${siteLink(KnownPages.HtmlGuide)}), [Next.js](${siteLink(KnownPages.NextJsGuide)}), [React](${siteLink(KnownPages.ReactGuide)}), [WordPress](${siteLink(KnownPages.WordPressGuide)}), [Webflow](${siteLink(KnownPages.WebflowGuide)}) and [Shopify](${siteLink(KnownPages.ShopifyGuide)}).
+
 ${brand.pricing}
 
 ## Connect your tools

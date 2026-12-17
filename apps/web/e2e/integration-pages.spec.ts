@@ -8,7 +8,7 @@ import { integrationPublication, replySyncQualification } from '../src/lib/integ
 
 test('the integrations index links to project services and MCP setup', async ({ page }) => {
     await page.goto('/integrations');
-    await expect(page).toHaveTitle(`Integrations · ${brand.name}`);
+    await expect(page).toHaveTitle(`Website feedback integrations · ${brand.name}`);
     for (const provider of ['Notion', 'GitHub', 'Linear', 'Azure DevOps', 'Slack']) {
         await expect(page.getByRole('main').getByRole('link', { name: `Set up ${provider}` }))
             .toHaveAttribute('href', `/integrations/${provider.toLowerCase().replace(' ', '-')}`);

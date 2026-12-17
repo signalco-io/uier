@@ -14,7 +14,7 @@ import { BrowserExtensionCover } from './BrowserExtensionCover';
 // and invited reviewers, exact project origins, and each browser's release status. Recheck every line when a
 // release changes the extension; promise nothing it does not do.
 
-export const metadata = publicPageMetadata(extensionPage.path, extensionPage);
+export const metadata = publicPageMetadata(extensionPage.path, { ...extensionPage, searchTitle: 'Website annotation extension for Chrome, Edge and Firefox' });
 
 const { labels, minimumBrowserVersion } = extensionRelease;
 

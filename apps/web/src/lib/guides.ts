@@ -64,6 +64,7 @@ export const guides = {
     },
     index: {
         title: 'Guides',
+        searchTitle: 'Website feedback and review guides',
         description: 'Practical guides for installing uier and reviewing a live website with your team or client.',
         path: '/guides',
         section: 'Resources'

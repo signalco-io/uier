@@ -22,7 +22,7 @@ async function expectSocialMetadata(page: Page, path: string, title: string) {
 
 test('the extension page explains the review path, its limits and permissions', async ({ page }) => {
     expect((await page.goto(KnownPages.BrowserExtension))?.status()).toBe(200);
-    await expect(page).toHaveTitle(`Browser extension · ${brand.name}`);
+    await expect(page).toHaveTitle(`Website annotation extension for Chrome, Edge and Firefox · ${brand.name}`);
     await expect(page.getByRole('heading', { level: 1, name: 'Browser extension' })).toBeVisible();
     await expectStoreLink(page);
     await expect(page.getByRole('main').getByRole('link', { name: 'Read the setup guide' })).toHaveAttribute('href', guides.browserExtension.path);

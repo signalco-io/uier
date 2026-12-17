@@ -49,7 +49,7 @@ test('security page publishes the reporting contact and the controls', async ({ 
 test('open source page links the repository, licenses and contribution guide', async ({ page }) => {
     const response = await page.goto('/open-source');
     expect(response?.status()).toBe(200);
-    await expect(page).toHaveTitle(`Open source · ${brand.name}`);
+    await expect(page).toHaveTitle(`Open-source website feedback tool · ${brand.name}`);
     await expect(page.getByRole('heading', { level: 1, name: 'Open source' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'View on GitHub' })).toHaveAttribute('href', brand.repository);
     await expect(page.getByRole('link', { name: 'How to contribute' })).toHaveAttribute('href', `${brand.repository}/blob/main/CONTRIBUTING.md`);
