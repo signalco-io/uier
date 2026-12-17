@@ -256,6 +256,7 @@ export const es: Messages = {
         prioritySet: (priority: string) => `Prioridad: ${priority}`,
         linkCopied: 'Enlace copiado',
         commentNumberPrefix: 'Comentario ',
+        fromCheck: (check: string) => `Desde la comprobación de la página: ${check}`,
         requestNewCheck: 'Pedir una nueva comprobación',
         requestVerification: 'Pedir verificación',
         linkNotCopied: 'No se pudo copiar el enlace. Cópialo desde aquí:',
@@ -311,6 +312,7 @@ export const es: Messages = {
             : `Más opciones para ${own ? 'tu' : 'esta'} respuesta`,
         reattach: 'Volver a anclar el comentario',
         reattachMenu: 'Volver a anclar',
+        attachMenu: 'Adjuntar',
         deleteMenu: 'Eliminar…'
     },
     agents: {

@@ -21,10 +21,11 @@ import { CommentsBootstrapperContext, useToolbarPortalContainer } from './Commen
 import { CommentsErrorMessage } from './CommentsErrorMessage';
 import { useAnnounce } from './Announcer';
 import { CommentItem, destructiveTextClassName, floatingShadowClassName } from './@types/Comments';
-import { CopyIssueResult, CopyMenu, useCopyIssue } from './CopyIssue';
+import { CopiedNotice, CopyIssueResult, useCopyIssue } from './CopyIssue';
+import { CheckOrigin } from './checks/CheckOrigin';
 import { assignedText, CommentAssignee, CommentAssigneeOptions } from './CommentAssignment';
 import { CommentThreadMenu, type FirstMessageActions } from './CommentThreadMenu';
-import { IconTooltip } from './IconTooltip';
+import { IconTooltip, useIconTooltip } from './IconTooltip';
 import { useThreadNotificationActions } from './ThreadNotifications';
 import { useShortcutsEnabled } from '../shortcuts';
 import { assignShortcutEvent } from '../threadShortcuts';
@@ -212,9 +213,30 @@ export function sourceText(source: NonNullable<CommentItem['source']>, t: Messag
     return `${source.label}${source.origin && source.origin !== source.label ? ` · ${source.origin}` : ''}${!source.available ? ` · ${t.thread.sourceUnavailable}` : ''}`;
 }
 
+/**
+ * `#12`: the thread's public id. A member opens the thread in the uier app from it, in a new tab (uier #531), as from
+ * Thread options' Open in app; for everyone else it is text.
+ */
+function CommentNumber({ number, href }: { number: number; href?: string }) {
+    const t = useMessages();
+    const { triggerProps, tooltip } = useIconTooltip(t.thread.openInApp);
+    const text = <><span className="sr-only">{t.thread.commentNumberPrefix}</span>#{number}</>;
+    // A span for everyone, as before the link, so what follows it in the header has the same anchor for every reviewer
+    if (!href) return <span data-uier-thread-number="" className="truncate font-mono text-xs tabular-nums text-muted-foreground">{text}</span>;
+    return <span data-uier-thread-number="" className="inline-flex min-w-0">
+        {/* On a touch screen the link itself is 44 × 44 px, taking its room in the line, so its hit area never
+            reaches over the status beside it */}
+        <a href={href} target="_blank" rel="noopener noreferrer" {...triggerProps}
+            className="inline-flex min-w-0 items-center justify-center rounded-sm font-mono text-xs tabular-nums text-muted-foreground underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11 pointer-coarse:min-w-11">
+            <span className="truncate">{text}</span>
+        </a>
+        {tooltip}
+    </span>;
+}
+
 /** The thread's quiet icon actions; the tooltip names them, so does the label for assistive technologies */
 export const threadActionClassName = 'size-7 text-muted-foreground hover:text-foreground';
-/** Copy and Thread options in the header's one line, the size of Add reaction: smaller, so the first message's author fits beside the status (uier #470) */
+/** Thread options in the header's one line, the size of Add reaction: smaller, so the first message's author fits beside the status (uier #470) */
 export const compactThreadActionClassName = 'size-6 text-muted-foreground hover:text-foreground';
 
 /** A priority other than Normal, beside the status (Normal says nothing) */
@@ -230,19 +252,19 @@ function PriorityBadge({ comment }: { comment: CommentItem }) {
 }
 
 /**
- * The top of a thread (popover and inbox), on one line: its status, public id (`#12`), unread dot (it
- * marks the thread read), a priority other than Normal and the first message's author and time (the first
- * message is the thread, uier #470), then the first message's device marks and the actions: the assignee's avatar, Add reaction
- * to the first message, Copy (the issue or the link) and Thread options with the first message's options
- * and the triage and email controls each person may use (edit, reattach, assign, priority, Request
- * verification, follow, mute, Mark as unread, delete). The status is a menu (Open, In progress, Ready to
+ * The top of a thread (popover and inbox), on one line: its status, public id (`#12`, a link to the app for
+ * members), the page check it came from, unread dot (it marks the thread read), a priority other than Normal and
+ * the first message's avatar, author, time and kind (the first message is the thread, uier #470), then the first
+ * message's device marks and the actions: the assignee's avatar, Add reaction to the first message and Thread
+ * options with the first message's options, Copy and the triage and email controls each person may use (edit,
+ * reattach, attach, assign, priority, Request verification, follow, mute, Mark as unread, copy, delete). The status is a menu (Open, In progress, Ready to
  * verify, Done) for those who may change it, else a badge. The people to assign open under the line.
  * `onMarkedUnread`: the reviewer asked for the thread to stay unread (no automatic read while open).
  */
 export function CommentThreadHeader({ comment, message, onMarkedUnread, onRequestVerification, optionsRef }: {
     comment: CommentItem;
-    /** The first message's part of the line: its author line, Add reaction, Attach to comment and its options for Thread options */
-    message?: { author?: ReactNode; device?: ReactNode; reaction?: ReactNode; attach?: ReactNode; actions?: FirstMessageActions };
+    /** The first message's part of the line: its author line, Add reaction and its options (Attach to comment among them) for Thread options */
+    message?: { author?: ReactNode; device?: ReactNode; reaction?: ReactNode; actions?: FirstMessageActions };
     onMarkedUnread?: () => void;
     /** Thread options' Request verification and the status menu's Ready to verify: the form opens in the thread */
     onRequestVerification?: (statusId?: string) => void;
@@ -394,12 +416,10 @@ export function CommentThreadHeader({ comment, message, onMarkedUnread, onReques
                             pending={archive.isPending || custom.mutation.isPending || resolve.isPending || progress.isPending || verificationMutation.isPending}
                             onChange={(next, statusId) => void handleStage(next, statusId)} />
                         : <CommentStatusBadge stage={stage} label={selectedStatus ? statusLabel(selectedStatus, t) : undefined} />}
-                    {/* The public id, numbered per site */}
-                    {comment.number !== undefined && (
-                        <span className="truncate font-mono text-xs tabular-nums text-muted-foreground">
-                            <span className="sr-only">{t.thread.commentNumberPrefix}</span>#{comment.number}
-                        </span>
-                    )}
+                    {/* The public id, numbered per site: for members a link to the thread in the app (uier #531) */}
+                    {comment.number !== undefined && <CommentNumber number={comment.number} href={appLink} />}
+                    {/* The page check it was posted from (uier #532) */}
+                    {comment.check && <CheckOrigin check={comment.check} />}
                     {unread && <UnreadDot disabled={read.isPending} onRead={() => read.mutate(comment)} />}
                     {comment.archivedAt && <span className="text-xs text-muted-foreground">{t.thread.archivedLabel}</span>}
                     {(reviewInfo?.number !== undefined || canResumeReview) && <span className="inline-flex shrink-0 items-center gap-1">
@@ -426,14 +446,13 @@ export function CommentThreadHeader({ comment, message, onMarkedUnread, onReques
                     {message?.author && <span className="flex min-w-0 max-w-full flex-wrap items-center gap-x-1" data-uier-thread-author="">{message.author}</span>}
                 </Row>
                 {/* Always on the first line: the device marks and the actions (uier #470) */}
-                <Row className="-mr-1 ml-auto shrink-0">
+                {/* Relative for "Issue copied." under Thread options */}
+                <Row className="relative -mr-1 ml-auto shrink-0">
                     <CommentAssignee comment={comment} className={threadActionClassName} />
                     {message?.device}
                     {/* A comment on its way has no reactions, link, issue or options yet */}
                     {!comment.pending && <>
                         {message?.reaction}
-                        {message?.attach}
-                        <CopyMenu state={issue} className={compactThreadActionClassName} iconSize={14} linkAvailable={comment.source?.available !== false} onCopyLink={handleCopyLink} />
                         <CommentThreadMenu className={compactThreadActionClassName} triggerRef={optionsRef} actions={{
                             message: message?.actions,
                             assign: comment.permissions?.assign ? { label: assignedText(comment, t), onAssign: () => setAssigning('menu') } : undefined,
@@ -458,8 +477,12 @@ export function CommentThreadHeader({ comment, message, onMarkedUnread, onReques
                             follow: notifications.follow,
                             mute: notifications.mute,
                             markUnread: canMarkUnread ? { pending: unreadMutation.isPending, onMarkUnread: handleMarkUnread } : undefined,
-                            openInApp: appLink ? { href: appLink } : undefined
+                            openInApp: appLink ? { href: appLink } : undefined,
+                            copy: { pending: issue.pending, onCopyIssue: () => void issue.copy(), linkAvailable: comment.source?.available !== false, onCopyLink: () => void handleCopyLink() }
                         }} />
+                        {/* "Issue copied." under Thread options, where Copy issue was chosen. Thread options' button stays a
+                            direct child of this row, where comments saved on it before found it */}
+                        <CopiedNotice state={issue} />
                     </>}
                 </Row>
             </Row>

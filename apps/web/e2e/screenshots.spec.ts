@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
-import { animationsFinished, isolatedOrigin, newVisitor, openLanding, openThread, selectText, toolbar } from './support/toolbar';
+import { animationsFinished, isolatedOrigin, newVisitor, openAttach, openLanding, openThread, selectText, toolbar } from './support/toolbar';
 import { expectNoAxeViolations } from './accessibility';
 import { brand } from '@uier/brand';
 import { pngImage } from './support/images';
@@ -118,9 +118,12 @@ test('screenshots: cancellation saves nothing and failed capture still saves the
     await draft.getByRole('button', { name: 'Post comment' }).click();
     const thread = page.getByRole('dialog', { name: 'Comment thread' });
     await expect(thread.getByText('Keep the feedback if capture fails.')).toBeVisible();
-    // No row for a screenshot that is not there; the author can add one from Attach (uier #473)
+    // No row for a screenshot that is not there; the author can add one from Attach in Thread options (uier #473, #528)
     await expect(thread.getByRole('region', { name: 'Screenshot evidence' })).toHaveCount(0);
-    await expect(thread.getByRole('button', { name: 'Attach to comment', exact: true })).toBeVisible();
+    const { items: attachItems } = await openAttach(page, thread);
+    await expect(attachItems.getByRole('button', { name: 'Attach image', exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Thread options', exact: true })).toBeHidden();
     expect((await savedComment(page, 'Keep the feedback if capture fails.')).screenshot).toBeUndefined();
     await context.close();
 });
@@ -276,9 +279,12 @@ test('screenshots: the composer says while one is taken, and Remove screenshot p
     await draft.getByRole('button', { name: 'Post comment' }).click();
     expect(await body).not.toHaveProperty('screenshot');
     const thread = page.getByRole('dialog', { name: 'Comment thread' });
-    // No row for a screenshot that is not there; the author can add one from Attach (uier #473)
+    // No row for a screenshot that is not there; the author can add one from Attach in Thread options (uier #473, #528)
     await expect(thread.getByRole('region', { name: 'Screenshot evidence' })).toHaveCount(0);
-    await expect(thread.getByRole('button', { name: 'Attach to comment', exact: true })).toBeVisible();
+    const { items: attachItems } = await openAttach(page, thread);
+    await expect(attachItems.getByRole('button', { name: 'Attach image', exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Thread options', exact: true })).toBeHidden();
     expect((await savedComment(page, 'Send this without an image.')).screenshot).toBeUndefined();
     await page.keyboard.press('Escape');
 
