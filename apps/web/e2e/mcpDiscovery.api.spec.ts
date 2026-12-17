@@ -9,6 +9,15 @@ const rpc = (method: string, params?: object) => ({ jsonrpc: '2.0', id: 1, metho
 const tool = (name: string, args: object = {}) => rpc('tools/call', { name, arguments: args });
 const assetId = 'c85f173b-4e71-44a7-a900-24df95faa4a0';
 
+test('the MCP Registry can read the public domain proof without a redirect', async ({ request }) => {
+    const response = await request.get('/.well-known/mcp-registry-auth', { maxRedirects: 0 });
+    expect(response.status()).toBe(200);
+    const proof = await response.text();
+    expect(proof).toMatch(/^v=MCPv1; k=ed25519; p=[A-Za-z0-9+/]{43}=\n?$/);
+    const key = proof.trim().split('p=')[1]!;
+    expect(Buffer.from(key, 'base64').toString('base64')).toBe(key);
+});
+
 test('legacy and modern clients discover the same tool definitions with no credentials', async ({ baseURL }) => {
     const url = new URL(endpoint, baseURL);
     const catalogs = [];
