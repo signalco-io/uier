@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { brand } from '@uier/brand';
 
 test('unknown comparison slugs return a real 404', async ({ request }) => {
     for (const path of ['/compare/unknown', '/compare/bugherd-alternative', '/compare/pastel/unknown'])
@@ -97,4 +98,41 @@ test('refreshed competitor claims retain their availability limits in the pair a
             expect(matrix, slug).toContain(phrase);
         }
     }
+});
+
+test('each alternative publishes specific metadata, a worked example and dated monthly plan evidence', async ({ request }) => {
+    const crawl = async (slug: string) => {
+        const response = await request.get(`/compare/${slug}`, { headers: { 'User-Agent': 'Googlebot' } });
+        expect(response.status(), slug).toBe(200);
+        return (await response.text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '');
+    };
+    const matrix = await crawl('website-feedback-tools');
+    const descriptions = new Set<string>();
+    for (const [slug, name, plan, example, url] of [
+        ['bugherd', 'BugHerd', 'Standard costs $50 a month for five members', 'The booking deadline changes', 'https://bugherd.com/pricing'],
+        ['marker-io', 'Marker.io', 'Starter costs $59 a month for three team members', 'A booking fails', 'https://marker.io/pricing'],
+        ['usersnap', 'Usersnap', 'Starter costs €49 a month for two dashboard seats', 'Customers cannot find the menu filter', 'https://usersnap.com/pricing'],
+        ['pastel', 'Pastel', 'Pro costs $35 a month for two users', 'The launch email needs a second approval', 'https://usepastel.com/plans'],
+        ['userback', 'Userback', 'Team costs $49 a month for five sites', 'A checkout report', 'https://userback.io/pricing/'],
+        ['ruttl', 'ruttl', 'Pro costs $18 per user per month', 'A client wants to show a layout change', 'https://www.ruttl.com/pricing']
+    ] as const) {
+        const html = await crawl(slug);
+        expect(html).toContain(`<title>Free ${name} alternative for `);
+        const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+        expect(description).toContain(name);
+        descriptions.add(description!);
+        expect(html).toContain(example);
+        expect(html).toContain('There is no built-in importer for');
+        if (slug === 'usersnap' || slug === 'bugherd')
+            expect(html).toContain(`Try the ${name} tour`);
+        else expect(html).not.toContain('In the public tour');
+        for (const page of [html, matrix]) {
+            const pricing = page.match(/<section id="pricing"[\s\S]*?<\/section>/)?.[0];
+            expect(pricing).toMatch(/<time\b[^>]*datetime="2026-12-17"/i);
+            expect(pricing).toContain(brand.pricing);
+            expect(pricing).toContain(plan);
+            expect(pricing).toContain(`href="${url}"`);
+        }
+    }
+    expect(descriptions.size).toBe(6);
 });
