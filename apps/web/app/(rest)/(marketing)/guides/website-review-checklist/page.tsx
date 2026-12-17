@@ -1,3 +1,4 @@
+import { ReviewChecklist } from '@/src/components/marketing/tools/ReviewChecklist';
 import { Button } from '@uier/ui-primitives/Button';
 import { InlineLink, PageSection, Panel, Tile } from '@/src/components/marketing/ContentPage';
 import { CodeWindow, GuideHeader, GuidePicture, GuideStep, GuideSteps, StepText } from '@/src/components/marketing/guides/GuideLayout';
@@ -5,12 +6,13 @@ import { CopyableGuideText } from '@/src/components/marketing/guides/CopyableGui
 import { ReviewChecklistSpecimen } from '@/src/components/marketing/guides/PracticalReviewSpecimens';
 import { PinnedSpecimen, BoardSpecimen } from '@/src/components/marketing/LandingSpecimens';
 import { guides } from '@/src/lib/guides';
-import { websiteReviewChecklist } from '@/src/lib/guides/reviewResources';
+import { reviewChecks, websiteReviewChecklist } from '@/src/lib/guides/reviewResources';
 import { publicPageMetadata } from '@/src/lib/metadata';
 import { KnownPages } from '@/src/knownPages';
 
 export const metadata = publicPageMetadata(guides.reviewChecklist.path, guides.reviewChecklist);
 const sections = {
+    tool: { id: 'tool', title: 'Record your review' },
     scope: { id: 'agree-the-scope', title: 'Agree the scope', number: 1 },
     check: { id: 'work-through-the-page', title: 'Work through the page', number: 2 },
     report: { id: 'report-each-finding', title: 'Report each finding', number: 3 },
@@ -24,6 +26,10 @@ export default function ReviewChecklistPage() {
         <GuideHeader title={guides.reviewChecklist.title} lead={guides.reviewChecklist.description} outline={Object.values(sections)}>
             <Button variant="solid" size="lg" href={KnownPages.App}>Create a project</Button>
         </GuideHeader>
+        <PageSection {...sections.tool} lead="Mark each check and add observations. Keep private details out of the notes. Copy them before leaving this page.">
+            <ReviewChecklist title="Website review" checks={reviewChecks} />
+            <p className="text-sm text-muted-foreground">Reviewing an entire journey? Use the <InlineLink href={`${KnownPages.UserAcceptanceTesting}#tool`}>UAT checklist</InlineLink>.</p>
+        </PageSection>
         <GuideSteps>
             <GuideStep {...sections.scope} lead="Choose pages, journeys, reviewers and environments before starting. Name what is outside this round."
                 aside={<GuidePicture className="rounded-2xl border"><ReviewChecklistSpecimen /></GuidePicture>}>

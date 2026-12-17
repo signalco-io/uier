@@ -35,6 +35,13 @@ the screen size; the user-agent string and IP address are never stored), recordi
 screenshot and replacing an image, and what a screenshot can miss. Keep it with the toolbar's screenshots, recordings
 and device-details notes and `docs/api.md`.
 
+The same page's `#tool` section offers local screenshot annotation without a project.
+`ScreenshotAnnotator` accepts PNG, JPEG and WebP files up to 20 MiB, 16 megapixels and
+8,192 pixels per side. Mouse, touch and keyboard can draw arrows and boxes, undo a mark
+or remove the image. The downloaded PNG includes the completed marks at the original size.
+These outlines do not obscure private data. Do not conflate this local tool with saved-image
+redaction or comment attachments. See the [interactive tools tests](guides.md#interactive-review-tools).
+
 `/features/threads` (`ThreadsCover`) states replies from the page, the inbox and the app, the editor's formatting,
 images, recordings, reactions and colour swatches, mentions and assignees, following and the five-minute email digest
 (no comment text unless excerpts are on; never screenshots or browser details), guests' Email me replies, private

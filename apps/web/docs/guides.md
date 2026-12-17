@@ -74,6 +74,21 @@ Keep setup and handoff claims synchronized with [review workflow](../../../docs/
 [feedback export](../../../docs/feedback-context.md), current checks/triage/verification pages and
 dated integration qualification. New practical content does not add a blogging engine or analytics.
 
+## Interactive review tools
+
+The review checklist and bug report guide each have an outline entry pointing at `#tool`.
+The original blank templates and worked examples still render in the initial document.
+The checklist uses the same nine checks as the text version. Each starts at Not checked.
+The browser builds review notes from explicit outcomes and observations. The generator numbers
+nonempty reproduction steps and labels missing details unknown. Both previews use
+`CopyableGuideText`, including manual selection when clipboard access fails.
+
+All four tools, including the [acceptance checklist](use-case-pages.md) and
+[screenshot annotator](feature-pages.md), keep work in memory, exclude the editor from
+toolbar screenshot capture and never submit it to a project. Copy or download before leaving.
+Keep private data out of notes and screenshots. `e2e/public-review-tools.spec.ts` covers the
+edited previews, clipboard output, input methods, image export and mobile layout.
+
 ## Platform installation guides
 
 `PlatformInstallGuide` renders the five HTML/React/WordPress/Webflow/Shopify guides on the server.

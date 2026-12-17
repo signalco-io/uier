@@ -1,3 +1,4 @@
+import { BugReportGenerator } from '@/src/components/marketing/tools/BugReportGenerator';
 import { Button } from '@uier/ui-primitives/Button';
 import { InlineLink, PageSection, Panel, Tile } from '@/src/components/marketing/ContentPage';
 import { CodeWindow, GuideHeader, GuidePicture, GuideStep, GuideSteps, StepText } from '@/src/components/marketing/guides/GuideLayout';
@@ -11,6 +12,7 @@ import { KnownPageLinks, KnownPages } from '@/src/knownPages';
 
 export const metadata = publicPageMetadata(guides.bugReport.path, guides.bugReport);
 const sections = {
+    tool: { id: 'tool', title: 'Generate a bug report' },
     observe: { id: 'describe-one-problem', title: 'Describe one problem', number: 1 },
     template: { id: 'write-the-report', title: 'Write the report', number: 2 },
     handoff: { id: 'hand-it-to-the-developer', title: 'Hand it to the developer', number: 3 },
@@ -23,6 +25,10 @@ export default function BugReportTemplatePage() {
         <GuideHeader title={guides.bugReport.title} lead={guides.bugReport.description} outline={Object.values(sections)}>
             <Button variant="solid" size="lg" href={KnownPages.App}>Create a project</Button>
         </GuideHeader>
+        <PageSection {...sections.tool} wide lead="Enter one problem. Empty fields stay unknown. Leave out private links, credentials and customer data. Copy the report before leaving this page.">
+            <BugReportGenerator />
+            <p className="text-sm text-muted-foreground">To highlight the issue, <InlineLink href={`${KnownPages.Screenshots}#tool`}>annotate a screenshot</InlineLink> and attach the downloaded PNG separately.</p>
+        </PageSection>
         <GuideSteps>
             <GuideStep {...sections.observe} lead="Describe what you saw and what you expected, on the page where it happened."
                 aside={<GuidePicture className="rounded-2xl border"><BugReportSpecimen /></GuidePicture>}>

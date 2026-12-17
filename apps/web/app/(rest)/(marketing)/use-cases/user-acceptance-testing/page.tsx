@@ -1,3 +1,5 @@
+import { ReviewChecklist } from '@/src/components/marketing/tools/ReviewChecklist';
+import { acceptanceChecks } from '@/src/lib/guides/reviewResources';
 import { Button } from '@uier/ui-primitives/Button';
 import { InlineLink, NumberedList, PageHeader, PageSection, Panel, StepsPanel, Tile } from '@/src/components/marketing/ContentPage';
 import { FixVerificationSpecimen } from '@/src/components/marketing/FixVerificationSpecimen';
@@ -31,7 +33,7 @@ export default function UserAcceptanceTestingPage() {
             lead="Agree what people should check, collect findings in the right environment and return to the page to check the fixes.">
             <div className="flex flex-wrap items-center gap-2.5">
                 <Button variant="solid" size="lg" href={KnownPages.App}>Create a project</Button>
-                <Button variant="outlined" size="lg" href={KnownPages.ReviewChecklist}>Use the review checklist</Button>
+                <Button variant="outlined" size="lg" href="#tool">Use the UAT checklist</Button>
             </div>
         </PageHeader>
 
@@ -55,6 +57,11 @@ export default function UserAcceptanceTestingPage() {
             <p className="text-sm leading-relaxed text-muted-foreground">
                 The <InlineLink href={KnownPages.ClientReviewGuide}>client-review setup guide</InlineLink> covers installation, invitations and review links. <InlineLink href={KnownPages.PinnedComments}>Pinned comments</InlineLink> explains annotation and reattachment when a page changes.
             </p>
+        </PageSection>
+
+        <PageSection id="tool" title="User acceptance testing checklist" lead="Use a fresh checklist for each journey. Record gaps and next actions without private details. Copy your notes before leaving this page.">
+            <ReviewChecklist title="User acceptance testing" checks={acceptanceChecks} />
+            <p className="text-sm text-muted-foreground">Found a problem? <InlineLink href={`${KnownPages.BugReportTemplate}#tool`}>Generate a bug report</InlineLink> with the steps to reproduce it.</p>
         </PageSection>
 
         <PageSection id="example" title="Record findings and gaps" lead="A fictional review log. The team writes the observations; uier does not run these checks.">

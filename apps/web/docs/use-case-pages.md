@@ -12,7 +12,10 @@ The public acquisition pages explain three distinct situations:
 `src/lib/useCases.ts` owns their titles, descriptions and paths. Each static route reuses
 `ContentPage`, public UI-kit buttons and existing decorative product specimens. Its social image
 reads the same catalog entry. Keep the content substantive in the initial HTML, use sentence case
-and semantic brand tokens, and do not add an animation or a new client bundle for these pages.
+and semantic brand tokens. Keep static examples server-rendered. The UAT page also uses the
+shared [interactive checklist](guides.md#interactive-review-tools) at `#tool`. Its eight manual
+checks cover scope through release handoff. Unchecked items remain visible in the copied notes.
+No outcome writes to a project, runs a test or grants approval.
 
 ## Sources and boundaries
 

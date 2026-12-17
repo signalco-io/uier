@@ -25,7 +25,7 @@ const pages = [
         still: 'Comments pinned to a button, an area of the map and a few words.'
     },
     {
-        path: '/features/screenshots', title: 'Screenshots and browser context', footer: 'Screenshots and context', cover: 'screenshots',
+        path: '/features/screenshots', title: 'Website screenshots and annotation tool', footer: 'Screenshots and context', cover: 'screenshots',
         h1: 'The context comes with the comment',
         sections: ['How it works', 'Browser and device details', 'Recordings and your own images', 'Private details', 'What a screenshot can miss', 'Try it', 'Questions'],
         still: 'A comment with its screenshot and the phone it was left from; Redact screenshot covers a name in it.'
