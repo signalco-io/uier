@@ -175,6 +175,9 @@ hand-wired 2025 path with the entry's default fallback: it answers every request
   extension's reserved location) and the AI Catalog that `next.config.ts` rewrites from
   `/.well-known/ai-catalog.json`. Public and unauthenticated: never put anything there that is not
   already public. It also names the server (`mcpServerInfo`) and publishes the webhook signing key.
+- `public/.well-known/mcp-registry-auth` serves the dedicated Ed25519 public key for
+  [registry publishing](../../../docs/mcp.md#registry-publishing). Keep the signing key outside
+  the repository and deployment. The API discovery test checks the public response format.
 - `skills.ts` serves the plugin's skills (`plugins/uier/skills`) through the SDK's Skills extension
   (`skills/list`, `skills/get`, `skill://` resources). The files are read at run time from the
   repository layout, so `next.config.ts` traces them into the deployment (`outputFileTracingIncludes`);

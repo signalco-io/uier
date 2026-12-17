@@ -252,6 +252,7 @@ deleted.
 | `/api/oauth/register` | `POST` | Dynamic client registration ([RFC 7591](https://datatracker.ietf.org/doc/html/rfc7591)) |
 | `/api/oauth/revoke` | `POST` | Token revocation ([RFC 7009](https://datatracker.ietf.org/doc/html/rfc7009)) |
 | `/api/mcp/server-card` | `GET` | The [Server Card](#server-card): what the endpoint is, without a connection |
+| `/.well-known/mcp-registry-auth` | `GET` | Public key for registry publishing |
 | `/.well-known/ai-catalog.json` | `GET` | An AI Catalog with one entry, the Server Card |
 
 uier is its own authorization server, for this endpoint only. The issuer is the app origin
@@ -461,6 +462,18 @@ between requests in either.
 
 Which one a request is follows from the request itself: a body with the per-request `_meta` is
 `2026-07-28`, anything else is the earlier generation. Older clients are unaffected.
+
+### Registry publishing
+
+The [MCP Registry HTTP ownership check](https://modelcontextprotocol.io/registry/authentication#http-authentication)
+reads [the public proof](https://uier.io/.well-known/mcp-registry-auth) to authenticate a publisher
+for the `io.uier` namespace. The dedicated key authorizes registry publication under the domain.
+It grants no project access and is separate from the webhook and OAuth keys.
+
+To rotate it, replace the public record in `apps/web/public/.well-known/mcp-registry-auth` by PR.
+After deployment, verify the HTTPS response against the new public key before authenticating.
+Keep the private key only on the publisher’s machine. Check the registry entry for `io.uier/uier`
+against the live Server Card after publication.
 
 ### Server Card
 
