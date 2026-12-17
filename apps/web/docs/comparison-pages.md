@@ -18,7 +18,25 @@ and scope" section, not under the hero actions, and the `/compare` hub (no sourc
 repeat it. Do not infer missing competitor
 features from documentation silence or turn an unverified entry into a negative. Preserve plan,
 browser and capture-mode caveats. Do not count coming-soon features as available or claim MCP
-is exclusive to uier. Link current pricing matrices instead of copying volatile price amounts.
+is exclusive to uier.
+
+## Comparing monthly costs
+
+The hub links directly to the seven-tool matrix’s `#pricing` section. Each pair includes the
+same two entries before its worked example and feature table. Keep the dated plan examples
+(`monthlyPlan` and `pricingReview` in the ledger) and the official `pricingUrl` together.
+The pricing section preserves the full uier pricing promise. Plan details below the table explain restrictions.
+Verify monthly billing, currency, included seats and plan restrictions for every amount before
+changing the shared date. Use a separate date for a partial refresh. Follow the
+[public inventory review schedule](../../../docs/public-page-inventory.md#registration-and-maintenance-procedure).
+
+On 17 December 2026 we checked monthly billing against
+[BugHerd](https://bugherd.com/pricing), [Marker.io](https://marker.io/pricing),
+[Usersnap](https://usersnap.com/pricing), [Pastel](https://usepastel.com/plans),
+[Userback](https://userback.io/pricing/) and [ruttl](https://www.ruttl.com/pricing).
+Usersnap’s EUR monthly rate and ruttl’s per-user rate follow their monthly selectors.
+Avoid annual discounts, promotional offers and extrapolated team totals. The 10 December
+general source dates remain separate from this pricing review.
 
 Pastel's [HTML upload guide](https://help.usepastel.com/en/articles/17629923-get-feedback-on-html-files-upload-directly-from-your-ai-agent)
 documents single files and folders or ZIPs with bundled assets. An agent can upload a revision to the same
@@ -122,8 +140,13 @@ Each concrete route has a thin page and social-card entry, with copy from the sh
 Sitemap and IndexNow generation discover these public routes.
 Navigation, footer, landing, client-review guide, triage and integrations link into the section;
 the comparisons link back to the relevant shipped features and setup guides.
-The new pages include distinct fictional examples, link client feedback, bug reporting and manual
-acceptance review, and every pair links the public MCP setup guide. MCP is not exclusive to uier,
+Each pair has its own search intent, title and lead in `pairMetadata`. The six fictional examples
+use matching tasks for the two tools. The trial steps link the bug report template, installation
+guides, pinned comments and screenshot details. Keep the [sidebar change](https://github.com/signalco-io/uier/pull/809)
+linked through the AI feature page as a separate real example. On 17 December 2026 we advanced the opening steps of the public
+[BugHerd](https://bugherd.com/book-a-demo) and [Usersnap](https://usersnap.com/interactive-demo)
+interactive tours without submitting data. The `walkthroughs` notes cover only those guided steps.
+No competitor account was used to benchmark these scenarios. Every pair links the public MCP setup guide. MCP is not exclusive to uier,
 and connecting a client does not automatically change code or establish human approval.
 
 ## Competitor source review
@@ -147,7 +170,7 @@ competitor account or a performance benchmark.
   project-management integrations from Business. The Feature Portal is a paid Team add-on and
   included on Business and higher plans. Its MCP reference documents OAuth, existing workspace
   permissions and explicit read/comment/assignment/workflow tools. Keep plan claims tied to the pricing
-  source, with no copied currency amount or assumption that all destinations sync every field.
+  source. Keep currency amounts in the dated plan examples. Check each integration’s sync scope.
 - ruttl documents URL-based site reviews and guest links separately from script-installed web-app
   review. Its visual bug-report guide documents screenshots and automatic browser, operating system
   and screen-size capture for that workflow. Website project recording is documented, with current

@@ -25,6 +25,14 @@ for (const pair of pairs) {
         await expect(logo).toHaveCount(1);
         await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
         await expect(main.getByRole('region', { name: 'Sources and scope' })).toContainText('Written by uier.');
+        await expect(main.getByRole('link', { name: 'Compare pricing' })).toHaveAttribute('href', '#pricing');
+        const pricing = main.getByRole('region', { name: 'Free plans and monthly prices' });
+        await expect(pricing.getByRole('term')).toHaveText(['uier', pair.name]);
+        await expect(pricing.getByRole('link', { name: `Current ${pair.name} pricing` })).toHaveAttribute('href', /^https:\/\//);
+        await expect(main.locator('#example')).toContainText('A fictional example');
+        const trial = main.getByRole('region', { name: 'Try the review workflow' });
+        await expect(trial.getByRole('listitem')).toHaveCount(3);
+        await expect(trial.getByRole('link', { name: /tested change/ })).toHaveAttribute('href', '/features/ai#sidebar-feedback-example');
         const table = main.getByRole('table');
         await expect(table.getByRole('columnheader')).toHaveText(['Workflow or feature', 'uier', pair.name]);
         await expect(table.getByRole('row').filter({ hasText: pair.advantage })).toHaveCount(1);
@@ -132,6 +140,7 @@ test('the hub links every comparison and is linked from the public site', async 
     await page.goto('/compare');
     const main = page.getByRole('main');
     await expect(main).not.toContainText('Written by uier.');
+    await expect(main.getByRole('link', { name: 'free plans and monthly prices' })).toHaveAttribute('href', '/compare/website-feedback-tools#pricing');
     const workflows = main.getByRole('region', { name: 'Start with the job' });
     await expect(workflows).toContainText('Preview proposed text and style changes on the page');
     await expect(workflows).toContainText(proofFormats);
@@ -171,7 +180,7 @@ test('new comparisons retain distinct examples, current billing caveats and shar
     await page.goto('/compare/userback');
     let main = page.getByRole('main');
     await expect(main.getByRole('region', { name: 'A checkout report needs reproduction evidence' })).toContainText('changing the collection time clears the basket');
-    await expect(main.getByRole('region', { name: 'Setup, integrations and cost' })).toContainText('seven days');
+    await expect(main.getByRole('region', { name: 'Free plans and monthly prices' })).toContainText('seven days');
     await expect(main.getByRole('region', { name: 'Sources and scope' })).toContainText('does not automatically fix code');
     await expect(main.getByRole('link', { name: 'manual acceptance review' })).toHaveAttribute('href', '/use-cases/user-acceptance-testing');
 

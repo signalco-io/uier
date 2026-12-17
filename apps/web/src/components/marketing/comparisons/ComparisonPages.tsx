@@ -1,10 +1,10 @@
 import { ArrowRight, Check, CircleHelp, CircleMinus, Info } from 'lucide-react';
 import { Button } from '@uier/ui-primitives/Button';
 import { KnownPageLinks, KnownPages } from '@/src/knownPages';
-import { InlineLink, PageHeader, PageSection, Panel, Tile } from '../ContentPage';
+import { InlineLink, PageHeader, PageSection, Panel, StepsPanel, Tile } from '../ContentPage';
 import { ComparisonCover } from './ComparisonCover';
 import { WorkflowPicture } from './WorkflowPicture';
-import { competitors, competitorSlugs, dimensions, uier, uierHtmlGuestReview, uierProofFormats, uierProofSources, type CompetitorSlug, type Fact, type Product, type Support } from './content';
+import { competitors, competitorSlugs, dimensions, pairMetadata, pricingReview, uier, uierHtmlGuestReview, uierProofFormats, uierProofSources, walkthroughs, type CompetitorSlug, type Fact, type Product, type Support } from './content';
 
 const statusIcons = { yes: Check, limited: Info, no: CircleMinus, unknown: CircleHelp };
 const statusLabels: Record<Support, string> = { yes: 'Available', limited: 'Has limits', no: 'Not supported', unknown: 'Not verified' };
@@ -58,7 +58,7 @@ function FeatureMatrix({ products, compact = false }: { products: Product[]; com
 }
 
 function MethodNote() {
-    return <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">Written by uier. Dates beside individual sources apply to those sources. This is a comparison of documented capabilities, not a hands-on benchmark. Features and plan entitlements can change; the source links let you check them. MCP access is available in several tools and does not automatically fix code.</p>;
+    return <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">Written by uier. Dates beside individual sources apply to those sources. We compared documented capabilities. The examples illustrate workflows. Check current plan details at the linked sources. MCP access is available in several tools and does not automatically fix code.</p>;
 }
 
 function ProductChoice({ product, title }: { product: Product; title: string }) {
@@ -72,13 +72,28 @@ function ProductChoice({ product, title }: { product: Product; title: string }) 
     </div>;
 }
 
+function MonthlyPlans({ products }: { products: Product[] }) {
+    return <PageSection id="pricing" title="Free plans and monthly prices" lead={
+        <>We checked these examples on <time dateTime={pricingReview.date}>{pricingReview.label}</time> using monthly billing. Check each plan for extra seats, add-ons and regional pricing.</>
+    }>
+        <Panel as="dl">
+            {products.map(product => <div key={product.name} className="grid gap-2 p-6 sm:grid-cols-[8rem_1fr]">
+                <dt className="font-medium">{product.name}</dt>
+                <dd className="text-sm leading-relaxed tabular-nums text-muted-foreground">
+                    {product.monthlyPlan} <InlineLink href={product.pricingUrl}>Current {product.name} pricing</InlineLink>
+                </dd>
+            </div>)}
+        </Panel>
+    </PageSection>;
+}
+
 function ProductPracticalities({ product }: { product: Product }) {
     return <div className="flex min-w-0 flex-col gap-4 p-6">
         <h3 className="text-xl font-semibold tracking-tight">{product.name}</h3>
         <dl className="flex flex-col gap-5 text-sm leading-relaxed">
             <div><dt className="font-medium">Setup and reviewers</dt><dd className="mt-1 text-muted-foreground">{product.setup}</dd></div>
             <div><dt className="font-medium">Integrations</dt><dd className="mt-1 text-muted-foreground">{product.integrations} <InlineLink href={product.integrationUrl}>{product.name} integrations</InlineLink>{product === uier && <> · <InlineLink href={KnownPages.DeveloperApi}>REST API reference</InlineLink></>}</dd></div>
-            <div><dt className="font-medium">Pricing model</dt><dd className="mt-1 text-muted-foreground">{product.pricing} <InlineLink href={product.pricingUrl}>Current {product.name} pricing</InlineLink></dd></div>
+            <div><dt className="font-medium">Plan details</dt><dd className="mt-1 text-muted-foreground">{product.pricing}</dd></div>
         </dl>
     </div>;
 }
@@ -139,7 +154,31 @@ const tradeoffs: Record<CompetitorSlug, { keep: string; withUier: string; test: 
     }
 };
 
-const examples: Partial<Record<CompetitorSlug, { title: string; situation: string; alternative: string; review: string }>> = {
+const examples: Record<CompetitorSlug, { title: string; situation: string; alternative: string; review: string }> = {
+    bugherd: {
+        title: 'The booking deadline changes before launch',
+        situation: 'A client wants “Book by Friday” changed to “Book by Thursday” on the catering page. The change needs to go live by noon.',
+        alternative: 'Highlight the sentence and use Suggest edits. Assign the resulting task on the board and set its due date.',
+        review: 'Select the element and use Suggest a change to preview the new text. Assign the thread, track noon in your task planner and ask the client to verify the published change if verification is enabled.'
+    },
+    'marker-io': {
+        title: 'A booking fails after the guest picks a table',
+        situation: 'A guest selects the terrace and submits the form. The page shows an error with no booking reference.',
+        alternative: 'On Team, open the linked replay and network requests from the issue. Check whether the booking request failed and whether the developer can open the evidence in Marker.io.',
+        review: 'Pin the error and list the table, steps and expected confirmation. Attach a short recording with test data and check server logs separately if the developer needs the failed request.'
+    },
+    usersnap: {
+        title: 'Customers cannot find the menu filter',
+        situation: 'A survey flags a confusing menu. On a narrow screen, the allergy filter sits behind the opening hours.',
+        alternative: 'Collect survey responses and ask for an annotated screenshot. Use the reports to decide whether to change the filter for everyone.',
+        review: 'Pin the overlap on the mobile page. Assign the layout fix, then repeat the same menu search at the original width. Keep the survey in your research tool to measure whether customers can find the filter.'
+    },
+    pastel: {
+        title: 'The launch email needs a second approval',
+        situation: 'A restaurant changes the discount after the client approves the first email. The team needs a decision on the revised offer.',
+        alternative: 'Send a test email to the Pastel address or upload an EML file. Add the revision and ask the client to approve the new canvas version.',
+        review: 'Enable email review and upload the EML file. Add the revised file as a new version, start a fresh approval round and check the named reviewers’ decisions before sending.'
+    },
     userback: {
         title: 'A checkout report needs reproduction evidence',
         situation: 'On a fictional restaurant’s ordering app, a customer reports that changing the collection time clears the basket. A screenshot alone does not show the sequence.',
@@ -158,10 +197,11 @@ export function PairComparisonPage({ slug }: { slug: CompetitorSlug }) {
     const competitor = competitors[slug];
     const tradeoff = tradeoffs[slug];
     const example = examples[slug];
+    const walkthrough = walkthroughs[slug];
     return <main className="flex min-w-0 flex-col pb-16">
         <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-16">
-            <PageHeader title={`uier vs ${competitor.name}`} lead={`Compare how uier and ${competitor.name} handle feedback, file review and handoff.`}>
-                <div className="flex flex-wrap gap-2.5"><Button variant="solid" size="lg" href="#choose">Which fits your work?</Button><Button variant="outlined" size="lg" href="#features">Compare features</Button></div>
+            <PageHeader title={`uier vs ${competitor.name}`} lead={pairMetadata[slug].description}>
+                <div className="flex flex-wrap gap-2.5"><Button variant="solid" size="lg" href="#pricing">Compare pricing</Button><Button variant="outlined" size="lg" href="#features">Compare features</Button></div>
             </PageHeader>
             <ComparisonCover slug={slug} />
         </div>
@@ -170,18 +210,23 @@ export function PairComparisonPage({ slug }: { slug: CompetitorSlug }) {
             <Panel className="md:grid-cols-2"><ProductChoice product={uier} title="Choose uier for page and file review" /><ProductChoice product={competitor} title={choiceTitles[slug]} /></Panel>
         </PageSection>
 
+        <MonthlyPlans products={[uier, competitor]} />
+
+        <PageSection id="example" title={example.title} lead={example.situation}>
+            <Panel><Tile title={`In ${competitor.name}`}><p>{example.alternative}</p></Tile><Tile title="In uier"><p>{example.review}</p></Tile></Panel>
+            <p className="text-sm leading-relaxed text-muted-foreground">A fictional example, not a customer result. See <InlineLink href={KnownPages.ClientFeedback}>client website feedback</InlineLink>, <InlineLink href={KnownPages.BugReporting}>website bug reporting</InlineLink> and <InlineLink href={KnownPages.UserAcceptanceTesting}>manual acceptance review</InlineLink>.</p>
+            {walkthrough && <p className="text-sm leading-relaxed text-muted-foreground">
+                {walkthrough.note} <InlineLink href={walkthrough.url}>{`Try the ${competitor.name} tour`}</InlineLink> (checked <time dateTime={walkthrough.reviewed.date}>{walkthrough.reviewed.label}</time>).
+            </p>}
+        </PageSection>
+
         <PageSection id="features" title="The feature comparison" wide>
             <FeatureMatrix products={[uier, competitor]} />
         </PageSection>
 
-        {example && <PageSection id="example" title={example.title} lead={example.situation}>
-            <Panel><Tile title={`In ${competitor.name}`}><p>{example.alternative}</p></Tile><Tile title="In uier"><p>{example.review}</p></Tile></Panel>
-            <p className="text-sm leading-relaxed text-muted-foreground">A fictional example, not a customer result. See <InlineLink href={KnownPages.ClientFeedback}>client website feedback</InlineLink>, <InlineLink href={KnownPages.BugReporting}>website bug reporting</InlineLink> and <InlineLink href={KnownPages.UserAcceptanceTesting}>manual acceptance review</InlineLink>.</p>
-        </PageSection>}
-
         <PageSection id="tradeoffs" title="What changes if you switch" lead="Check the workflows you rely on before switching.">
             <Panel><Tile title={`Reasons to keep ${competitor.name}`}><p>{tradeoff.keep}</p></Tile><Tile title="How the work changes in uier"><p>{tradeoff.withUier}</p></Tile><Tile title="What to try before deciding"><p>{tradeoff.test}</p></Tile></Panel>
-            <p className="text-sm leading-relaxed text-muted-foreground">There is no built-in importer for {competitor.name}. Keep access to existing feedback and attachments; this comparison does not promise a migration of history.</p>
+            <p className="text-sm leading-relaxed text-muted-foreground">There is no built-in importer for {competitor.name}. Keep the original feedback and attachments accessible to the people who need them.</p>
         </PageSection>
 
         <PageSection id="practicalities" title="Setup, integrations and cost" lead="Check the reviewer’s experience and the destination for feedback before choosing." wide>
@@ -194,7 +239,13 @@ export function PairComparisonPage({ slug }: { slug: CompetitorSlug }) {
         </PageSection>
 
         <PageSection id="next" title="Try the review workflow" lead="If live-page review is the part you need, try it with one page and one reviewer.">
+            <StepsPanel steps={[
+                { title: 'Choose an unresolved report', text: <>Keep the original in {competitor.name}. Pick a non-sensitive example and note the expected result in the <InlineLink href={KnownPages.BugReportTemplate}>bug report template</InlineLink>.</> },
+                { title: 'Test with one reviewer', text: <>Create a project and follow the <InlineLink href={KnownPages.Guides}>setup guide for your site</InlineLink>. Check access, then <InlineLink href={KnownPages.PinnedComments}>pin the report</InlineLink> and review the <InlineLink href={KnownPages.Screenshots}>screenshot and browser details</InlineLink> before handing it off.</> },
+                { title: 'Verify the handoff', text: 'Ask a developer to reproduce the issue from the thread and a reviewer to check the fix. Move new reports to uier only when the team has the evidence it needs.' }
+            ]} />
             <div className="flex flex-wrap gap-2.5"><Button variant="solid" href={KnownPages.App}>Create a project</Button><Button variant="outlined" href={KnownPages.ClientReviewGuide}>Client review guide</Button></div>
+            <p className="text-sm leading-relaxed text-muted-foreground">See how <InlineLink href={`${KnownPages.Ai}#sidebar-feedback-example`}>one pinned comment led to a tested change in the uier sidebar</InlineLink>.</p>
             <p className="text-sm leading-relaxed text-muted-foreground">See <InlineLink href={KnownPages.FixVerification}>fix verification</InlineLink>, <InlineLink href={KnownPages.PageChecks}>page checks and their limits</InlineLink>, <InlineLink href={KnownPages.Ai}>the coding-agent workflow</InlineLink> or the <InlineLink href={KnownPages.McpGuide}>MCP setup guide</InlineLink>.</p>
         </PageSection>
 
@@ -206,7 +257,7 @@ export function AllToolsPage() {
     const products: Product[] = [uier, ...competitorSlugs.map(slug => competitors[slug])];
     return <main className="flex min-w-0 flex-col pb-16">
         <PageHeader title="Website feedback tools compared" lead="Compare seven tools for page review, bug reports, product research and file approval.">
-            <div className="flex flex-wrap gap-2.5"><Button variant="solid" size="lg" href="#features">Open the feature matrix</Button><Button variant="outlined" size="lg" href={KnownPages.Compare}>Comparison guide</Button></div>
+            <div className="flex flex-wrap gap-2.5"><Button variant="solid" size="lg" href="#features">Open the feature matrix</Button><Button variant="outlined" size="lg" href="#pricing">Compare pricing</Button></div>
         </PageHeader>
 
         <PageSection id="gaps" title="Where the workflows differ" wide>
@@ -222,6 +273,8 @@ export function AllToolsPage() {
                 <Tile title="Publish text and style changes"><p>uier lets reviewers preview proposed text and supported styles on the page. Your team copies the exact values, implements the change in source and publishes it through your usual process.</p></Tile>
             </Panel>
         </PageSection>
+
+        <MonthlyPlans products={products} />
 
         <PageSection id="features" title="Compare the actual capabilities" wide><FeatureMatrix products={products} compact /></PageSection>
 
@@ -239,7 +292,7 @@ export function AllToolsPage() {
 
 export function ComparisonHub() {
     return <main className="flex min-w-0 flex-col pb-16">
-        <PageHeader title="Find the right website feedback tool" lead="Compare seven tools for website feedback, bug reports and file approvals.">
+        <PageHeader title="Find the right website feedback tool" lead={<>Explore seven tools by workflow or compare their <InlineLink href={`${KnownPageLinks.comparison('website-feedback-tools')}#pricing`}>free plans and monthly prices</InlineLink>.</>}>
             <div className="flex flex-wrap gap-2.5"><Button variant="solid" size="lg" href={KnownPageLinks.comparison('website-feedback-tools')}>Compare all seven tools</Button><Button variant="outlined" size="lg" href="#alternatives">Explore alternatives</Button></div>
         </PageHeader>
 
