@@ -1,6 +1,25 @@
+import { KnownPages } from '../knownPages';
 import { mcpGuide } from './guides/mcp';
 
 export const guides = {
+    feedbackToPr: {
+        title: 'Turn website feedback into a pull request with Codex',
+        description: 'Read a pinned comment through MCP, reproduce the bug in your repository and link the tested change to the original thread.',
+        path: KnownPages.FeedbackToPrGuide,
+        section: 'Guides'
+    },
+    aiTriage: {
+        title: 'Automate website feedback triage with Claude Code',
+        description: 'Group open comments by problem and use the uier MCP server to follow new feedback without changing any threads.',
+        path: KnownPages.AiTriageGuide,
+        section: 'Guides'
+    },
+    aiReview: {
+        title: 'How to review an AI-generated website',
+        description: 'Test a generated booking flow, catch invented copy and give a coding agent a precise regression test.',
+        path: KnownPages.AiReviewGuide,
+        section: 'Guides'
+    },
     mcp: mcpGuide,
     clientReviews: {
         title: 'Review a website with a client',

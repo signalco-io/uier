@@ -166,7 +166,7 @@ export function UiLabel({ children }: { children: ReactNode }) {
  * A code example with its file name above it. The lines `highlight` picks are marked (the ones to
  * add); the text stays the snippet exactly, one line per row, so copying it copies the snippet.
  */
-export function CodeWindow({ file, label, code, highlight }: { file: string; label: string; code: string; highlight?: (line: string) => boolean }) {
+export function CodeWindow({ file, label, code, wrap, highlight }: { file: string; label: string; code: string; wrap?: boolean; highlight?: (line: string) => boolean }) {
     const lines = code.split('\n');
     return (
         <div className="flex min-w-0 flex-col overflow-hidden rounded-2xl border">
@@ -175,7 +175,7 @@ export function CodeWindow({ file, label, code, highlight }: { file: string; lab
                 {file}
             </span>
             <pre tabIndex={0} aria-label={label} className="max-w-full overflow-x-auto bg-muted/50 py-4 text-sm leading-relaxed focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
-                <code className="block w-max min-w-full">
+                <code className={wrap ? 'block whitespace-pre-wrap break-words' : 'block w-max min-w-full'}>
                     {lines.map((line, index) => (
                         <span key={index} className={cx('block border-l-2 px-4', highlight?.(line) ? 'border-foreground bg-muted' : 'border-transparent')}>
                             {line}{index < lines.length - 1 ? '\n' : null}

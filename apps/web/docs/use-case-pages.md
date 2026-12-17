@@ -1,6 +1,13 @@
 # Use-case pages
 
-The public acquisition pages explain three distinct situations:
+The public acquisition pages explain five distinct situations:
+
+- `/use-cases/staging-feedback` shows when to share feedback across addresses, separate audiences,
+  switch environments and retest a path. Keep this with [environments](environments.md).
+- `/use-cases/website-copy-review` covers the selection, edit, temporary preview, drift and
+  CMS handoff. Use the toolbar’s [selection](../../../packages/toolbar/docs/point-mode.md#selected-text)
+  and [review](../../../packages/toolbar/docs/comment-thread.md#reviewing-a-saved-suggestion)
+  contracts and the privacy policy’s AI disclosure.
 
 - `/use-cases/client-feedback`: a client review round, project and client grouping, a brief,
   invited/guest access, discussion, ownership and handoff.

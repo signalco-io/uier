@@ -5,6 +5,16 @@ import { assertAccessibility } from './accessibility';
 
 const pages = [
     {
+        ...useCases.stagingFeedback,
+        heading: 'Collect feedback on a staging website',
+        sections: ['Decide which sites share comments', 'Open the right preview', 'Check the same path after release', 'Report the result where it started']
+    },
+    {
+        ...useCases.copyReview,
+        heading: 'Review website copy in context',
+        sections: ['Show the shorter version in place', 'Give the editor an exact replacement', 'Publish from your own editor', 'Read the published sentence again']
+    },
+    {
         ...useCases.clientFeedback,
         heading: 'Collect client feedback on the live site',
         sections: ['A comment everyone can find', 'One round, from brief to handoff', 'Choose who takes part', 'Send the context the review needs', 'Check the result, then close the round']

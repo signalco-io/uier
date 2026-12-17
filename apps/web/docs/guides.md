@@ -2,7 +2,8 @@
 
 `/guides` lists the guides; each guide is its own page under it: `/guides/client-website-reviews`,
 `/guides/nextjs`, `/guides/html`, `/guides/react`, `/guides/wordpress`, `/guides/webflow`,
-`/guides/shopify`, `/guides/mcp`, `/guides/browser-extension`, `/guides/website-review-checklist` and
+`/guides/shopify`, `/guides/mcp`, `/guides/feedback-to-pull-request`, `/guides/ai-feedback-triage`,
+`/guides/review-ai-generated-websites`, `/guides/browser-extension`, `/guides/website-review-checklist` and
 `/guides/website-bug-report-template`. Their titles, descriptions and paths are in
 `src/lib/guides.ts` (metadata, social cards and the tests read them there). Metadata, the sitemap and
 the cards follow [search indexing](search-indexing.md) and [social cards](social-cards.md).
@@ -25,7 +26,7 @@ there rather than in the shared marketing components.
   read differently from the steps.
 - `Tips` are titled cells with an outlined icon (Lucide, 1.75 stroke), in a panel of hairlines like
   `Panel`. `CodeWindow` shows a code example with its file name and marks the lines to add; its text
-  stays the snippet exactly.
+  stays the snippet exactly. Workflow prompts use `wrap` to fit narrow layouts without changing the copied command.
 - `GuideTeaser` is a card on the index: picture, label, the title as the card's only link, the
   description.
 
@@ -135,6 +136,22 @@ PLAYWRIGHT_FULL=1 pnpm -C apps/web exec playwright test e2e/installation-guides.
 The bug-report handoff links directly to the GitHub and Linear issue setup guides. The client-review
 triage step links to Slack setup for teams following shared feedback in a channel. Its service
 list links to the individual setup guides.
+
+## AI workflows
+
+- `/guides/review-ai-generated-websites` tests a fictional restaurant preview with an isolated
+  booking service. The copyable regression brief assumes a reviewer has observed the false success.
+- `/guides/ai-feedback-triage` starts with read-only grouping and shows a Claude Code session
+  [loop](https://code.claude.com/docs/en/scheduled-tasks). Keep the first cursor, paging and recovery
+  advice aligned with [polling](../../../docs/mcp.md#polling). A visitor must replace the placeholder
+  and run the command in their own client. The page never starts a task or accesses a project.
+- `/guides/feedback-to-pull-request` separates diagnosis in Codex from approved edits, pull request
+  creation, linking with Read feedback and Assign feedback permissions, and a reviewer’s check.
+  The mobile menu scenario is fictional. [PR #809](https://github.com/signalco-io/uier/pull/809)
+  supplies a separate public example with an implementation and tests.
+- `/guides/mcp` remains the maintained client setup page. The workflow examples add no client
+  qualification or product automation. The AI overview and guide index link all three.
+  Guide tests cover navigation, narrow layouts and visible examples with JavaScript disabled.
 
 ## Tests
 

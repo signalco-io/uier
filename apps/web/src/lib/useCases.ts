@@ -3,6 +3,18 @@ import { KnownPages } from '@/src/knownPages';
 // Acquisition pages describe a distinct review situation. Product details stay with the linked
 // feature pages; titles, descriptions and social cards share these entries.
 export const useCases = {
+    stagingFeedback: {
+        title: 'Website feedback for staging and production',
+        description: 'Collect comments on a staging site, keep preview feedback separate and check the same page after release.',
+        path: KnownPages.StagingFeedback,
+        section: 'Use cases'
+    },
+    copyReview: {
+        title: 'Website copy review and editing suggestions',
+        description: 'Suggest wording on a live website, compare the original and proposed text in place and send the exact change to an editor.',
+        path: KnownPages.WebsiteCopyReview,
+        section: 'Use cases'
+    },
     clientFeedback: {
         title: 'Client website feedback',
         description: 'Collect client feedback on a live website, discuss each finding and give the next change an owner.',
