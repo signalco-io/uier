@@ -38,6 +38,8 @@ export async function SiteFooter() {
                     ctas: [
                         { label: 'Guides', href: KnownPages.Guides },
                         { label: 'Client feedback', href: KnownPages.ClientFeedback },
+                        { label: 'Staging feedback', href: KnownPages.StagingFeedback },
+                        { label: 'Website copy review', href: KnownPages.WebsiteCopyReview },
                         { label: 'Bug reporting', href: KnownPages.BugReporting },
                         { label: 'Manual acceptance testing', href: KnownPages.UserAcceptanceTesting },
                         { label: 'Developer tools', href: KnownPages.DeveloperTools },

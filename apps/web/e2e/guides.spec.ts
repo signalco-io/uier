@@ -92,3 +92,35 @@ test('a denied copy selects the checklist for manual copying', async ({ page }) 
     await expect(region.locator('pre')).toBeFocused();
     expect(await page.evaluate(() => window.getSelection()?.toString())).toBe(await region.locator('pre').textContent());
 });
+
+for (const { guide, sample, expected } of [
+    { guide: guides.aiReview, sample: 'Booking regression test brief', expected: 'Never send a real booking' },
+    { guide: guides.aiTriage, sample: 'Claude Code polling command', expected: '/loop 5m' },
+    { guide: guides.feedbackToPr, sample: 'Codex diagnosis prompt', expected: 'get_feedback' }
+]) {
+    test(`${guide.path} exposes the example and outline without client scripts`, async ({ browser, baseURL }) => {
+        const page = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
+        try {
+            await page.goto(guides.index.path);
+            await page.getByRole('main').getByRole('link', { name: guide.title, exact: true }).click();
+            await expect(page.getByRole('heading', { level: 1 })).toHaveText(guide.title);
+            const example = page.getByLabel(sample, { exact: true });
+            await expect(example).toContainText(expected);
+            expect(await example.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+            await expect(page.getByRole('navigation', { name: 'In this guide' }).getByRole('link')).toHaveCount(4);
+            expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        } finally {
+            await page.close();
+        }
+    });
+}
+
+test('the AI review connects the copy and staging workflows with their limits', async ({ page }) => {
+    await page.goto(guides.aiReview.path);
+    await page.getByRole('link', { name: 'suggest the verified wording' }).click();
+    await expect(page.getByRole('main')).toContainText('temporary preview');
+    await page.getByRole('link', { name: 'staging feedback workflow' }).click();
+    await expect(page.getByRole('main')).toContainText('Sharing works in both directions');
+    await page.getByRole('link', { name: 'booking flow test' }).click();
+    await expect(page).toHaveURL(guides.aiReview.path);
+});

@@ -42,6 +42,9 @@ above and the inventory review date above; the last column records additional cl
 | `/guides/shopify` | Online Store theme-layout installation | P2 | `ShopifyGuide`; shared platform data and official source review | Hosted acceptance remains #305; no checkout/editor promise |
 | `/guides/mcp` | Connect an offered coding client and read one thread | P1 | `McpGuide`; shared client/plugin commands and MCP reference | Client OAuth/host qualification remains separate |
 | `/mcp` | Discover the uier MCP server, its permissions and supported workflows | P1 | `McpServer`; [MCP reference](mcp.md) and its public discovery documents | Keep supported scopes and client setup links aligned with production |
+| `/guides/feedback-to-pull-request` | Reproduce feedback with Codex and link a tested change | P1 | `FeedbackToPrGuide`, [MCP tools](mcp.md), [#809](https://github.com/signalco-io/uier/pull/809) | Separate link permission and reviewer confirmation |
+| `/guides/ai-feedback-triage` | Summarize open and incoming feedback with Claude Code | P1 | `AiTriageGuide`, [polling](mcp.md#polling), [client scheduling](https://code.claude.com/docs/en/scheduled-tasks) | Session example only |
+| `/guides/review-ai-generated-websites` | Check generated claims and real booking outcomes | P1 | `AiReviewGuide`, [workflow guides](../apps/web/docs/guides.md#ai-workflows) | Fictional test data and isolated service |
 | `/guides/browser-extension` | Set up a supported released extension | P1 | Guide catalog; [extension release record](browser-extension.md) | New browser claims need their own acceptance |
 | `/browser-extension` | Evaluate reviewing without a script embed | P1 | `BrowserExtension`; release source and extension record | Preserve per-browser store/hosted gates |
 | `/compare` | Choose which feedback workflow to evaluate | P1 | `Compare`; comparison ledger and [comparison note](../apps/web/docs/comparison-pages.md) | None; no links to unpublished tools |
@@ -53,6 +56,8 @@ above and the inventory review date above; the last column records additional cl
 | `/compare/userback` | Product-team diagnostics, feedback and agent workflow fit | P2 | `KnownPageLinks.comparison('userback')`; comparison ledger | Maintain tier-specific entitlements and dated source reviews |
 | `/compare/ruttl` | Agency visual-editing demonstrations versus anchored discussion | P2 | `KnownPageLinks.comparison('ruttl')`; comparison ledger | Contested free allowances remain omitted; dated source reviews |
 | `/use-cases/client-feedback` | Evaluate a client website review round | P1 | `ClientFeedback`; use-case catalog, current review brief/access rules | Fictional scenario; preserve current access rules |
+| `/use-cases/staging-feedback` | Review staging and production addresses | P1 | `StagingFeedback`, [environments](../apps/web/docs/environments.md) | Filters and site access stay separate |
+| `/use-cases/website-copy-review` | Preview wording and hand off to an editor | P1 | `WebsiteCopyReview`, [copy review](../apps/web/docs/use-case-pages.md) | Temporary preview only |
 | `/use-cases/bug-reporting` | Prepare reproducible visual bug handoff | P1 | `BugReporting`; use-case catalog, current capture/integration contracts | Explicit recording differs from automatic replay |
 | `/use-cases/user-acceptance-testing` | Run a manual UAT checklist and record gaps | P2 | `UserAcceptanceTesting`; use-case catalog, project opt-in and verification rules | No automated testing or release approval |
 | `/features/pinned-comments` | Understand live-page annotation and anchor recovery | P1 | `PinnedComments`; feature-page and toolbar anchor/drawing notes | Delivered in #766; canonical annotation page, no duplicate route |
@@ -84,6 +89,11 @@ above and the inventory review date above; the last column records additional cl
 | `/legal/cookie-policy` | Understand cookies and browser storage | P1 | `LegalCookiePolicy`; cookie names and toolbar storage/session code | #664 owner-reviewed corrections delivered; owner review for later changes |
 | `/legal/acceptable-use-policy` | Understand acceptable service use | P1 | `LegalAcceptableUsePolicy`; legal document and product scope | Owner review for changed legal wording |
 | `/legal/sla` | Understand the absence of service commitments | P1 | `LegalSla`; legal note and verified backup scope | No invented uptime/recovery guarantees |
+
+The three [AI workflows](../apps/web/docs/guides.md#ai-workflows), staging and copy review
+were reviewed on **17 December 2026** under the same owner. They follow
+[#311](https://github.com/signalco-io/uier/issues/311) for measurement from actual publication
+and are outside the 15 November snapshot.
 
 The bug-report guide links to GitHub and Linear at the handoff step, and the client-review guide
 links to Slack during triage. The AI feature page uses [PR #809](https://github.com/signalco-io/uier/pull/809)

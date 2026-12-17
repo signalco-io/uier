@@ -63,6 +63,7 @@ export default function McpSetupGuide() {
                 <StepText>Ask the coding tool to list the projects this connection can access. Choose the intended project, list its feedback and read one thread. Use the returned project and comment identifiers rather than guessing them.</StepText>
                 <CodeWindow file="Ask your coding tool" label="First authorized read" code={'Use uier to list my accessible projects.\nLet me choose a project, then list its feedback.\nRead the thread I choose and cite its uier link.\nDo not reply, assign or change its status.'} />
                 <StepText muted>MCP gives your tool context. It does not edit your repository or automatically fix a bug. Your coding tool performs code work; approve each write to uier there. Other feedback tools also offer MCP.</StepText>
+                <StepText>Next, <InlineLink href={KnownPages.AiTriageGuide}>triage new feedback with Claude Code</InlineLink> or <InlineLink href={KnownPages.FeedbackToPrGuide}>take a thread to a pull request with Codex</InlineLink>.</StepText>
             </GuideStep>
         </GuideSteps>
         <PageSection {...sections.permissions} lead="A connection never exceeds the selected person’s current access.">

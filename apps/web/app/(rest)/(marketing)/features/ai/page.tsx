@@ -134,6 +134,7 @@ export default function AiPage() {
                         </li>
                     ))}
                 </Panel>
+                <p className="text-sm leading-relaxed text-muted-foreground">Start with a <InlineLink href={KnownPages.AiReviewGuide}>review of an AI-generated site</InlineLink>, <InlineLink href={KnownPages.AiTriageGuide}>triage incoming reports</InlineLink> or <InlineLink href={KnownPages.FeedbackToPrGuide}>turn one finding into a pull request</InlineLink>.</p>
             </PageSection>
 
             <PageSection
