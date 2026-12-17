@@ -16,8 +16,8 @@ export const useCases = {
         section: 'Use cases'
     },
     userAcceptanceTesting: {
-        title: 'Manual user acceptance testing',
-        description: 'Plan a manual website acceptance review, collect findings in the right environment and ask reviewers to check individual fixes.',
+        title: 'User acceptance testing checklist for websites',
+        description: 'Use an interactive UAT checklist to plan a manual website acceptance review, record findings and hand off untested journeys.',
         path: KnownPages.UserAcceptanceTesting,
         section: 'Use cases'
     }

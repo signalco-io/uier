@@ -1,4 +1,27 @@
 /** Editorial templates, not captured customer feedback or automatic diagnostics. */
+export const reviewChecks = [
+    'Content: names, prices, spelling, links and meaningful image descriptions.',
+    'Layout: hierarchy, spacing, image crops, long text and empty/error states.',
+    'Responsive: narrow/wide screens, zoom, menus and horizontal scrolling.',
+    'Interactions: navigation, forms, validation, confirmation and recovery.',
+    'Accessibility: keyboard order, visible focus, labels and readable content.',
+    'Findings: one problem per thread, expected/actual result and reproduction steps.',
+    'Evidence: correct page/environment, available browser context, checked screenshot.',
+    'Handoff: owner, priority and next action for every unresolved finding.',
+    'Retest: repeat the original steps after the change is deployed.',
+];
+
+export const acceptanceChecks = [
+    'Scope: agree the journey, reviewer, acceptance criteria and exclusions.',
+    'Environment: verify the deployed version, test data, account and permissions.',
+    'Happy path: complete the journey and compare the result with the agreed criteria.',
+    'Recovery: correct invalid input and retry without losing progress or duplicating work.',
+    'Devices: repeat on the required browsers, screens and input methods.',
+    'Findings: assign each issue an owner and record its impact and reproduction steps.',
+    'Retest: repeat the original steps after deployment and record unresolved gaps.',
+    'Decision: give the release owner the results and any checks still outstanding.'
+];
+
 export const websiteReviewChecklist = `Review scope
 Site/environment:
 Pages and journeys:
@@ -7,15 +30,7 @@ Browsers, viewport sizes and assistive technology:
 Out of scope:
 Review round and handoff date:
 
-[ ] Content: names, prices, spelling, links and meaningful image descriptions.
-[ ] Layout: hierarchy, spacing, image crops, long text and empty/error states.
-[ ] Responsive: narrow/wide screens, zoom, menus and horizontal scrolling.
-[ ] Interactions: navigation, forms, validation, confirmation and recovery.
-[ ] Accessibility: keyboard order, visible focus, labels and readable content.
-[ ] Findings: one problem per thread, expected/actual result and reproduction steps.
-[ ] Evidence: correct page/environment, available browser context, checked screenshot.
-[ ] Handoff: owner, priority and next action for every unresolved finding.
-[ ] Retest: repeat the original steps after the change is deployed.
+${reviewChecks.map(check => '[ ] ' + check).join('\n')}
 
 Record Pass / Finding / Not checked for each item. A tick is a human review note,
 not accessibility certification, a security audit or approval of a whole release.`;

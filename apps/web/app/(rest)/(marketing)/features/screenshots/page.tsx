@@ -1,4 +1,5 @@
 import { publicPageMetadata } from '@/src/lib/metadata';
+import { ScreenshotAnnotator } from '@/src/components/marketing/tools/ScreenshotAnnotator';
 import { Button } from '@uier/ui-primitives/Button';
 import { brand } from '@uier/brand';
 import { CheckList, InlineLink, NumberedList, PageHeader, PageSection, Panel, StepsPanel, Tile } from '../../../../../src/components/marketing/ContentPage';
@@ -12,8 +13,8 @@ import { KnownPages } from '../../../../../src/knownPages';
 // them (device-details.md, docs/api.md), and replacing and redacting saved images. Change this page with
 // them. Capture is an attempt, never a guarantee, and redaction cannot recall copies already made.
 
-const title = 'Screenshots and browser context';
-const description = 'Each new comment attempts a screenshot of the spot. Members see the browser, system and screen it was left from, and private details can be covered.';
+const title = 'Website screenshots and annotation tool';
+const description = 'Each new comment attempts a screenshot of the spot with browser details for members. Annotate your own screenshot locally and download a PNG.';
 
 export const metadata = publicPageMetadata(KnownPages.Screenshots, { title, description });
 
@@ -101,6 +102,7 @@ export default function ScreenshotsPage() {
                 <div className="flex flex-wrap items-center gap-2.5">
                     <Button variant="solid" size="lg" href={KnownPages.App}>Get started</Button>
                     <Button variant="outlined" size="lg" href="#how-it-works">How it works</Button>
+                    <Button variant="plain" size="lg" href="#tool">Annotate a screenshot</Button>
                 </div>
             </PageHeader>
             <ScreenshotsCover />
@@ -144,6 +146,12 @@ export default function ScreenshotsPage() {
                 title="What a screenshot can miss"
                 lead="The screenshot is drawn from the page in your browser, so some content cannot be copied.">
                 <CheckList items={limits} />
+            </PageSection>
+
+            <PageSection id="tool" title="Annotate a screenshot" wide
+                lead="Point to a problem with an arrow or box and download a PNG. The tool works in your browser without uploading the image. Remove sensitive details before you start.">
+                <ScreenshotAnnotator />
+                <p className="text-sm text-muted-foreground">Describe the steps in the <InlineLink href={`${KnownPages.BugReportTemplate}#tool`}>bug report generator</InlineLink>. Attach the image yourself when you share the report.</p>
             </PageSection>
 
             <PageSection

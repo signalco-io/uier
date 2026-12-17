@@ -51,14 +51,14 @@ export const guides = {
         section: 'Guides'
     },
     reviewChecklist: {
-        title: 'Website review checklist',
-        description: 'Scope a human review, check content and journeys, and turn findings into a clear handoff.',
+        title: 'Interactive website review checklist',
+        description: 'Use the interactive website review checklist to record findings, flag unchecked areas and copy a handoff for your team.',
         path: '/guides/website-review-checklist',
         section: 'Guides'
     },
     bugReport: {
-        title: 'Website bug-report template',
-        description: 'Copy a practical report template, follow a filled example and give a developer enough context to reproduce a bug.',
+        title: 'Website bug report template and generator',
+        description: 'Generate a website bug report in your browser or copy a blank template with reproduction steps, expected results and evidence.',
         path: '/guides/website-bug-report-template',
         section: 'Guides'
     },

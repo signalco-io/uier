@@ -4,8 +4,8 @@ import { pageCardImage } from '@/src/lib/social/SocialCard';
 // The page's social card: the same title and description as its metadata in page.tsx
 const card: PageCard = {
     section: 'Features',
-    title: 'Screenshots and browser context',
-    description: 'Each new comment attempts a screenshot of the spot. Members see the browser, system and screen it was left from, and private details can be covered.',
+    title: 'Website screenshots and annotation tool',
+    description: 'Each new comment attempts a screenshot of the spot with browser details for members. Annotate your own screenshot locally and download a PNG.',
     path: '/features/screenshots'
 };
 
