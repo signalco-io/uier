@@ -113,7 +113,7 @@ The Claude Console Cost page was **as of 00:37 UTC**, before this experiment, an
 with a notice that recent usage may take hours to appear. Provider-reported charges for this window
 are therefore **unavailable**, not USD 0.00. No invoice or credit deduction is inferred from that
 stale display. Reconcile the same UTC window and evaluation key after the report catches up, as
-described in [the operations runbook](rewrite-costs.md#daily-report).
+described in [the reconciliation runbook](rewrite-costs.md#reconcile-anthropic-usage-and-charges).
 
 ## Decision and reproduction
 
