@@ -44,6 +44,7 @@ Start with the [project README](../README.md) to run uier locally or find the ma
 
 ## Operations
 
+- [Directory tracker](directory-tracker.md) lists publication evidence, launch dates, listing resources and separate tasks for product and maker profiles.
 - [Search discovery](search-discovery.md): search console proofs, IndexNow deployments, public guides and disabled analytics status.
 - [Infrastructure and operations](operations.md): infrastructure setup, CI/CD, credentials, security disclosure, status checks and moderation.
 - [CI credential rollout](ci-credential-rollout.md): staged least-privilege environments, build/deploy separation and production Cosmos DB identity access.
