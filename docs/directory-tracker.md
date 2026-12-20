@@ -1,6 +1,7 @@
 # Directory tracker
 
-Last reviewed 2026-12-18. Times are local to Zagreb. Dates in review are reminders or estimates.
+Full review on 2026-12-18. Selected listings checked on 2026-12-20. Times are local to Zagreb.
+Dates in review are reminders or estimates.
 Use the site links below to investigate a listing. A directory home page means we have no confirmed public listing URL yet.
 
 [Resources](#listing-resources) · [Prelaunch](#prelaunch) · [Public](#public) · [In review](#in-review) · [On hold](#on-hold) · [Skipped](#skipped) · [Disqualified](#disqualified)
@@ -27,11 +28,11 @@ For MCP directories use [setup](https://uier.io/mcp) and the [hosted endpoint](h
 5. Reopen saved edits and verify public details signed out. Record each result, date and remaining task in its own column. Mark unsupported fields as such. A receipt proves submission. Only a public page with the right destination proves publication. Check search indexing and referrals separately.
 6. Close the tabs used for the pass. Update this file by pull request. Keep account details, receipts, private preview links and edit credentials outside Git.
 
-Use the review date above for this pass. Keep the most recent result and the next action together.
+Keep the most recent result and next action together. Date any updates since the full review.
 
 On 2026-12-18 we confirmed Ignlab Launch, MCP Servers Atlas and MCP Server Hub in public catalogs.
 We also verified an existing mcptry import. Atlas declined the separate submission and shows a public listing with unverified ownership.
-The tracker now covers 77 sites. Of these, 17 are public, 4 are prelaunch, 25 are in review,
+The tracker now covers 77 sites. Of these, 18 are public, 3 are prelaunch, 25 are in review,
 16 are on hold, 1 was skipped and 14 are disqualified.
 
 ## Prelaunch
@@ -40,14 +41,38 @@ These pages are visible before the launch event. The current dates can move.
 
 | Site | Launch | Evidence | Listing | Maker |
 | --- | --- | --- | --- | --- |
-| [Product Hunt](https://www.producthunt.com/products/uier) | 2026-12-19 09:01 | 13 of 13 complete. The launch editor confirms December 19 at 00:01 PT. The signed-out gallery shows three images. | Verify the live post, comment, website and full video at launch. Record the final link and review questions. | Added headline, bio, website, repository and video. Verified signed out. The [Team page](https://www.producthunt.com/products/uier/makers) still lists no makers. Check at launch. |
 | [QA3](https://www.qa3.io/testing-tools/uier) | 2026-12-30 01:00 | Scheduled for midnight UTC. The public card shows the correct summary, categories and website. | Check search, the logo and any gallery when the scheduled label clears. | No separate maker link on the scheduled page. Check at launch. |
 | [Uneed](https://www.uneed.best/tool/uier) | 2027-09-11 | The free queue assigned this date. The countdown page links to uier.io. The preview has the video and cover. | Booking and product URL reconfirmed. Add Gredice after the cover when uploads work. Check playback and retention at launch. | Verified the [uier_io maker profile](https://www.uneed.best/profile/uier_io), bio, website and GitHub link signed out. |
 | [DevHunt](https://devhunt.org/tool/uier) | 2031-12-09 | The public page shows the demo, cover and padded logo. The free queue still projects December 9, 2031. | 10,662 tools ahead on December 18, up from 10,657. Check weekly for changes. No boost confirmed. | Added headline, bio, website, GitHub and YouTube. Verified signed out. |
 
+## Public
+
+Includes existing stores and registry imports. A pending metadata change does not take a live page offline.
+
+| Site | Next check | Evidence | Listing | Maker |
+| --- | --- | --- | --- | --- |
+| [Product Hunt](https://www.producthunt.com/products/uier) | 2026-12-27 | Verified the public launch while signed out on 2026-12-20. The padded logo, first comment and demo are public. | Check the end of the video, questions and referrals. | The [Team page](https://www.producthunt.com/products/uier/makers) now credits Aleksandar Toplek. Verified the headline, bio, website, repository and video. |
+| [Testing Tools Guide](https://www.testingtoolsguide.net/tools/uier/) | Weekly | The dashboard confirms publication. The website, source, guides, Gredice review and video are present. | Checked publisher, integrations, media and links. Recheck after edits. | Added the website, bio and YouTube channel. Verified on reload. Check the public byline if shown. |
+| [Ignlab Launch](https://launch.ignlab.net/t/uier) | 2026-12-25 | Published with the padded pin, full Gredice image and a nofollow UGC link. The [alternatives page](https://launch.ignlab.net/t/uier/alternatives) points back to the product. | Verified the 2400 × 1500 screenshot and website. Check again after media changes. | No separate maker byline was visible. Recheck if the layout changes. |
+| [MCP Servers Atlas](https://mcpserversatlas.com/mcp-server/uier-mcp) | 2026-12-25 | The catalog and signed-out page show the logo, repository and correct endpoint. Atlas marks ownership unverified. | The separate submission was declined. Keep the public record and check the endpoint after releases. Avoid duplicate submissions. | Source organization matches. Review ownership separately. |
+| [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.uier%2Fuier/versions/latest) | Weekly | Active io.uier/uier version 1.0.0. [Domain proof](https://github.com/signalco-io/uier/pull/1049) is in production. | Rechecked the repository, website and hosted endpoint. Verify after releases. | Verified io.uier as publisher namespace. |
+| [Claude Code Agents](https://www.claudecodeagents.com/mcp/uier) | Weekly | The public page shows the website, source and OAuth install instructions. | Rechecked the HTTP install command and repository. Look for an independent logo field after directory updates. | Verified the signalco-io source attribution. Preserve the shared avatar. |
+| [TechTools Launchpad](https://techtools.cz/launchpad-api/listing/22332-uier) | Weekly | The public listing retains the site link and endpoint. The page carries noindex and the link is nofollow. | Rechecked the website and endpoint. Monitor referrals. | Check credit if a separate maker field appears. |
+| [Notion](https://www.notion.com/connections/uier) | Weekly | The public integration page links to the setup guide, app, privacy policy and website. | Verified the public setup and privacy links. Keep the [integration notes](integration-publication.md) current. | Verified the public maker credit and website. |
+| [Firefox Add-ons](https://addons.mozilla.org/en-GB/firefox/addon/uier/) | Weekly | Mozilla lists 0.1.14 with Gredice preview 485220 and the correct garden caption. | Check the version, redirect and gallery after updates. | The author is uier. The publisher record includes uier.io. |
+| [Agent Plugins Directory](https://agent-plugins.directory/signalco-io/uier) | Weekly | The public record still points to signalco-io/uier and the MCP plugin files. | Compare the indexed source revision with future plugin releases. | Verified organization attribution. Keep the shared avatar. |
+| [GitHub App](https://github.com/apps/uier-for-github) | Weekly | The public installation page links to uier.io. Marketplace approval is separate. | Check installation and support after changes. | Verified developer signalco-io and the website. |
+| [Chrome Web Store](https://chromewebstore.google.com/detail/uier/kplfcfnpeljpkbcjgpaefpmggipfpemj) | Weekly | On 2026-12-19 we watched the demo through the final fix while signed out. On 2026-12-20 the gallery still showed the video first and screenshot second, with version 0.1.17. | Verified the Fieldwork Studio screenshot. Recheck the item ID, privacy and support links after releases. | Verified the signalco publisher credit. Preserve shared store details. |
+| [LibHunt](https://www.libhunt.com/r/signalco-io/uier) | 2026-12-25 | The public TypeScript project page still has the repository and website. | Recheck the description and links after repository changes. | Verified the signalco-io project path. |
+| [Sitecube](https://sitecube.com/site/uier.io) | 2026-12-25 | The public domain profile still links to uier.io. No embed is required. | Recheck the site link on future passes. | Verify domain credit without claiming ownership. |
+| [PublicMCPs](https://publicmcps.com/servers/uier) | 2026-12-25 | The registry import lists the hosted endpoint, website and repository. | Rechecked the hosted URL. Verify again after registry updates. | Verified the io.uier import and source. |
+| [freeMCP](https://freemcp.net/mcp-servers/uier/) | 2026-12-25 | The public record includes the repository, website and Streamable HTTP endpoint. | Rechecked the imported configuration against the registry. | Verified the repository owner and namespace. |
+| [MCP Server Hub](https://mcpserver.dev/s/uier_vplg6an) | 2026-12-25 | The public listing and recent additions show uier under developer tools. The padded logo and description match. | Rechecked the official setup link. Check again if the setup URL changes. | The record points to uier.io. No separate maker byline was visible. |
+| [mcptry](https://mcptry.com/servers/io.uier/uier) | 2026-12-25 | The registry import is publicly accessible with version 1.0.0, website, repository and hosted endpoint. | Recheck setup details after the next registry update. | Verified the io.uier namespace and source. No claim needed. |
+
 ### Product Hunt launch checklist
 
-The launch dashboard showed 13 of 13 complete on 2026-12-18. Verify public playback and the launch post separately.
+The launch dashboard showed 13 of 13 complete on 2026-12-18 for the December 19 launch at 09:01 Zagreb time.
 
 - [x] Launch name
 - [x] Tagline
@@ -62,39 +87,19 @@ The launch dashboard showed 13 of 13 complete on 2026-12-18. Verify public playb
 - [x] Shoutouts
 - [x] Product categories
 - [x] Demo video in the preview
-- [ ] Check the public launch post, gallery, maker and website link on launch day.
-- [ ] Record the final launch URL, questions and referral results.
 
-## Public
+On 2026-12-20 we verified the [public post](https://www.producthunt.com/products/uier), maker credit,
+first comment, website and repository links. The demo played in the first gallery slot, followed by three images.
 
-Includes existing stores and registry imports. A pending metadata change does not take a live page offline.
-
-| Site | Next check | Evidence | Listing | Maker |
-| --- | --- | --- | --- | --- |
-| [Testing Tools Guide](https://www.testingtoolsguide.net/tools/uier/) | Weekly | The dashboard confirms publication. The website, source, guides, Gredice review and video are present. | Checked publisher, integrations, media and links. Recheck after edits. | Added the website, bio and YouTube channel. Verified on reload. Check the public byline if shown. |
-| [Ignlab Launch](https://launch.ignlab.net/t/uier) | 2026-12-25 | Published with the padded pin, full Gredice image and a nofollow UGC link. The [alternatives page](https://launch.ignlab.net/t/uier/alternatives) points back to the product. | Verified the 2400 × 1500 screenshot and website. Check again after media changes. | No separate maker byline was visible. Recheck if the layout changes. |
-| [MCP Servers Atlas](https://mcpserversatlas.com/mcp-server/uier-mcp) | 2026-12-25 | The catalog and signed-out page show the logo, repository and correct endpoint. Atlas marks ownership unverified. | The separate submission was declined. Keep the public record and check the endpoint after releases. Avoid duplicate submissions. | Source organization matches. Review ownership separately. |
-| [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.uier%2Fuier/versions/latest) | Weekly | Active io.uier/uier version 1.0.0. [Domain proof](https://github.com/signalco-io/uier/pull/1049) is in production. | Rechecked the repository, website and hosted endpoint. Verify after releases. | Verified io.uier as publisher namespace. |
-| [Claude Code Agents](https://www.claudecodeagents.com/mcp/uier) | Weekly | The public page shows the website, source and OAuth install instructions. | Rechecked the HTTP install command and repository. Look for an independent logo field after directory updates. | Verified the signalco-io source attribution. Preserve the shared avatar. |
-| [TechTools Launchpad](https://techtools.cz/launchpad-api/listing/22332-uier) | Weekly | The public listing retains the site link and endpoint. The page carries noindex and the link is nofollow. | Rechecked the website and endpoint. Monitor referrals. | Check credit if a separate maker field appears. |
-| [Notion](https://www.notion.com/connections/uier) | Weekly | The public integration page links to the setup guide, app, privacy policy and website. | Verified the public setup and privacy links. Keep the [integration notes](integration-publication.md) current. | Verified the public maker credit and website. |
-| [Firefox Add-ons](https://addons.mozilla.org/en-GB/firefox/addon/uier/) | Weekly | Mozilla lists 0.1.14 with Gredice preview 485220 and the correct garden caption. | Check the version, redirect and gallery after updates. | The author is uier. The publisher record includes uier.io. |
-| [Agent Plugins Directory](https://agent-plugins.directory/signalco-io/uier) | Weekly | The public record still points to signalco-io/uier and the MCP plugin files. | Compare the indexed source revision with future plugin releases. | Verified organization attribution. Keep the shared avatar. |
-| [GitHub App](https://github.com/apps/uier-for-github) | Weekly | The public installation page links to uier.io. Marketplace approval is separate. | Check installation and support after changes. | Verified developer signalco-io and the website. |
-| [Chrome Web Store](https://chromewebstore.google.com/detail/uier/kplfcfnpeljpkbcjgpaefpmggipfpemj) | Weekly | The public listing shows 0.1.17 with privacy and support links. The video update is awaiting publication. | The demo is absent from the public gallery. Check playback and the Fieldwork Studio image after approval. | Verified the signalco publisher credit. Preserve shared store details. |
-| [LibHunt](https://www.libhunt.com/r/signalco-io/uier) | 2026-12-25 | The public TypeScript project page still has the repository and website. | Recheck the description and links after repository changes. | Verified the signalco-io project path. |
-| [Sitecube](https://sitecube.com/site/uier.io) | 2026-12-25 | The public domain profile still links to uier.io. No embed is required. | Recheck the site link on future passes. | Verify domain credit without claiming ownership. |
-| [PublicMCPs](https://publicmcps.com/servers/uier) | 2026-12-25 | The registry import lists the hosted endpoint, website and repository. | Rechecked the hosted URL. Verify again after registry updates. | Verified the io.uier import and source. |
-| [freeMCP](https://freemcp.net/mcp-servers/uier/) | 2026-12-25 | The public record includes the repository, website and Streamable HTTP endpoint. | Rechecked the imported configuration against the registry. | Verified the repository owner and namespace. |
-| [MCP Server Hub](https://mcpserver.dev/s/uier_vplg6an) | 2026-12-25 | The public listing and recent additions show uier under developer tools. The padded logo and description match. | Rechecked the official setup link. Check again if the setup URL changes. | The record points to uier.io. No separate maker byline was visible. |
-| [mcptry](https://mcptry.com/servers/io.uier/uier) | 2026-12-25 | The registry import is publicly accessible with version 1.0.0, website, repository and hosted endpoint. | Recheck setup details after the next registry update. | Verified the io.uier namespace and source. No claim needed. |
+- [ ] Check playback through the final fix in the public gallery.
+- [ ] Review questions and measure referral traffic separately from search rankings.
 
 ## In review
 
 | Site | Next check | Evidence | Listing | Maker |
 | --- | --- | --- | --- | --- |
-| [MCP.directory](https://mcp.directory/) | 2026-12-19 | Review was estimated within 24 hours. Server search returned no results. | Search the server catalog and verify the hosted URL. | Check publisher credit. |
-| [AgentNDX](https://agentndx.ai/) | 2026-12-20 | Received for review with a 48-hour estimate. Live index search returned no matches. | Search for the repository and verify the setup link and icon. | Check the source owner on approval. |
+| [MCP.directory](https://mcp.directory/) | 2026-12-27 | Review was estimated within 24 hours. Server search found no match for uier on 2026-12-20. | Search the server catalog and verify the hosted URL. | Check publisher credit. |
+| [AgentNDX](https://agentndx.ai/) | 2026-12-27 | Received for review with a 48-hour estimate. The live index had no match for uier on 2026-12-20. | Search for the repository and verify the setup link and icon. | Check the source owner on approval. |
 | [FindOpenSources](https://findopensources.com/) | 2026-12-21 | Automated checks passed. Editorial approval is pending. Public search returned no match. | Verify the project page, repository and icon after publication. | Check the imported owner. |
 | [We Want Better](https://www.wewantbetter.com/compare/) | 2026-12-21 | Suggestion acknowledged. The comparison selector still has no uier option. | Verify the comparison selector, website and icon. | Check attribution if offered. |
 | [AlternativeTo](https://alternativeto.net/) | 2026-12-21 | The normal queue still shows one pending submission. The signed-out URL returns 404. | Check uier by signalco after approval. Verify the padded logo, Gredice, board, video and comparison links. | Updated name, role, bio and GitHub. Only name and role were visible signed out. Recheck after approval. |
