@@ -323,7 +323,11 @@ source or build configuration changes; each job still builds fresh output. Toolb
 fetches the current production archive. Cache misses remain supported and take longer.
 
 Prebuilt packaging deduplicates shared function dependencies and copies them in batches of 16,
-retaining path and symlink validation. The archive uses gzip level 1 and disables redundant ZIP
+retaining path and symlink validation. Vercel's Next.js adapter overwrites the initial `Vary`
+header with the framework's routing fields. Packaging adds `Accept` to those fields for the
+HTML and Markdown [homepage prerenders](../apps/web/docs/landing-page.md) only. Verify both
+responses at `/` after an adapter upgrade, including a cache hit for each format.
+The archive uses gzip level 1 and disables redundant ZIP
 compression during artifact upload. Only the credential-free build job caches its pinned Vercel CLI.
 The deployment job continues to install its pinned CLI afresh;
 neither repository executables nor a cached CLI enter the credential-bearing job.
