@@ -63,9 +63,16 @@ data. `e2e/seo.api.spec.ts` checks generated HTML, the sitemap and these crawl d
 The homepage, feature pages, browser extension, integrations, comparisons, guides, developer
 portal, REST reference and MCP page support `GET` and `HEAD` with `Accept: text/markdown`.
 Keep the homepage in `src/lib/siteMarkdown.ts` and the other documents in `src/lib/markdown/`.
-Each document has a canonical link and public editorial content. The Markdown response
-uses `Vary: Accept` and `Cache-Control: no-store`. HTML stays prerendered and revalidates
-before reuse. A request excluding both formats gets 406 on a supported page.
+Each document has a canonical link and public editorial content. Markdown uses `Vary: Accept`.
+On uier.io, a bare Markdown request for the [homepage](landing-page.md) uses its own CDN
+prerender. HTML and that Markdown response require downstream revalidation. Proxy-generated
+Markdown and 406 responses stay `no-store`. A request excluding both formats gets 406 on a
+supported page.
+
+The proxy matcher skips exact public discovery files on uier.io, including robots, numbered
+sitemaps, both text guides, the web manifest and selected `/.well-known/` documents and probes.
+Keep the literal matcher and the corresponding public headers in `next.config.ts` aligned.
+The OAuth and MCP rewrites still use their original handlers. Unsupported probes remain 404.
 
 The same collection loaders build `/llms-full.txt` at compile time. It includes the short
 instructions, the homepage and the individual documents. The comparison index links every pair

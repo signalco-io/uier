@@ -160,6 +160,25 @@ export async function proxy(request: NextRequest) {
     return finish(next());
 }
 
+// Next statically extracts these literals. Keep the public routes in sync with next.config.ts.
 export const config = {
-    matcher: ['/((?!_next/static|_next/image).*)']
+    matcher: [
+        // All other hosts, particularly the separate HTML proof origin, need the host guard.
+        {
+            source: '/((?!_next/static|_next/image).*)',
+            missing: [{ type: 'host', value: 'uier\\.io' }]
+        },
+        // Only exact, public discovery paths (including common negative probes) and / can skip proxy.
+        '/((?!_next/static|_next/image|(?:robots\\.txt|sitemap(?:-\\d+)?\\.xml|llms(?:-full)?\\.txt|manifest\\.webmanifest|\\.well-known/(?:security\\.txt|mcp-registry-auth|(?:ai-catalog|mcp|ai-plugin|agent-card|agents|ucp)\\.json|ucp|oauth-authorization-server|oauth-protected-resource/api/mcp))?$).*)',
+        // A missing Accept, */*, or an unweighted HTML-first browser list selects HTML.
+        // Only bare text/markdown uses the static rewrite. Parse everything else, including 406s.
+        {
+            source: '/',
+            has: [{ type: 'header', key: 'accept' }],
+            missing: [{
+                type: 'header', key: 'accept',
+                value: '(?:\\*/\\*|text/markdown|text/html(?:,\\s*[\\w.+*-]+/[\\w.+*-]+(?:;[qv]=[0-9.]+)?)*)'
+            }]
+        }
+    ]
 };

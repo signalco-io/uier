@@ -2,7 +2,19 @@ import type { NextConfig } from 'next';
 import { withBotId } from 'botid/next/config';
 import { createSecureHeaders } from 'next-secure-headers';
 import { botIdHeaders } from './src/lib/botIdProxy';
-import { combineSecureHeaders } from './src/lib/secureHeaders';
+import { combineSecureHeaders, permissionsPolicy } from './src/lib/secureHeaders';
+
+// Only this host can skip proxy.ts. CI builds without the runtime storage environment,
+// so the public CSP needs the same exact Blob origin as the deployed screenshot service.
+const publicHost = { type: 'host', value: 'uier\\.io' } as const;
+const publicBlob = 'https://uierimages95586b273e.blob.core.windows.net';
+const publicHeaders = [
+    ...createSecureHeaders(combineSecureHeaders(['uier.io'], false, false, [{
+        connectSrc: ['wss://uier.io', publicBlob], imgSrc: [publicBlob], mediaSrc: [publicBlob]
+    }])),
+    { key: 'Permissions-Policy', value: permissionsPolicy },
+    { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' }
+];
 
 // `pnpm dev` serves the toolbar's watch build on the port after this app's (PORT, default 4004;
 // packages/toolbar `dev:serve`), so several checkouts can each run their own pair.
@@ -65,14 +77,27 @@ const nextConfig: NextConfig = {
     },
     async headers() {
         return [{
-            // Response-independent defaults also cover static files and BotID rewrites. Page CSP,
-            // framing and browser capabilities are set in proxy.ts using exact pathname checks.
+            // Response-independent defaults also cover static files and BotID rewrites.
             source: '/:path*',
             headers: createSecureHeaders({
                 ...combineSecureHeaders(['uier.io'], false, false, []),
                 contentSecurityPolicy: false,
                 frameGuard: false
             })
+        }, {
+            source: '/',
+            has: [publicHost],
+            headers: [
+                ...publicHeaders,
+                { key: 'Link', value: '</llms.txt>; rel="describedby"' },
+                // Vercel caches the two prerenders by destination. Downstream caches must
+                // revalidate because Next controls Vary on HTML and Flight responses.
+                { key: 'Cache-Control', value: 'no-cache' }
+            ]
+        }, {
+            source: '/:file(robots\\.txt|sitemap(?:-\\d+)?\\.xml|llms(?:-full)?\\.txt|manifest\\.webmanifest|\\.well-known/(?:security\\.txt|mcp-registry-auth|(?:ai-catalog|mcp|ai-plugin|agent-card|agents|ucp)\\.json|ucp|oauth-authorization-server|oauth-protected-resource/api/mcp))',
+            has: [publicHost],
+            headers: publicHeaders
         }, {
             // Self-hosted Geist files used on arbitrary reviewed origins.
             source: '/toolbar-fonts/:asset*',
@@ -132,11 +157,16 @@ const nextConfig: NextConfig = {
         // never the ignored copy an earlier `pnpm build` left in public/. Its dev loader fetches
         // ./review.js next to itself, and the review script ./audit.js (the Accessibility panel's axe-core).
         return {
-            beforeFiles: process.env.NODE_ENV === 'development' ? [
+            beforeFiles: [{
+                source: '/',
+                has: [publicHost, { type: 'header', key: 'accept', value: 'text/markdown' }],
+                missing: [{ type: 'header', key: 'rsc' }, { type: 'header', key: 'next-action' }],
+                destination: '/api/markdown/landing'
+            }, ...process.env.NODE_ENV === 'development' ? [
                 { source: '/toolbar.js', destination: `${toolbarDevOrigin}/index.js` },
                 { source: '/review.js', destination: `${toolbarDevOrigin}/review.js` },
                 { source: '/audit.js', destination: `${toolbarDevOrigin}/audit.js` }
-            ] : [],
+            ] : []],
             afterFiles: rewrites,
             fallback: [{
                 source: '/:path((?!api(?:/|$)|app(?:/|$)|proof(?:/|$)|proof-preview(?:/|$)|_next(?:/|$)|_vercel(?:/|$)|\\.well-known(?:/|$)).+)',
