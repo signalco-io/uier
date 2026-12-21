@@ -6,10 +6,10 @@ import { combineSecureHeaders, siteExternalUrls, permissionsPolicy, siteIconCont
 import { sessionContentSecurityPolicy } from './src/lib/review/sessionDocument';
 import { botIdPath, proxyBotId } from './src/lib/botIdProxy';
 import { KnownPageLinks, KnownPages } from './src/knownPages';
-import { appPageAccess } from './src/lib/app/pageAccess';
-import { cookieNames, readMigratingCookie } from './src/lib/cookieNames';
 import { proofPreviewOrigin } from './src/lib/proofs/previewOrigin';
-import { isIntegrationCatalogKey } from './src/lib/integrations/catalog';
+import { isIntegrationProvider } from './src/lib/integrations/model';
+import { collectionFor } from './src/lib/markdown/pages';
+import { renderPage as renderMarkdown } from './src/lib/markdown/document';
 import { landingMarkdown, markdownContentType, preferredSiteMediaType } from './src/lib/siteMarkdown';
 
 /** App pages that work signed out */
@@ -91,53 +91,68 @@ export async function proxy(request: NextRequest) {
     };
     const next = () => NextResponse.next({ request: { headers: requestHeaders } });
     const publicApp = publicAppPaths.some(path => pathname === path || pathname.startsWith(`${path}/`));
-    if (appPage && !publicApp && !integrationReturns.has(pathname) && !readMigratingCookie(request.cookies, cookieNames.session)) {
-        const signIn = new URL(KnownPages.AppSignIn, request.url);
-        signIn.searchParams.set('next', pathname + request.nextUrl.search);
-        return finish(NextResponse.redirect(signIn));
+    if (appPage && !publicApp && !integrationReturns.has(pathname)) {
+        const { cookieNames, readMigratingCookie } = await import('./src/lib/cookieNames');
+        if (!readMigratingCookie(request.cookies, cookieNames.session)) {
+            const signIn = new URL(KnownPages.AppSignIn, request.url);
+            signIn.searchParams.set('next', pathname + request.nextUrl.search);
+            return finish(NextResponse.redirect(signIn));
+        }
     }
     // Next matches literal routes before decoding the slug. Preserve encoded links to known guides.
+    let documentPath = pathname;
     const encodedGuide = /^\/integrations\/([^/]*%[^/]*)$/.exec(pathname);
     if (encodedGuide) {
         let provider: string;
         try { provider = decodeURIComponent(encodedGuide[1]!); }
         catch { return finish(next()); } // Next handles malformed path encoding.
-        if (isIntegrationCatalogKey(provider)) {
-            const destination = request.nextUrl.clone();
-            destination.pathname = KnownPageLinks.integration(provider);
-            return finish(NextResponse.rewrite(destination, { request: { headers: requestHeaders } }));
-        }
+        if (isIntegrationProvider(provider)) documentPath = KnownPageLinks.integration(provider);
     }
+    const renderPage = () => {
+        if (documentPath === pathname) return next();
+        const destination = request.nextUrl.clone();
+        destination.pathname = documentPath;
+        return NextResponse.rewrite(destination, { request: { headers: requestHeaders } });
+    };
     // RSC redirects and action outcomes belong to Next's protocol and their own DAL checks.
     // An HTTP redirect here would replace flight data without updating the client's route.
     if (request.headers.has('rsc') || request.headers.has('next-action')
-        || request.headers.get('accept')?.includes('text/x-component')) return finish(next());
+        || request.headers.get('accept')?.includes('text/x-component')) return finish(renderPage());
     if (publicDocument) {
         const preferred = preferredSiteMediaType(request.headers.get('accept'));
-        if (pathname === KnownPages.Landing) {
-            if (preferred === 'text/markdown') {
-                return finish(new NextResponse(request.method === 'HEAD' ? null : landingMarkdown, {
+        const landing = documentPath === KnownPages.Landing;
+        const collection = collectionFor(documentPath);
+        if (landing || collection) {
+            if (preferred === 'text/html') {
+                // Next owns Vary on HTML. Revalidate before reusing this representation.
+                const response = renderPage();
+                response.headers.set('Cache-Control', 'no-cache');
+                return finish(response);
+            }
+            const page = collection && (await collection.load()).find(entry => entry.path === documentPath);
+            if (landing || page) {
+                const head = request.method === 'HEAD';
+                if (!preferred) {
+                    return finish(new NextResponse(head ? null : 'Available content types are text/html and text/markdown.\n', {
+                        status: 406,
+                        headers: { ...negotiatedHeaders, 'Content-Type': 'text/plain; charset=utf-8' }
+                    }));
+                }
+                return finish(new NextResponse(head ? null : page ? renderMarkdown(page) : landingMarkdown, {
                     headers: { ...negotiatedHeaders, 'Content-Type': markdownContentType }
                 }));
             }
-            if (!preferred) {
-                return finish(new NextResponse(request.method === 'HEAD' ? null : 'Available content types are text/html and text/markdown.\n', {
-                    status: 406,
-                    headers: { ...negotiatedHeaders, 'Content-Type': 'text/plain; charset=utf-8' }
-                }));
-            }
-            // Next owns Vary on HTML, so shared caches must revalidate before reusing this representation.
-            const response = next();
-            response.headers.set('Cache-Control', 'no-cache');
-            return finish(response);
-        } else if (preferred === 'text/markdown') {
+        }
+        if (preferred === 'text/markdown') {
             // The late rewrite applies only if Next cannot find a page or asset for the request.
             requestHeaders.set(markdownNotFoundHeader, '1');
         }
     }
     if (!appPage || integrationReturns.has(pathname) || (pathname !== KnownPages.AppSignIn && publicAppPaths.some(path => pathname === path || pathname.startsWith(`${path}/`))))
-        return finish(next());
+        return finish(renderPage());
     if (pathname.endsWith('/screenshot')) return finish(next());
+    // Keep database clients and account checks out of the public request startup path.
+    const { appPageAccess } = await import('./src/lib/app/pageAccess');
     const access = await appPageAccess(request);
     if (access && 'redirect' in access) return finish(NextResponse.redirect(new URL(access.redirect, request.url)));
     if (access && 'status' in access)

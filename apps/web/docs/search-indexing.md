@@ -49,10 +49,30 @@ in-memory sandbox and `/mcp`, the canonical MCP server discovery page. `/guides/
 client setup. The footer links the portal, MCP page and the GitHub organization. `/llms.txt` is a
 plain-text Markdown document with task and connection guidance, links to OpenAPI, the AI Catalog,
 the MCP Server Card and both OAuth metadata documents, and pointers to the maintained protocol
-references. The sitemap omits this machine-readable file. The developer portal's sandbox quickstart
+references. It links to the compatibility manifest and the complete guide at `/llms-full.txt`.
+The sitemap omits both text files. The developer portal's sandbox quickstart
 uses the local sign-in and token screens and checks access by listing the new project over REST and MCP.
 
 App pages, notification preferences and verification/session bridges declare `noindex`. Keep them
 crawlable in `robots.txt` so search engines can read that directive; authentication protects app
 data. `e2e/seo.api.spec.ts` checks generated HTML, the sitemap and these crawl directives. See
 [search indexing](../../../docs/development.md#search-indexing) for checks and Search Console context.
+
+## Markdown page content
+
+The homepage, feature pages, browser extension, integrations, comparisons, guides, developer
+portal, REST reference and MCP page support `GET` and `HEAD` with `Accept: text/markdown`.
+Keep the homepage in `src/lib/siteMarkdown.ts` and the other documents in `src/lib/markdown/`.
+Each document has a canonical link and public editorial content. The Markdown response
+uses `Vary: Accept` and `Cache-Control: no-store`. HTML stays prerendered and revalidates
+before reuse. A request excluding both formats gets 406 on a supported page.
+
+The same collection loaders build `/llms-full.txt` at compile time. It includes the short
+instructions, the homepage and the individual documents. The comparison index links every pair
+and the seven-product matrix includes the shared facts once. Keep integration qualifications,
+dated comparison sources and public-only feature filters in the renderers. Reuse the guide
+snippets and public OpenAPI operations. Never include request data or user feedback.
+
+When adding a page in these sections, add its Markdown representation alongside the page.
+`e2e/site-markdown.api.spec.ts` checks the sitemap against the negotiated pages and the full
+guide. `e2e/developer-discovery.api.spec.ts` checks the discovery links and manifest.

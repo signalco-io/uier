@@ -174,7 +174,9 @@ hand-wired 2025 path with the entry's default fallback: it answers every request
 - `serverCard.ts` is discovery without a connection: the Server Card at `/api/mcp/server-card` (the
   extension's reserved location) and the AI Catalog that `next.config.ts` rewrites from
   `/.well-known/ai-catalog.json`. Public and unauthenticated: never put anything there that is not
-  already public. It also names the server (`mcpServerInfo`) and publishes the webhook signing key.
+  already public. Directories that probe `/.well-known/mcp.json` get an additional JSON manifest
+  via `/api/mcp/manifest`. It shares the remote and description with the Server Card, points to
+  the two text guides and grants no access. The same module names the server (`mcpServerInfo`) and publishes the webhook signing key.
 - `public/.well-known/mcp-registry-auth` serves the dedicated Ed25519 public key for
   [registry publishing](../../../docs/mcp.md#registry-publishing). Keep the signing key outside
   the repository and deployment. The API discovery test checks the public response format.

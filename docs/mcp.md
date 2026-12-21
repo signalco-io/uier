@@ -253,6 +253,7 @@ deleted.
 | `/api/oauth/revoke` | `POST` | Token revocation ([RFC 7009](https://datatracker.ietf.org/doc/html/rfc7009)) |
 | `/api/mcp/server-card` | `GET` | The [Server Card](#server-card): what the endpoint is, without a connection |
 | `/.well-known/mcp-registry-auth` | `GET` | Public key for registry publishing |
+| `/.well-known/mcp.json` | `GET` | Compatibility manifest linking the remote, Server Card and agent guides |
 | `/.well-known/ai-catalog.json` | `GET` | An AI Catalog with one entry, the Server Card |
 
 uier is its own authorization server, for this endpoint only. The issuer is the app origin
@@ -488,6 +489,12 @@ remote: the endpoint's address, the protocol revisions it speaks and, under
 [server signature](#events-webhooks-streams-and-polling) on event webhooks. A client checks the card
 against the live connection. The endpoint asks for sign-in when the client calls a tool or accesses
 another protected method.
+
+For directories that check [the Sitecube discovery path](https://sitecube.com/guides/mcp-json-well-known),
+`GET /.well-known/mcp.json` also advertises the same Streamable HTTP endpoint, its POST method,
+the Server Card, `/llms.txt` and `/llms-full.txt`. This public compatibility document follows the
+same caching and cross-origin policy as the card. Use the card for protocol revisions and the
+protected resource metadata for OAuth.
 
 ## Tools
 

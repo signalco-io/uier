@@ -125,7 +125,8 @@ const nextConfig: NextConfig = {
             { source: '/.well-known/oauth-protected-resource/api/mcp', destination: '/api/oauth/metadata/protected-resource' },
             { source: '/.well-known/oauth-authorization-server', destination: '/api/oauth/metadata/authorization-server' },
             // Discovery of the MCP server (src/lib/mcp/serverCard.ts): the catalog points to /api/mcp/server-card.
-            { source: '/.well-known/ai-catalog.json', destination: '/api/mcp/catalog' }
+            { source: '/.well-known/ai-catalog.json', destination: '/api/mcp/catalog' },
+            { source: '/.well-known/mcp.json', destination: '/api/mcp/manifest' }
         ];
         // `next dev`: the install snippet's /toolbar.js is the toolbar's watch build (`pnpm dev`),
         // never the ignored copy an earlier `pnpm build` left in public/. Its dev loader fetches
