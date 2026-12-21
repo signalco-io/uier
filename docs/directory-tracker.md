@@ -1,6 +1,6 @@
 # Directory tracker
 
-Full review on 2026-12-18. Selected listings checked on 2026-12-20. Times are local to Zagreb.
+Full review on 2026-12-18. Selected listings checked on 2026-12-21. Times are local to Zagreb.
 Dates in review are reminders or estimates.
 Use the site links below to investigate a listing. A directory home page means we have no confirmed public listing URL yet.
 
@@ -32,8 +32,9 @@ Keep the most recent result and next action together. Date any updates since the
 
 On 2026-12-18 we confirmed Ignlab Launch, MCP Servers Atlas and MCP Server Hub in public catalogs.
 We also verified an existing mcptry import. Atlas declined the separate submission and shows a public listing with unverified ownership.
-The tracker now covers 77 sites. Of these, 18 are public, 3 are prelaunch, 25 are in review,
-16 are on hold, 1 was skipped and 14 are disqualified.
+On 2026-12-21 we confirmed TeaserTrack, Awesome MCP Servers, mcptools.si and HyzenPro in public catalogs.
+The tracker now covers 83 sites. Of these, 22 are public, 5 are prelaunch, 20 are in review,
+16 are on hold, 1 was skipped and 19 are disqualified.
 
 ## Prelaunch
 
@@ -41,7 +42,9 @@ These pages are visible before the launch event. The current dates can move.
 
 | Site | Launch | Evidence | Listing | Maker |
 | --- | --- | --- | --- | --- |
-| [QA3](https://www.qa3.io/testing-tools/uier) | 2026-12-30 01:00 | Scheduled for midnight UTC. The public card shows the correct summary, categories and website. | Check search, the logo and any gallery when the scheduled label clears. | No separate maker link on the scheduled page. Check at launch. |
+| [LaunchNests](https://www.launchnests.com/products/uier-b29958) | 2026-12-28 01:00 | Approved. The public preview confirmed the schedule on 2026-12-21. The free listing needs no badge. | Verified the website, repository, padded logo and Gredice review. Check homepage placement and voting at launch. | The preview credits Aleksandar Toplek. Verified the public profile, headline, bio, website and GitHub. |
+| [QA3](https://www.qa3.io/testing-tools/uier) | 2026-12-30 01:00 | On 2026-12-21 the public card still showed the scheduled date, correct summary, categories and website. Public search had no match. | Check search, the logo and any gallery when the scheduled label clears. | No separate maker link on the scheduled page. Check at launch. |
+| [TinyLaunch](https://www.tinylaunch.com/launch/42873-uier) | 2027-01-25 09:00 | Approved on 2026-12-21 for the first available free slot at midnight Pacific time. The public preview links to uier.io and the repository. | Verified the padded logo, Gredice review and video embed. Check homepage placement and playback on launch day. | Saved and reopened the maker profile. The public byline reads “by Aleksandar”. |
 | [Uneed](https://www.uneed.best/tool/uier) | 2027-09-11 | The free queue assigned this date. The countdown page links to uier.io. The preview has the video and cover. | Booking and product URL reconfirmed. Add Gredice after the cover when uploads work. Check playback and retention at launch. | Verified the [uier_io maker profile](https://www.uneed.best/profile/uier_io), bio, website and GitHub link signed out. |
 | [DevHunt](https://devhunt.org/tool/uier) | 2031-12-09 | The public page shows the demo, cover and padded logo. The free queue still projects December 9, 2031. | 10,662 tools ahead on December 18, up from 10,657. Check weekly for changes. No boost confirmed. | Added headline, bio, website, GitHub and YouTube. Verified signed out. |
 
@@ -51,7 +54,11 @@ Includes existing stores and registry imports. A pending metadata change does no
 
 | Site | Next check | Evidence | Listing | Maker |
 | --- | --- | --- | --- | --- |
-| [Product Hunt](https://www.producthunt.com/products/uier) | 2026-12-27 | Verified the public launch while signed out on 2026-12-20. The padded logo, first comment and demo are public. | Check the end of the video, questions and referrals. | The [Team page](https://www.producthunt.com/products/uier/makers) now credits Aleksandar Toplek. Verified the headline, bio, website, repository and video. |
+| [Product Hunt](https://www.producthunt.com/products/uier) | 2026-12-27 | On 2026-12-21 the demo played to the end. The only comment was the maker's introduction. | Check for new questions and recheck the enlarged Gredice image before replacing artwork. | The [Team page](https://www.producthunt.com/products/uier/makers) credits Aleksandar Toplek. Verified the headline, bio, website, repository and video. |
+| [TeaserTrack](https://teasertrack.cc/tool/uier) | Weekly | Verified the free AGPL-3.0 listing, padded logo, video and Gredice cover on 2026-12-21. | Checked the website, source, docs, demo and pricing links. Recheck playback after edits. | The public byline credits [Aleksandar Toplek](https://teasertrack.cc/makers/maker_e9aa8e). Verified the bio, maker note and links to uier.io and the listing. |
+| [Awesome MCP Servers](https://mcpservers.org/servers/uier-io-mcp) | Weekly | On 2026-12-21 the directory search led to the hosted server with the correct install command. | Verified the endpoint, setup page and [guide](https://uier.io/guides/mcp). Recheck after releases. | The listing links to uier.io. No separate publisher credit or product icon was visible. |
+| [mcptools.si](https://mcptools.si/mcp/uier/) | Weekly | The [submission issue](https://github.com/steitiyeh/mcptools-mcp/issues/118) closed on 2026-12-19. Verified the public developer tools entry on 2026-12-21. | The listing links to the repository and official registry. Check the registry version and endpoint after releases. | Verified the maintainer declaration in the issue and the public signalco-io/uier credit. |
+| [HyzenPro](https://hyzenpro.com/ai-tools-directory/mcp-servers/uier/) | Weekly | On 2026-12-21 the page was public with noindex. Editorial review is pending. | Verified the logo, free pricing, six listed tools and Claude Code setup. Flag changes to capabilities, pricing or limits for the agreed update. Monitor indexing. | Verified the repository link. Check for separate maker credit after editorial review. |
 | [Testing Tools Guide](https://www.testingtoolsguide.net/tools/uier/) | Weekly | The dashboard confirms publication. The website, source, guides, Gredice review and video are present. | Checked publisher, integrations, media and links. Recheck after edits. | Added the website, bio and YouTube channel. Verified on reload. Check the public byline if shown. |
 | [Ignlab Launch](https://launch.ignlab.net/t/uier) | 2026-12-25 | Published with the padded pin, full Gredice image and a nofollow UGC link. The [alternatives page](https://launch.ignlab.net/t/uier/alternatives) points back to the product. | Verified the 2400 × 1500 screenshot and website. Check again after media changes. | No separate maker byline was visible. Recheck if the layout changes. |
 | [MCP Servers Atlas](https://mcpserversatlas.com/mcp-server/uier-mcp) | 2026-12-25 | The catalog and signed-out page show the logo, repository and correct endpoint. Atlas marks ownership unverified. | The separate submission was declined. Keep the public record and check the endpoint after releases. Avoid duplicate submissions. | Source organization matches. Review ownership separately. |
@@ -91,8 +98,10 @@ The launch dashboard showed 13 of 13 complete on 2026-12-18 for the December 19 
 On 2026-12-20 we verified the [public post](https://www.producthunt.com/products/uier), maker credit,
 first comment, website and repository links. The demo played in the first gallery slot, followed by three images.
 
-- [ ] Check playback through the final fix in the public gallery.
-- [ ] Review questions and measure referral traffic separately from search rankings.
+- [x] On 2026-12-21 the public video played through the final fix at 0:33.
+- [x] Reviewed the [forum](https://www.producthunt.com/p/uier) and launch comments on 2026-12-21. No questions needed a reply.
+- [ ] Recheck the enlarged Gredice image. Product Hunt served a soft 512 × 320 version on 2026-12-21.
+- [x] Checked referrals on 2026-12-21. The website link includes `utm_source=producthunt`. The visit count is unknown because [acquisition tracking is disabled](search-discovery.md#analytics-status).
 
 ## In review
 
@@ -105,20 +114,15 @@ first comment, website and repository links. The demo played in the first galler
 | [AlternativeTo](https://alternativeto.net/) | 2026-12-21 | The normal queue still shows one pending submission. The signed-out URL returns 404. | Check uier by signalco after approval. Verify the padded logo, Gredice, board, video and comparison links. | Updated name, role, bio and GitHub. Only name and role were visible signed out. Recheck after approval. |
 | [TOOOLS.design](https://www.toools.design/) | 2026-12-21 | Manual curation can take several weeks. | Find a direct entry and check its website, thumbnail and logo. | Check credits if listed. |
 | [Smashing Magazine](https://www.smashingmagazine.com/) | 2026-12-21 | Editorial suggestion acknowledged. | Look for the checklist in articles and newsletters. Record the destination. | Check credit if published. |
-| [TeaserTrack](https://teasertrack.cc/) | 2026-12-21 | The dashboard shows one submission in review. The review estimate is 72 hours. | Saved the video, API platform, pricing and demo links. Reopened and verified them with the existing license and free status. Check publication. | Saved the display name, bio, website and maker note. Verified on reload. Check the public byline at launch. |
 | [Awesome Testing Tools](https://github.com/ZoranPandovski/awesome-testing-tools/pull/281) | 2026-12-22 | The accessibility testing pull request is open. | Check the maintainer decision and directory after merge. | Verified the affiliation disclosure in the pull request. |
-| [mcptools.si](https://github.com/steitiyeh/mcptools-mcp/issues/118) | 2026-12-22 | The submission issue remains open with the correct endpoint. | Check the maintainer decision and resulting catalog entry. | Verified the maintainer declaration in the issue. |
 | [designtools.fyi](https://designtools.fyi/) | 2026-12-22 | Submitted under collaboration with the padded logo. No exact match in tool search. | Verify the public tool page, categories, logo and website. | Check affiliation on approval. |
 | [OpenListing by AltFTool](https://www.altftool.com/project-listing/directory) | 2026-12-22 | Submitted for review under developer tools. No matching project in OpenListing search. | Find the entry and check website and source links. | Check source credit on approval. |
 | [OpenSourceChoice](https://opensourcechoice.com/) | 2026-12-22 | The project and two alternatives are under review. The approved catalog returned zero projects for uier. | Verify the project, license, BugHerd and Marker.io comparisons. | Check maintainer attribution. |
 | [mcp.tc](https://mcp.tc/) | 2026-12-22 | Automated checks passed. The reserved page still returned 404. | Verify the public endpoint after approval. | Check publisher credit after approval. |
 | [FindMCP](https://findmcp.app/) | 2026-12-22 | The hosted endpoint was accepted for review. Search returned two unrelated servers. | Verify the developer tools entry, endpoint and setup instructions. | Check provider attribution. |
-| [HyzenPro](https://www.hyzenpro.com/) | 2026-12-22 | Submitted for editorial review. The optional badge was declined. No matching tool in public search. | Verify the logo and setup. Compare features, pricing and limits each pass. Flag changes for the agreed update. | Check product attribution on approval. |
 | [Dodo Payments Index](https://index.dodopayments.com/) | 2026-12-22 | The dashboard shows Pending under collaboration and QA. The public index found no match. | Verify the license, repository and homepage. | No profile editor in the dashboard. Verify attribution when the product becomes public. |
 | [AI Testing Tools](https://www.testingtools.ai/) | 2026-12-23 | The dashboard still shows the original review. The padded logo and Gredice screenshot remain attached. | Added the demo. Verified the saved YouTube embed after reload. Check public playback and the screenshot after approval. | Added the maker name and verified it on reload. Check attribution at publication. |
 | [Tiny Tools Directory](https://tinytools.directory/) | 2026-12-25 | Manual approval is pending for the web design and productivity entry. | Check the website and web design category. | Check for maker credit on approval. |
-| [LaunchNests](https://www.launchnests.com/) | 2026-12-28 01:00 | The original free booking is still pending. The public page returned 404. | Saved and reopened the problem, architecture and review workflow. Verify the website, images and homepage placement after approval. | Added the headline, bio, site and GitHub. Verified the public profile signed out. |
-| [Awesome MCP Servers](https://mcpservers.org/) | 2026-12-31 | The original estimate was two weeks. The directory search returned no exact match. | Match the exact repository, remote endpoint and icon. | Check source attribution. |
 | [llms.txt Directory](https://directory.llmstxt.cloud/) | 2027-01-18 | The developer tools waitlist estimated one to three months. Directory search returned no results. | Check the listing and llms.txt through 2027-03-18. | Verify domain attribution. |
 | [Launching Next](https://www.launchingnext.com/) | 2027-04-18 | The free queue estimate was four months. | Find the direct page and verify its links, thumbnail and logo. | Check maker attribution at publication. |
 | [Open Source Alternative .to](https://opensourcealternative.to/) | 2027-06-17 | The original estimate was at least six months. The project page still displays the review banner. | Check the review banner, comparison card, logo and site link. | Check for maintainer credit. |
@@ -175,3 +179,8 @@ No follow-up.
 | [Indie Tools](https://www.indietools.work/) | The free route requires a backlink. |
 | [DevPages](https://devpages.io/) | A badge or payment is required. |
 | [Launch MCP](https://launchmcp.co/) | Completion requires upvoting three other servers. No launch confirmed. |
+| [NxGn Tools](https://www.nxgntools.com/how-it-works) | On 2026-12-21 the submission form required an upvote for another launch before entering product details. No vote or submission. |
+| [PostYourStartup](https://postyourstartup.com/pricing) | The free listing requires a website badge. Checked 2026-12-21. |
+| [LaunchNest](https://launchnest.io/) | The free listing requires a website badge. This directory is separate from LaunchNests. Checked 2026-12-21. |
+| [Techbasedirectory](https://techbasedirectory.com/submit-product) | Listing requires a one-time $10 fee. Checked 2026-12-21. |
+| [BacklinkLog](https://backlinklog.com/) | The basic listing costs $20 per year. Checked 2026-12-21. |
