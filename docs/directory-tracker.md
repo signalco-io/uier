@@ -2,7 +2,7 @@
 
 Reviewed all 83 records on 2026-12-21. Times are local to Zagreb.
 Review dates are reminders. Queue estimates can change. The next weekly check is due on 2026-12-28.
-Use the site links below to investigate a listing. A directory home page means we have no confirmed public listing URL yet.
+Use the site links below to investigate a listing. When a directory has no individual listing URL, use the lookup in its evidence column.
 
 [Resources](#listing-resources) · [Prelaunch](#prelaunch) · [Public](#public) · [In review](#in-review) · [On hold](#on-hold) · [Skipped](#skipped) · [Disqualified](#disqualified)
 
@@ -34,8 +34,8 @@ Keep the most recent result and next action together. Date changes to the eviden
 On 2026-12-18 we confirmed Ignlab Launch, MCP Servers Atlas and MCP Server Hub in public catalogs.
 We also verified an existing mcptry import. Atlas declined the separate submission and shows a public listing with unverified ownership.
 On 2026-12-21 we confirmed TeaserTrack, Awesome MCP Servers, mcptools.si and HyzenPro in public catalogs.
-Of 83 sites, 22 are public, 5 are prelaunch, 20 are in review,
-16 are on hold, 1 was skipped and 19 are disqualified.
+Of 83 sites, 23 are public, 5 are prelaunch, 20 are in review,
+15 are on hold, 1 was skipped and 19 are disqualified.
 
 ## Prelaunch
 
@@ -77,6 +77,7 @@ Includes existing stores and registry imports. A pending metadata change does no
 | [freeMCP](https://freemcp.net/mcp-servers/uier/) | 2026-12-25 | The public record includes the repository, website and Streamable HTTP endpoint. The page carries noindex. | Rechecked the imported configuration against the registry. | Verified the repository owner and namespace. |
 | [MCP Server Hub](https://mcpserver.dev/s/uier_vplg6an) | 2026-12-25 | The public listing and recent additions show uier under developer tools. The padded logo and description match. | The README panel is empty. The official page link leads to [setup](https://uier.io/mcp). Recheck after changes. | The record points to uier.io. No separate maker byline was visible. |
 | [mcptry](https://mcptry.com/servers/io.uier/uier) | 2026-12-25 | The registry import is publicly accessible with version 1.0.0, website, repository and hosted endpoint. | Recheck setup details after the next registry update. | Verified the io.uier namespace and source. No claim needed. |
+| [MCPub](https://mcpub.dev/#endpoints) | 2026-12-25 | On December 21 the public archive returned one result for `uier`. The exact lookup matched `https://uier.io/api/mcp` and the submitted description. | The separate `search_live` filter had no match. Check it again without resubmitting. | Verified the uier.io domain and [discovery file](https://uier.io/.well-known/mcp.json). No separate maker or media fields. |
 
 ### Product Hunt launch checklist
 
@@ -148,7 +149,6 @@ Review the condition before starting either task.
 | [Linear directory](integration-publication.md) | On eligibility change | The publication record says the formal company requirement remains unmet. | Verify provider requirements and the integration record before applying. | Confirm company eligibility. |
 | [llmstxt.site](https://llmstxt.site/) | 2026-12-25 | The form loaded on December 21. Recovery from the earlier quota error is unconfirmed. No receipt. | Search before retrying once the form recovers. | Check domain credit if accepted. |
 | [llmstxt.cc](https://llmstxt.cc/) | 2026-12-25 | The submission page timed out again on December 21. | Recheck availability and free terms before submitting. | Check domain credit if accepted. |
-| [MCPub](https://mcpub.dev/) | 2026-12-25 | The [discovery file](https://uier.io/.well-known/mcp.json) now lists the correct POST endpoint. On December 21 the archive and live search had no match. | The technical requirement is met. Check for an existing record by endpoint before a free retry. | Verify the uier.io domain if listed. |
 | [Web Tools Weekly](https://webtoolsweekly.com/) | 2027-01-04 | On December 21 the [submission notice](https://webtoolsweekly.com/submit/) said social submissions were closed until the new year. | Check for a free submission form when the channel reopens. | Verify credit if selected. |
 | [MCP Find](https://mcpfind.com/) | On reopening | The submission route returned 404 and the site was a placeholder. No working submission form confirmed. | Reassess if a public catalog and free form open. | Check publisher fields if available. |
 | [Remote MCP List](https://remotemcplist.com/) | 2026-12-25 | The domain still failed to resolve on December 21. No catalog or submission form verified. | Recheck availability and eligibility before submitting. | Check provider credit if available. |
