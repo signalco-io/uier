@@ -3,7 +3,28 @@ import { mkdtemp, mkdir, readFile, readdir, rm, stat, symlink, writeFile } from 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { packagePrebuilt } from './package_prebuilt.mjs';
+import { packagePrebuilt, varyHomepagePrerenders } from './package_prebuilt.mjs';
+
+test('homepage prerenders retain Flight and Accept without changing other cache entries', async t => {
+    const root = await mkdtemp(join(tmpdir(), 'uier-vary-'));
+    t.after(() => rm(root, { recursive: true, force: true }));
+    const configPath = route => join(root, '.vercel/output/functions', route + '.prerender-config.json');
+    const read = async route => JSON.parse(await readFile(configPath(route), 'utf8'));
+    const vary = 'rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch';
+    const config = { expiration: 3600, initialHeaders: { vary, link: '</llms.txt>; rel="describedby"' } };
+    await mkdir(join(configPath('api/markdown/landing'), '..'), { recursive: true });
+    for (const route of ['index', 'index.rsc', 'api/markdown/landing', 'llms.txt'])
+        await writeFile(configPath(route), JSON.stringify(config));
+    await varyHomepagePrerenders(root);
+    await varyHomepagePrerenders(root);
+    for (const route of ['index', 'api/markdown/landing'])
+        assert.deepEqual(await read(route), { ...config, initialHeaders: { ...config.initialHeaders, vary: vary + ', Accept' } });
+    for (const route of ['index.rsc', 'llms.txt']) assert.deepEqual(await read(route), config);
+
+    await writeFile(configPath('api/markdown/landing'), JSON.stringify({ initialHeaders: { Vary: 'RSC, accept' } }));
+    await varyHomepagePrerenders(root);
+    assert.deepEqual((await read('api/markdown/landing')).initialHeaders, { Vary: 'RSC, accept' });
+});
 
 test('function dependencies and internal links survive without the build checkout', async () => {
     const root = await mkdtemp(join(tmpdir(), 'uier-prebuilt-'));

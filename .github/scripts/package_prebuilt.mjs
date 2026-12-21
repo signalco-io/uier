@@ -82,5 +82,25 @@ export async function packagePrebuilt(directory) {
     console.info(`Packaged ${copied.size} dependency paths inside the prebuilt output.`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href)
+// Vercel's Next.js adapter replaces Vary in initialHeaders with the Flight fields,
+// even on the static Markdown route. Both destinations share the public URL /.
+export async function varyHomepagePrerenders(directory) {
+    const root = await realpath(resolve(directory));
+    for (const route of ['index', 'api/markdown/landing']) {
+        const path = resolve(root, '.vercel/output/functions', route + '.prerender-config.json');
+        if (await realpath(path) !== path) throw new Error('Unexpected homepage prerender link.');
+        const config = JSON.parse(await readFile(path, 'utf8'));
+        const headers = config.initialHeaders;
+        const key = Object.keys(headers).find(name => name.toLowerCase() === 'vary');
+        if (!key || typeof headers[key] !== 'string') throw new Error('Missing Vary on prerender ' + route);
+        const fields = headers[key].split(',').map(field => field.trim().toLowerCase());
+        if (fields.includes('accept')) continue;
+        headers[key] += ', Accept';
+        await writeFile(path, JSON.stringify(config));
+    }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
     await packagePrebuilt(process.cwd());
+    await varyHomepagePrerenders(process.cwd());
+}
