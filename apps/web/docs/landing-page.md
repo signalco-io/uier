@@ -117,9 +117,11 @@ Preserve the provider qualification details when #300's evidence changes.
 
 The home page serves a Markdown representation for requests that prefer `text/markdown`. Ordinary
 browser navigation still serves prerendered HTML. Keep the summary and links in
-`src/lib/siteMarkdown.ts` in sync with the visible page. The Markdown response sends `Vary: Accept`
-and `Cache-Control: no-store`. The HTML response tells shared caches to revalidate before reuse
-because Next.js sets its own router-specific `Vary` fields. Both responses advertise `/llms.txt`.
+`src/lib/siteMarkdown.ts` in sync with the visible page. On uier.io the CDN serves the prerendered
+homepage directly for ordinary HTML requests. A bare `Accept: text/markdown` rewrites to a separate
+prerender at `/api/markdown/landing`. Both advertise `/llms.txt` and require downstream revalidation.
+Markdown varies by `Accept`. Next.js owns the router-specific `Vary` fields on HTML. More complex
+preferences still use the full proxy parser, including quality weights and explicit rejections.
 The [full guide](search-indexing.md#markdown-page-content) incorporates this same Markdown homepage.
 
 `e2e/landing.spec.ts` asserts the title, the `h1`, the "Get started" links, the sections, the

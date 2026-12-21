@@ -40,6 +40,11 @@ used. Case variants get deny/`frame-ancestors 'none'`.
 
 Public pages deliberately retain static rendering and `script-src 'unsafe-inline'`: their generated
 Next bootstrap and theme scripts vary by build. We do not apply request nonces to cached HTML.
+On the canonical host, `next.config.ts` supplies the public policy, frame protection, Permissions-Policy
+and COOP to the [homepage and discovery paths](search-indexing.md#markdown-page-content) that
+can bypass the proxy. The prebuilt deployment has no runtime storage settings. Keep the public
+Blob origin in that policy aligned with the screenshot account when changing storage.
+All other hosts still run the proxy's origin checks, including the isolated HTML proof host.
 Keep providers in the marketing/app layouts so a root `headers()` call does not turn the public site
 dynamic. Vercel Web Analytics collection is disabled by the owner (3 November 2026); `ClientProvider` does
 not inject its SDK. The existing analytics CSP sources remain available for a future explicit setup. Vercel toolbar/frame/Pusher hosts apply only to

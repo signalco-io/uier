@@ -6,6 +6,73 @@ const acceptMarkdown = { Accept: 'text/markdown' };
 const acceptHtml = { Accept: 'text/html' };
 const missingPage = '/no-such-agent-guide';
 const vary = (value: string | undefined) => value?.toLowerCase().split(',').map(field => field.trim());
+const publicHost = { host: 'uier.io' };
+const browserAccept = 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8';
+
+test('only the public host skips proxy for discovery and unambiguous homepage requests', async ({ request }) => {
+    // The local proxy builds its CSP from the HTTP request origin. Only the static policy
+    // includes the production WebSocket origin. Check the compiled routes over HTTP.
+    const usesStaticPolicy = async (path: string, host: string, Accept = '*/*') => {
+        const response = await request.get(path, { headers: { host, Accept }, maxRedirects: 0 });
+        const policy = response.headers()['content-security-policy'];
+        expect(policy, path).toContain("frame-ancestors 'none'");
+        return policy!.includes('wss://uier.io');
+    };
+    for (const path of ['/', '/robots.txt', '/sitemap.xml', '/sitemap-0.xml', '/llms.txt', '/llms-full.txt',
+        '/manifest.webmanifest', '/.well-known/mcp.json', '/.well-known/ai-catalog.json', '/.well-known/security.txt',
+        '/.well-known/mcp-registry-auth', '/.well-known/oauth-authorization-server',
+        '/.well-known/oauth-protected-resource/api/mcp', '/.well-known/agent-card.json']) {
+        expect(await usesStaticPolicy(path, 'uier.io'), path).toBe(true);
+        expect(await usesStaticPolicy(path, 'proof.example'), path).toBe(false);
+    }
+    for (const accept of ['*/*', 'text/html', browserAccept, 'text/markdown'])
+        expect(await usesStaticPolicy('/?utm_source=example', 'uier.io', accept), accept).toBe(true);
+    for (const accept of ['application/json', 'text/html;q=0, */*', 'text/markdown;q=0', 'text/html,text/markdown;charset=utf-8'])
+        expect(await usesStaticPolicy('/', 'uier.io', accept), accept).toBe(false);
+    for (const path of ['/app', '/api/mcp', '/guides', '/llms.txt/other', '/robotsXtxt',
+        '/.well-known/mcp.json/extra', '/.well-known/unknown', '/sitemap-private.xml'])
+        expect(await usesStaticPolicy(path, 'uier.io'), path).toBe(false);
+});
+
+test('the public CDN routes keep HTML, Markdown, Flight and errors separate', async ({ request }) => {
+    for (const [Accept, status, type] of [
+        [browserAccept, 200, 'text/html'], ['text/markdown', 200, 'text/markdown'],
+        ['*/*', 200, 'text/html'], ['text/markdown;q=0, */*', 200, 'text/html'],
+        ['text/html;q=0, text/*', 200, 'text/markdown'], ['image/png', 406, 'text/plain'],
+        ['text/markdown', 200, 'text/markdown'], ['text/html', 200, 'text/html']
+    ] as const) {
+        const response = await request.get('/', { headers: { ...publicHost, Accept } });
+        const headers = response.headers();
+        expect(response.status(), Accept).toBe(status);
+        expect(headers['content-type'], Accept).toContain(type);
+        expect(headers['content-security-policy']).toContain("frame-ancestors 'none'");
+        expect(headers['cross-origin-opener-policy']).toBe('same-origin');
+        expect(headers['permissions-policy']).toContain('display-capture=(self)');
+        expect(headers.link).toContain('</llms.txt>; rel="describedby"');
+        if (type === 'text/html') {
+            expect(await response.text()).toContain('hero-comment-anchor');
+            expect(vary(headers.vary)).toContain('rsc');
+            expect(headers['cache-control']).toBe('no-cache');
+        } else {
+            expect(vary(headers.vary)).toContain('accept');
+            if (type === 'text/markdown') expect(await response.text()).toMatch(/^# uier\n/);
+            expect(headers['cache-control']).toBe(Accept === 'text/markdown' ? 'no-cache' : 'no-store');
+        }
+    }
+    const head = await request.head('/', { headers: { ...publicHost, ...acceptMarkdown } });
+    expect(head.headers()['content-type']).toContain('text/markdown');
+    expect(await head.text()).toBe('');
+    // Use the canonical Flight URL. Following Next's redirect would drop the test's Host override.
+    const flight = await request.get('/?_rsc', { headers: { ...publicHost, ...acceptMarkdown, RSC: '1' }, maxRedirects: 0 });
+    expect(flight.status()).toBe(200);
+    expect(flight.headers()['content-type']).toContain('text/x-component');
+    for (const path of ['/robots.txt', '/sitemap.xml', '/sitemap-0.xml', '/llms.txt', '/llms-full.txt',
+        '/.well-known/mcp.json', '/.well-known/security.txt']) {
+        const response = await request.get(path, { headers: publicHost });
+        expect(response.status(), path).toBe(200);
+        expect(response.headers()['content-security-policy'], path).toContain("frame-ancestors 'none'");
+    }
+});
 
 test('the homepage serves Markdown and HTML at the same address', async ({ request }) => {
     const markdown = await request.get('/', { headers: acceptMarkdown });
