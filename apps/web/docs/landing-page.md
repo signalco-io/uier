@@ -120,6 +120,7 @@ browser navigation still serves prerendered HTML. Keep the summary and links in
 `src/lib/siteMarkdown.ts` in sync with the visible page. The Markdown response sends `Vary: Accept`
 and `Cache-Control: no-store`. The HTML response tells shared caches to revalidate before reuse
 because Next.js sets its own router-specific `Vary` fields. Both responses advertise `/llms.txt`.
+The [full guide](search-indexing.md#markdown-page-content) incorporates this same Markdown homepage.
 
 `e2e/landing.spec.ts` asserts the title, the `h1`, the "Get started" links, the sections, the
 pricing copy, the FAQ keyboard behaviour and the footer line through the brand constants; update

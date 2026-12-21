@@ -15,6 +15,10 @@ Session identity, recent-sign-in/email-proof checks and browser account menus wa
 before checking expiry or migration deadlines. A prefetched shell must not freeze those clock-based
 authorization decisions. Public integration guides use literal routes and unknown paths receive the framework’s 404.
 Proxy normalizes encoded catalog names to the matching static guide while preserving its page headers.
+Proxy imports cookie validation on the protected app path and loads the database-backed preflight
+only when it needs an app access decision. Keep those imports lazy so public requests avoid
+initializing account and storage services. Public [Markdown documents](search-indexing.md#markdown-page-content)
+use the same response security policy as the page. Only public document requests can select them.
 An unmatched public page can return a Markdown error with HTTP 404. Proxy validates the request's
 `Accept` preference before enabling the Next fallback rewrite. Real pages and assets resolve first.
 The Markdown fallback does not handle application, API or private proof routes.

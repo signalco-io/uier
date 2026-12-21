@@ -18,7 +18,7 @@ test('llms.txt explains when and how to use uier and links to reachable discover
         .map(match => new URL(match[1]!)).filter(url => url.origin === brand.url);
     expect(ownLinks.map(url => url.pathname)).toEqual(expect.arrayContaining([
         '/developers', '/developers/api', '/api/v1/openapi.json', '/mcp', '/guides/mcp',
-        '/.well-known/ai-catalog.json', '/api/mcp/server-card', '/.well-known/oauth-protected-resource/api/mcp',
+        '/llms-full.txt', '/.well-known/mcp.json', '/.well-known/ai-catalog.json', '/api/mcp/server-card', '/.well-known/oauth-protected-resource/api/mcp',
         '/.well-known/oauth-authorization-server'
     ]));
     expect(body).toContain('`components.securitySchemes.bearerAuth.x-uier-scopes`');
@@ -55,4 +55,26 @@ test('developer entry points advertise the existing sandbox, permissions and dep
     expect(mcp).toContain('href="/.well-known/ai-catalog.json"');
     expect(mcp).toContain('href="/api/mcp/server-card"');
     expect(mcp).toContain('href="/.well-known/oauth-protected-resource/api/mcp"');
+});
+
+test('the compatibility manifest advertises the same public endpoint as the Server Card', async ({ request, baseURL }) => {
+    const path = '/.well-known/mcp.json';
+    const response = await request.get(path);
+    expect(response.status()).toBe(200);
+    expect(response.headers()).toMatchObject({
+        'content-type': 'application/json',
+        'access-control-allow-origin': '*',
+        'cache-control': 'public, max-age=3600',
+        'x-content-type-options': 'nosniff'
+    });
+    const card = await (await request.get('/api/mcp/server-card')).json();
+    expect(await response.json()).toEqual({
+        schema_version: '2026-01', name: card.title, description: card.description, homepage: baseURL + '/',
+        llms_txt: baseURL + '/llms.txt', llms_full_txt: baseURL + '/llms-full.txt',
+        server_card: baseURL + '/api/mcp/server-card',
+        endpoints: [{ name: 'mcp', method: 'POST', url: card.remotes[0].url, transport: 'streamable-http',
+            description: expect.stringContaining('Authenticate') }]
+    });
+    expect((await request.get(path, { headers: { 'If-None-Match': response.headers().etag! } })).status()).toBe(304);
+    expect((await request.fetch(path, { method: 'OPTIONS' })).status()).toBe(204);
 });

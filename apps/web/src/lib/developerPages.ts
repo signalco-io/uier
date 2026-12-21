@@ -2,6 +2,9 @@ import { KnownPages } from '@/src/knownPages';
 
 export const openApiPath = '/api/v1/openapi.json';
 export const mcpEndpoint = '/api/mcp';
+export const mcpManifestPath = '/.well-known/mcp.json';
+export const instructionsPath = '/llms.txt';
+export const fullInstructionsPath = '/llms-full.txt';
 export const aiCatalogPath = '/.well-known/ai-catalog.json';
 export const mcpServerCardPath = `${mcpEndpoint}/server-card`;
 export const mcpProtectedResourcePath = `/.well-known/oauth-protected-resource${mcpEndpoint}`;
