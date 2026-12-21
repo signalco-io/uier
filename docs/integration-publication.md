@@ -24,8 +24,8 @@ when they are done. The installation and review receipts below describe the earl
 
 ## Provider status
 
-Summary reconciled on 12 November 2026 against the dated records below; no provider console or
-hosted acceptance was repeated during that reconciliation. Registrations/distribution were verified
+The 12 November 2026 reconciliation used the dated records below. The 21 December update
+covers only Notion's public listing and creator page. Registrations and distribution were verified
 on 29 October, Notion's submission on 30 October, Azure DevOps registration/deployment on 31 October,
 and optional Notion/Slack reply permissions on 2 November. Newer provider decisions must be recorded
 before changing an availability or approval claim.
@@ -34,7 +34,7 @@ before changing an availability or approval claim.
 | --- | --- | --- |
 | GitHub | Public [uier for GitHub](https://github.com/apps/uier-for-github), owned by signalco-io. Start setup from a uier project's Settings. | Draft listing created. Not submitted. Direct Marketplace installation onboarding, listing fields, webhook, security checklist and Marketplace Developer Agreement remain gates. |
 | Linear | Public OAuth application in the dedicated uier workspace. | Directory submission on hold. The operator confirmed there is no registered company, so the published formal-company criterion is not met. Public OAuth installation remains available. |
-| Notion | Public uier connection, installable in any workspace. | Submitted for review on 30 October. Notion displayed the success confirmation. Awaiting provider review; no approval or published listing is claimed. |
+| Notion | Public uier connection, installable in any workspace. | Submitted on 30 October. Verified the [public connection](https://www.notion.com/connections/uier) and [creator profile](https://www.notion.com/marketplace/profiles/uier) on 21 December 2026. |
 | Azure DevOps | Multitenant Entra application registered and production credentials deployed on 31 October. Client authentication passed; hosted user consent, Settings, refresh and work-item delivery remain pending. See the [activation receipt](integration-activation.md#azure-devops-registration-31-october-2026). | Microsoft has no Azure DevOps directory review for OAuth apps. Publisher verification in Entra is optional and not recorded. Registration does not establish delegated delivery acceptance. |
 | Slack | Public unlisted distribution is enabled. | Not submitted. Slack requires at least 10 active installed workspaces throughout review. The 29 October dashboard reported zero; the controlled installation is not evidence of ten active customer workspaces. |
 
@@ -69,8 +69,14 @@ After profile creation, the saved draft was reopened and submitted. Notion displ
 for review**, with the message **After review, your public connection will be listed on the
 connections gallery.** The underlying form also reported that the connection already has a
 listing submission. The visible confirmation, rather than an attempted click, is the submission
-receipt. Track the result from the connection listings dashboard; approval and publication remain
-separate provider decisions.
+receipt.
+
+On 21 December 2026 the public Design listing credited **uier** and linked to the
+[setup guide](https://uier.io/integrations/notion), [app](https://uier.io/app), website and
+[privacy policy](https://uier.io/legal/privacy-policy). The creator profile linked back to the
+connection. The date of the moderation decision is unknown.
+The description covers default one-way delivery. The listed comment permissions alone do
+not verify optional reply import, edits or deletions.
 
 ## Public materials
 
