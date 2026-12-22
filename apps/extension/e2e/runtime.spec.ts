@@ -277,24 +277,25 @@ test('an admin creates a project for an unlisted site in the popup and its revie
     // popup's next look at uier fails too: the form is still there, and so is the attempt.
     await client.click();
     await name.fill('Created in the popup');
-    const releaseAnswer = await worker.evaluateHandle(() => {
+    const outage = await worker.evaluateHandle(() => {
         let release!: () => void;
         const held = new Promise<void>(resolve => { release = resolve; });
         const real = globalThis.fetch;
-        // The create's answer first, then the one discovery after it; any other request passes
-        let stage: 'answer' | 'discovery' | 'done' = 'answer';
+        // Other open popups can also discover projects. Keep discovery offline until this
+        // popup has handled its interrupted response, regardless of which request arrives first.
+        let interrupted = false;
         globalThis.fetch = async (input, init) => {
             if (!String(input).includes('/api/extension/projects')) return real(input, init);
-            if (stage === 'answer' && init?.method === 'POST') {
-                stage = 'discovery';
+            if (!interrupted && init?.method === 'POST') {
+                interrupted = true;
                 const committed = await real(input, init);
                 await held;
                 return new Response(new ReadableStream({ start(controller) { controller.error(new TypeError('network error')); } }), { status: committed.status, headers: committed.headers });
             }
-            if (stage === 'discovery' && init?.method !== 'POST') { stage = 'done'; throw new TypeError('Failed to fetch'); }
+            if (interrupted && init?.method === 'GET') throw new TypeError('Failed to fetch');
             return real(input, init);
         };
-        return release;
+        return { release, restore() { release(); globalThis.fetch = real; } };
     });
     try {
         await submit.click();
@@ -304,14 +305,16 @@ test('an admin creates a project for an unlisted site in the popup and its revie
         await expect(client).toBeDisabled();
         await expect(submit).toBeDisabled();
         await expect(actionPopup.getByRole('button', { name: 'Sign out', exact: true })).toBeDisabled();
+        await outage.evaluate(mock => mock.release());
+        await expect(actionPopup.getByRole('alert')).toHaveText('The answer from uier was interrupted. Try again.', { timeout: 30_000 });
+        await expect(form).toHaveAttribute('aria-busy', 'false');
+        await expect(name).toHaveValue('Created in the popup');
+        await expect(client).toHaveAttribute('aria-pressed', 'true');
+        await expect(submit).toBeEnabled();
     } finally {
-        await releaseAnswer.evaluate(release => release());
+        await outage.evaluate(mock => mock.restore());
+        await outage.dispose();
     }
-    await expect(actionPopup.getByRole('alert')).toHaveText('The answer from uier was interrupted. Try again.', { timeout: 30_000 });
-    await expect(form).toHaveAttribute('aria-busy', 'false');
-    await expect(name).toHaveValue('Created in the popup');
-    await expect(client).toHaveAttribute('aria-pressed', 'true');
-    await expect(submit).toBeEnabled();
     await expect(reviewed.locator('#uier-toolbar')).toHaveCount(0);
     const kept = (await attempts()).filter(attempt => attempt !== refused[0]);
     expect(kept).toHaveLength(1);
