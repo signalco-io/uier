@@ -1,7 +1,7 @@
 import { Button } from '@uier/ui-primitives/Button';
 import { InlineLink, NumberedList, PageHeader, PageSection, Panel, Tile } from '@/src/components/marketing/ContentPage';
 import { ContextSpecimen } from '@/src/components/marketing/LandingSpecimens';
-import { KnownPages } from '@/src/knownPages';
+import { KnownPageLinks, KnownPages } from '@/src/knownPages';
 import { publicPageMetadata } from '@/src/lib/metadata';
 import { useCases } from '@/src/lib/useCases';
 
@@ -60,7 +60,10 @@ export default function BugReportingPage() {
                 </Tile>
             </Panel>
             <p className="text-sm leading-relaxed text-muted-foreground">
-                Capture depends on the browser, operating system, HTTPS and the reviewed site’s permissions policy. <InlineLink href={KnownPages.Screenshots}>Screenshots and context</InlineLink> describes the current limits. There is no automatic session replay, console-log capture or network-traffic recording.
+                Capture depends on the browser, operating system, HTTPS and the reviewed site’s permissions policy. <InlineLink href={KnownPages.Screenshots}>Screenshots and context</InlineLink> describes the current limits.
+            </p>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+                There is no automatic session replay, console-log capture or network-traffic recording. If you need to see what happened before the reviewer started recording, <InlineLink href={KnownPageLinks.comparison('marker-io')}>compare bug reports in uier and Marker.io</InlineLink>.
             </p>
         </PageSection>
 

@@ -38,8 +38,8 @@ export default function ClientFeedbackPage() {
                 </figcaption>
             </figure>
             <p className="text-sm leading-relaxed text-muted-foreground">
-                The developer can ask which date the new hours start, assign the change and reply with the deployed fix. A separate problem with the map gets its own thread.
-                <InlineLink href={KnownPages.PinnedComments}> Pinned comments</InlineLink> explains how a pin follows the page and what happens when its element disappears.
+                Ask Mia when the new hours start. Once she confirms the date, <InlineLink href={KnownPages.WebsiteCopyReview}>preview the new wording on the page</InlineLink> before publishing it.
+                A separate problem with the map gets its own thread. <InlineLink href={KnownPages.PinnedComments}>Pinned comments</InlineLink> explains how a pin follows the page and what happens when its element disappears.
             </p>
         </PageSection>
 

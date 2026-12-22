@@ -2,7 +2,7 @@ import { brand } from '@uier/brand';
 import { Button } from '@uier/ui-primitives/Button';
 import { InlineLink, NumberedList, PageHeader, PageSection, Panel, Tile } from '@/src/components/marketing/ContentPage';
 import { RewriteSpecimen } from '@/src/components/marketing/AiSpecimens';
-import { KnownPages } from '@/src/knownPages';
+import { KnownPageLinks, KnownPages } from '@/src/knownPages';
 import { publicPageMetadata } from '@/src/lib/metadata';
 import { useCases } from '@/src/lib/useCases';
 
@@ -34,6 +34,9 @@ export default function WebsiteCopyReviewPage() {
                 <Tile title="When the text still matches"><p>Expand Exact values and copy the proposed wording. Update the source in your CMS or repository. If the same sentence appears twice, confirm which instance the reviewer meant.</p></Tile>
                 <Tile title="When someone already edited the page"><p>If the saved text no longer matches, the toolbar can leave the page unchanged. Compare the saved original with the current wording and agree on a new edit before replacing it.</p></Tile>
             </Panel>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+                Changing a button’s label and padding together? <InlineLink href={KnownPageLinks.comparison('ruttl')}>Compare visual edits in uier and ruttl</InlineLink> to see what the developer receives.
+            </p>
         </PageSection>
         <PageSection id="check" title="Read the published sentence again" lead="Reload the page and check the actual heading, paragraph or button at the original width.">
             <p>For a separate preview, follow the <InlineLink href={KnownPages.StagingFeedback}>staging feedback workflow</InlineLink>. Check each language your team changed.</p>
