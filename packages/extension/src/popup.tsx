@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useOptimistic, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@uier/ui-primitives/Button';
 import { cx } from '@uier/ui-primitives/cx';
 import { Input } from '@uier/ui-primitives/Input';
@@ -99,14 +99,14 @@ function Choice({ id, selected, onSelected, disabled, children }: { id: string; 
  * client's site never lands in another workspace by default.
  */
 function NewProject({ origin, workspaces, busy, creating, notice, onCreate }: {
-    origin: string; workspaces: Workspace[]; busy: boolean; creating: boolean; notice: ReactNode; onCreate: (name: string, workspaceId: string) => void;
+    origin: string; workspaces: Workspace[]; busy: boolean; creating: boolean; notice: ReactNode; onCreate: (name: string, workspaceId: string) => Promise<void>;
 }) {
     const [name, setName] = useState(() => new URL(origin).hostname.replace(/^www\./, '').slice(0, maxProjectName));
     const [chosen, setChosen] = useState('');
     const only = workspaces.length === 1 ? workspaces[0] : undefined;
     const workspace = only ?? workspaces.find(item => item.id === chosen);
-    return <form className="flex flex-col gap-3" aria-labelledby="new-project-heading"
-        onSubmit={event => { event.preventDefault(); if (workspace && name.trim() && !busy) onCreate(name.trim(), workspace.id); }}>
+    return <form className="flex flex-col gap-3" aria-labelledby="new-project-heading" aria-busy={creating}
+        action={() => { if (workspace && name.trim() && !busy) return onCreate(name.trim(), workspace.id); }}>
         <p id="new-project-heading" className="m-0 text-sm font-medium">No project includes this address</p>
         <div className="flex flex-col gap-1.5">
             <label htmlFor="new-project-name" className={fieldLabel}>Project name</label>
@@ -140,7 +140,8 @@ function Popup() {
     const [state, setState] = useState<State>();
     const [selected, setSelected] = useState('');
     const [error, setError] = useState('');
-    const [busy, setBusy] = useState<Action>();
+    const [active, setActive] = useState<Action>();
+    const [busy, setPending] = useOptimistic(active);
     const [update, setUpdate] = useState<UpdateState>();
     const opening = useRef<Promise<void>>(undefined);
     const refresh = async () => {
@@ -159,7 +160,9 @@ function Popup() {
     // Separate from the review state: a failed update check never blocks the popup.
     useEffect(() => { void message<UpdateState>({ type: 'update' }).then(setUpdate, () => {}); }, []);
     const run = async (action: Action, operation: () => Promise<unknown>) => {
-        setBusy(action);
+        // React defers state updates in the form action. Lock the whole popup immediately, including sign-out.
+        if (action === 'create') setPending(action);
+        else setActive(action);
         // The frame's controls work before uier's first answer. An action waits for it, so answers never overlap.
         await opening.current;
         setError('');
@@ -168,7 +171,7 @@ function Popup() {
             // An answer lost on the way can leave a project behind: show it rather than offer to create it twice
             if (action === 'create') await refresh().catch(() => {});
         }
-        finally { setBusy(undefined); }
+        finally { setActive(undefined); }
     };
     const create = (name: string, workspaceId: string) => run('create', async () => {
         // The address this form showed: the worker creates nothing when the tab has moved on from it
@@ -359,7 +362,7 @@ function Popup() {
             {/* One status for both steps of opening, mounted throughout so a screen reader hears each change */}
             <p role="status" className={connecting ? 'col-start-1 row-start-1 m-0 flex items-center gap-2 self-start px-4 py-6 text-sm text-muted-foreground' : 'sr-only'}>
                 {connecting && <LoaderSpinner size={16} aria-hidden="true" className="animate-spin" />}
-                {connecting ? 'Connecting to uier.' : loading ? 'Loading projects.' : ''}
+                {connecting ? 'Connecting to uier.' : loading ? 'Loading projects.' : busy === 'create' ? 'Creating project and starting review.' : ''}
             </p>
         </div>
     </main>;

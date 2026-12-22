@@ -124,14 +124,28 @@ test('discovery in one popup leaves the attempt another popup still needs', asyn
     assert.deepEqual(current.attempts(), [{ attempt: sent.body.attempt }]);
 });
 
+// Wait for the worker to reach the API before switching accounts, regardless of how long storage took.
+function holdRequest(match) {
+    const sent = Promise.withResolvers();
+    const response = Promise.withResolvers();
+    return {
+        answer(request) {
+            if (!match(request)) return usual(request);
+            sent.resolve();
+            return response.promise;
+        },
+        sent: sent.promise,
+        arrive: response.resolve
+    };
+}
+
 test('a discovery answer of an earlier sign-in leaves the next sign-in\'s attempt alone', async () => {
     const current = await worker();
     // The first sign-in asks uier for the site's projects; the answer is on its way
-    let arrive;
-    const delayed = new Promise(resolve => { arrive = resolve; });
-    current.api.answer = request => request.path.startsWith('projects?') ? delayed : usual(request);
+    const held = holdRequest(request => request.path.startsWith('projects?'));
+    current.api.answer = held.answer;
     const discovery = current.send({ type: 'state' });
-    await new Promise(resolve => setTimeout(resolve, 20));
+    await held.sent;
     assert.deepEqual(current.requests.map(request => [request.path, request.token]), [[`projects?origin=${encodeURIComponent(site)}`, 'Bearer token-a']]);
 
     // Meanwhile the person signs in again, and that sign-in's create is committed by uier but its answer is lost
@@ -143,7 +157,7 @@ test('a discovery answer of an earlier sign-in leaves the next sign-in\'s attemp
     assert.deepEqual(current.attempts(), [{ attempt: lost.body.attempt }]);
 
     // Now the old answer arrives, listing that very project. It says nothing to the new sign-in's records
-    arrive(json({ projects: [project], workspaces: [], canSetUp: true }));
+    held.arrive(json({ projects: [project], workspaces: [], canSetUp: true }));
     assert.equal((await discovery).ok, true);
     assert.deepEqual(current.attempts(), [{ attempt: lost.body.attempt }]);
     current.api.answer = usual;
@@ -154,15 +168,14 @@ test('a discovery answer of an earlier sign-in leaves the next sign-in\'s attemp
 test('the same form after another sign-in is that account\'s own request, and the earlier one delivers nothing', async () => {
     const current = await worker();
     // The first account's create reaches uier; its answer is on its way
-    let arrive;
-    const delayed = new Promise(resolve => { arrive = resolve; });
-    current.api.answer = request => request.path === 'projects' && request.method === 'POST' ? delayed : usual(request);
+    const held = holdRequest(request => request.path === 'projects' && request.method === 'POST');
+    current.api.answer = held.answer;
     const earlier = current.send({ ...submission, tabId: 1 });
-    await new Promise(resolve => setTimeout(resolve, 20));
+    await held.sent;
     assert.deepEqual(current.creates().map(request => request.token), ['Bearer token-a']);
 
     // Another account signs in and sends the same form from the same tab: its own request, with its own credential
-    await signInAgain(current, request => request.path === 'projects' && request.method === 'POST' ? delayed : usual(request));
+    await signInAgain(current, held.answer);
     const theirs = { ...project, id: 'public-b', projectId: 'bbbbbbbbbbbb' };
     current.api.answer = request => request.path === 'projects' && request.method === 'POST' ? json(theirs, 201) : usual(request);
     assert.equal((await current.send({ ...submission, tabId: 1 })).value.project.projectId, theirs.projectId);
@@ -173,7 +186,7 @@ test('the same form after another sign-in is that account\'s own request, and th
     assert.deepEqual(reviews(), [['Bearer token-b', theirs.projectId]]);
 
     // The first account's answer arrives now. Nobody gets its project, and no review starts for it in this sign-in
-    arrive(json(project, 201));
+    held.arrive(json(project, 201));
     assert.deepEqual(await earlier, { ok: false, error: 'This sign-in has ended.' });
     assert.deepEqual(reviews(), [['Bearer token-b', theirs.projectId]]);
     assert.deepEqual(current.attempts(), [{ attempt: sent[1].body.attempt }]);

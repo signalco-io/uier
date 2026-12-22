@@ -277,7 +277,9 @@ test('an admin creates a project for an unlisted site in the popup and its revie
     // popup's next look at uier fails too: the form is still there, and so is the attempt.
     await client.click();
     await name.fill('Created in the popup');
-    await worker.evaluate(() => {
+    const releaseAnswer = await worker.evaluateHandle(() => {
+        let release!: () => void;
+        const held = new Promise<void>(resolve => { release = resolve; });
         const real = globalThis.fetch;
         // The create's answer first, then the one discovery after it; any other request passes
         let stage: 'answer' | 'discovery' | 'done' = 'answer';
@@ -286,15 +288,30 @@ test('an admin creates a project for an unlisted site in the popup and its revie
             if (stage === 'answer' && init?.method === 'POST') {
                 stage = 'discovery';
                 const committed = await real(input, init);
+                await held;
                 return new Response(new ReadableStream({ start(controller) { controller.error(new TypeError('network error')); } }), { status: committed.status, headers: committed.headers });
             }
             if (stage === 'discovery' && init?.method !== 'POST') { stage = 'done'; throw new TypeError('Failed to fetch'); }
             return real(input, init);
         };
+        return release;
     });
-    await submit.click();
+    try {
+        await submit.click();
+        await expect(form).toHaveAttribute('aria-busy', 'true');
+        await expect(actionPopup.getByRole('status')).toHaveText('Creating project and starting review.');
+        await expect(name).toBeDisabled();
+        await expect(client).toBeDisabled();
+        await expect(submit).toBeDisabled();
+        await expect(actionPopup.getByRole('button', { name: 'Sign out', exact: true })).toBeDisabled();
+    } finally {
+        await releaseAnswer.evaluate(release => release());
+    }
     await expect(actionPopup.getByRole('alert')).toHaveText('The answer from uier was interrupted. Try again.', { timeout: 30_000 });
-    await expect(form).toBeVisible();
+    await expect(form).toHaveAttribute('aria-busy', 'false');
+    await expect(name).toHaveValue('Created in the popup');
+    await expect(client).toHaveAttribute('aria-pressed', 'true');
+    await expect(submit).toBeEnabled();
     await expect(reviewed.locator('#uier-toolbar')).toHaveCount(0);
     const kept = (await attempts()).filter(attempt => attempt !== refused[0]);
     expect(kept).toHaveLength(1);
