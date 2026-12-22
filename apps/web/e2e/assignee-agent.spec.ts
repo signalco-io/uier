@@ -70,12 +70,13 @@ test('the assignee picks the agent working with them, edits its session, model a
     await link.fill('javascript:alert(1)');
     await save.click();
     await expect(details.getByRole('alert')).toHaveText('Use a supported desktop session link.');
+    await details.getByRole('textbox', { name: 'Model' }).fill('claude-opus-5-5');
+    await expect(link).toHaveAttribute('aria-invalid', 'true');
     await expect(link).toHaveAccessibleDescription('Use a supported desktop session link.');
     await expect(link).toHaveValue('javascript:alert(1)');
     await link.fill(sessionUrl);
     await expect(details.getByRole('alert')).toHaveCount(0);
     await expect(details.getByRole('link', { name: 'Open in T3 Code' })).toHaveAttribute('href', sessionUrl);
-    await details.getByRole('textbox', { name: 'Model' }).fill('claude-opus-5-5');
     await details.getByRole('textbox', { name: 'Reasoning level' }).fill('xhigh');
     await expectNoAxeViolations(page);
     await page.screenshot({ path: testInfo.outputPath('agent-details.png') });

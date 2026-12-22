@@ -144,8 +144,9 @@ function SingleAgentControl({ projectId, comment, assignee, agent, editable, add
         setEditing(false);
     }, undefined);
     const pending = changing || saving;
-    // Editing a field or reopening the dialog starts a new draft.
-    const error = !pending && failure?.details === details ? failure : undefined;
+    // Link validation follows that field. A failed save belongs to the whole submitted draft.
+    const stillApplies = failure?.invalidLink ? failure.details.sessionUrl === details.sessionUrl : failure?.details === details;
+    const error = !pending && stillApplies ? failure : undefined;
 
     if (!editable) {
         if (!agent) return null;
