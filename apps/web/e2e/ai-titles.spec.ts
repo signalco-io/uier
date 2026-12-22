@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { commentRowLink, commentRows, createProject, hydrated, openComment, setProjectAccess, signIn, uniqueEmail } from './support/app';
 import { verifiedReviewHeaders } from './support/reviewVerification';
 import { startReviewedSite } from './support/reviewedSite';
+import { checkRenameRetry } from './support/rename';
 
 // AI thread titles: a thread's row shows the title AI wrote from its first message (the Anthropic stub
 // gives one only for a `[stub:title:...]` marker), the open thread shows it above its details with the
@@ -16,6 +17,25 @@ const plain = 'Footer link is grey';
 // Whole row names: the first line holds the marker, so it contains the title's words too
 const titleRow = /^Comment #\d+ Pay button hidden under the footer(?: ?, unread)?$/;
 const firstLineRow = /^Comment #\d+ The pay button sits under the footer on my phone/;
+
+test('a failed thread rename keeps the draft for keyboard retry', async ({ page, request }) => {
+    await signIn(page, uniqueEmail('thread-retry'));
+    const project = await createProject(page, { urls: [site.origin()] });
+    await setProjectAccess(page, project, 'Anyone with the link');
+    const headers = await verifiedReviewHeaders(request, project, site.origin());
+    const response = await request.post(`/api/review/${project}/comments`, { headers, data: {
+        path: '/', text: plain, authorName: 'Reviewer', position: { type: 'page' }, kind: 'bug'
+    } });
+    expect(response.status()).toBe(201);
+    await page.goto(`/app/projects/${project}`);
+    const thread = await openComment(page, plain);
+    await hydrated(thread);
+    await thread.getByRole('button', { name: 'Add a title', exact: true }).click();
+    await checkRenameRetry(thread, 'Thread title', 'Contrast');
+    await expect(thread.getByRole('heading', { name: 'Contrast', exact: true })).toBeVisible();
+    await page.goto(`/app/projects/${project}`);
+    await expect(commentRowLink(page, /^Comment #\d+ Contrast/)).toBeVisible();
+});
 
 test('a row shows the title AI wrote for its thread, and the first line once titles are off', async ({ page, request }) => {
     await signIn(page, uniqueEmail('ai-titles'));

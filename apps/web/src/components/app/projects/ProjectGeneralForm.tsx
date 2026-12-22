@@ -1,7 +1,7 @@
 'use client';
 
 import { useAppI18n } from '@/src/lib/i18n/client';
-import { useActionState, useId } from 'react';
+import { useId } from 'react';
 import Link from 'next/link';
 import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSeparator } from '@/src/components/ui/field';
 import { Input } from '@/src/components/ui/input';
@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { KnownPages } from '../../../knownPages';
 import { Section } from '../PageHeader';
 import { SaveFooter, useSettingsDraft } from '../SettingsSave';
+import { nameFieldProps, useNameSave } from '../NameSave';
 import { projectSettingsTitles } from './projectSettingsSections';
 import { MAX_PROJECT_NAME_LENGTH } from '../../../lib/app/limits';
 import { ClientNameInput } from './ClientNameInput';
@@ -37,7 +38,7 @@ export function ProjectGeneralForm({ projectId, name, clientName, clients, links
 }) {
     const { t } = useAppI18n();
     const formId = useId();
-    const [state, formAction, pending] = useActionState(updateProjectGeneralAction, null);
+    const { state, formProps, pending, errorId, clear } = useNameSave(updateProjectGeneralAction);
     const { draft, dirty, update, discard } = useSettingsDraft({ name, clientName: clientName ?? '', links, aiTitles,
         rewriteMode: (rewriteInstructions?.mode ?? 'workspace') as ProjectSettingMode, rewriteInstructions: rewriteInstructions?.value ?? '' }, state);
     const aiTitleOptions = [
@@ -50,8 +51,9 @@ export function ProjectGeneralForm({ projectId, name, clientName, clients, links
             id="general"
             title={t(projectSettingsTitles.general)}
             stickyFooter
-            footer={<SaveFooter formId={formId} state={state} pending={pending} dirty={dirty} onDiscard={discard} />}>
-            <form id={formId} action={formAction} onResetCapture={keepValues}>
+            footer={<SaveFooter formId={formId} state={state} pending={pending} dirty={dirty} errorId={draft.name !== name ? errorId : undefined}
+                onDiscard={() => { clear(); discard(); }} />}>
+            <form id={formId} {...formProps} onResetCapture={keepValues}>
                 <input type="hidden" name="projectId" value={projectId} />
                 <input type="hidden" name="links" value={JSON.stringify(projectLinksPayload(draft.links))} />
                 <FieldGroup>
@@ -61,6 +63,7 @@ export function ProjectGeneralForm({ projectId, name, clientName, clients, links
                             id={`${formId}-name`}
                             name="name"
                             value={draft.name}
+                            {...nameFieldProps(pending, draft.name !== name ? errorId : undefined)}
                             onChange={(event) => update(current => ({ ...current, name: event.target.value }))}
                             required
                             maxLength={MAX_PROJECT_NAME_LENGTH}

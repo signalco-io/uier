@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoAxeViolations } from './accessibility';
 import { hydrated, signIn, uniqueEmail } from './support/app';
+import { checkRenameRetry } from './support/rename';
 import { signToken, verifyToken } from '../src/lib/app/tokens';
 import { PASSKEY_RECENT_SIGN_IN_SECONDS } from '../src/lib/app/passkeys';
 
@@ -84,6 +85,18 @@ test('a passkey added on Account signs in, and stops working once removed', { ta
     await page.getByRole('button', { name: 'Sign in with a passkey' }).click();
     await expect(page.getByRole('main').getByRole('alert')).toHaveText('uier doesn’t know this passkey. It may have been removed. Sign in with your email instead.');
     await expect(page).toHaveURL(`${base}/app/sign-in`);
+});
+
+test('a pending passkey rename cannot be dismissed and can be retried after failure', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Chromium virtual authenticator');
+    await virtualAuthenticator(page);
+    await signIn(page, uniqueEmail('passkey-retry'), { from: `${base}/app/sign-in` });
+    const section = await addPasskey(page);
+    await section.getByRole('button', { name: 'Rename Passkey' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Rename passkey' });
+    await checkRenameRetry(dialog, 'Passkey name', 'Office');
+    await expect(dialog).toBeHidden();
+    await expect(section.getByRole('listitem')).toContainText('Office');
 });
 
 test('passkeys can be renamed, and the email field offers them as autofill', async ({ page, browserName }) => {

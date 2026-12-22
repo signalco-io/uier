@@ -22,6 +22,9 @@ tab has already added a site, the first-site form asks the admin to reload.
   credential for frame discovery and publishing through the authorized API.
   For email, a member can upload an EML or create a file and rotate its test
   address when ingress is configured.
+- **Renaming a file or collection.** A pending save locks the name. A failed save keeps
+  the draft and links its input to the alert. **Try again** repeats the metadata save.
+  Upload, processing and deletion failures stay separate from the name field.
 - `ProofViewer({ projectId, assetId, initialVersionId?, initialThreadId? })`
   accepts the public ID and the route's `version` and `thread` query keys.
   A bare asset route reads the current published version. Permalinks carry the

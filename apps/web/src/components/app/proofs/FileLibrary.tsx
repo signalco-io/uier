@@ -8,6 +8,7 @@ import { Button, buttonVariants } from '@/src/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/src/components/ui/dialog';
 import { Field, FieldDescription, FieldLabel } from '@/src/components/ui/field';
 import { Input } from '@/src/components/ui/input';
+import { nameFieldProps } from '../NameSave';
 import { useAppI18n } from '@/src/lib/i18n/client';
 import {
     MAX_PROOF_UPLOAD_BYTES, proofUploadTypes, proofApiPath, proofCollectionPath, proofViewerPath,
@@ -167,33 +168,39 @@ export function FileLibrary(props: LibraryProps) {
 type EditorProps = LibraryProps & { api: string; refresh: () => void; onBusy: (value: boolean) => void; close: () => void };
 
 function useProofMutation(onBusy: (value: boolean) => void) {
+    const errorId = useId();
     const [progress, setProgress] = useState('');
-    const [error, setError] = useState('');
+    const [failure, setFailure] = useState<{ message: string; field?: 'name' }>();
     const active = useRef(false);
-    async function run(message: string, task: () => Promise<void>) {
+    async function run(message: string, task: () => Promise<void>, field?: 'name') {
         if (active.current) return;
         active.current = true;
-        setError('');
+        setFailure(undefined);
         setProgress(message);
         onBusy(true);
         try {
             await task();
         } catch (error) {
-            setError(error instanceof Error ? error.message : 'The request could not be completed.');
+            setFailure({ field, message: error instanceof Error ? error.message : 'The request could not be completed.' });
         } finally {
             active.current = false;
             setProgress('');
             onBusy(false);
         }
     }
-    return { progress, setProgress, error, setError, run };
+    return {
+        progress, setProgress, run,
+        error: failure?.message,
+        errorId: failure?.field === 'name' ? errorId : undefined,
+        setError: (message: string) => setFailure({ message })
+    };
 }
 
-function MutationStatus({ progress, error }: { progress?: string; error?: string }) {
+function MutationStatus({ progress, error, errorId }: { progress?: string; error?: string; errorId?: string }) {
     const { t } = useAppI18n();
     return <>
         {progress && <p role="status" className="m-0 text-sm text-muted-foreground">{t(progress)}</p>}
-        {error && <p role="alert" className="m-0 text-sm text-destructive">{t(error)}</p>}
+        {error && <p role="alert" id={errorId} className="m-0 text-sm text-destructive">{t(error)}</p>}
     </>;
 }
 
@@ -212,7 +219,7 @@ function CollectionEditor({ api, collection, guestSharing, reviewSettingsHref, r
             });
             refresh();
             close();
-        });
+        }, collection ? 'name' : undefined);
     };
     return <>
         <DialogHeader>
@@ -222,10 +229,13 @@ function CollectionEditor({ api, collection, guestSharing, reviewSettingsHref, r
         <form onSubmit={save} className="grid gap-3">
             <Field>
                 <FieldLabel htmlFor={`${id}-name`}>{t('Collection name')}</FieldLabel>
-                <Input id={`${id}-name`} name="name" defaultValue={collection?.name} maxLength={120} required />
+                <Input id={`${id}-name`} name="name" defaultValue={collection?.name} maxLength={120} required
+                    {...nameFieldProps(Boolean(mutation.progress), mutation.errorId)} />
             </Field>
             <PositionField id={id} position={collection?.position} />
-            <Button type="submit" disabled={Boolean(mutation.progress)} className="justify-self-start">{t(collection ? 'Save' : 'Create collection')}</Button>
+            <Button type="submit" disabled={Boolean(mutation.progress)} className="justify-self-start">
+                {mutation.errorId ? t('Try again') : t(collection ? 'Save' : 'Create collection')}
+            </Button>
         </form>
         {collection && <>
             <ProofShares api={api} scope={{ kind: 'collection', id: collection.id }} enabled={guestSharing} settingsHref={reviewSettingsHref} />
@@ -432,15 +442,18 @@ function AssetEditor({ api, projectId, asset: initialAsset, collections, formats
                     const updated = await proofWrite<{ asset: ProofAsset }>(route, 'PATCH', { name: name.trim(), collectionId: collectionId === 'none' ? null : collectionId, position: position(fields) });
                     setAsset(updated.asset);
                     refresh();
-                });
+                }, 'name');
             }}>
                 <Field>
                     <FieldLabel htmlFor={`${id}-rename`}>{t('File name')}</FieldLabel>
-                    <Input id={`${id}-rename`} value={name} onChange={event => setName(event.target.value)} required maxLength={120} />
+                    <Input id={`${id}-rename`} value={name} onChange={event => setName(event.target.value)} required maxLength={120}
+                        {...nameFieldProps(Boolean(mutation.progress), mutation.errorId)} />
                 </Field>
                 <CollectionField {...{ id, collectionId, collections, setCollectionId }} />
                 <PositionField id={id} position={asset.position} />
-                <Button type="submit" variant="outline" disabled={Boolean(mutation.progress)} className="justify-self-start">{t('Save')}</Button>
+                <Button type="submit" variant="outline" disabled={Boolean(mutation.progress)} className="justify-self-start">
+                    {mutation.errorId ? t('Try again') : t('Save')}
+                </Button>
             </form>
             {asset.currentVersionId && <ProofShares api={api} scope={{ kind: 'asset', id: asset.id }} enabled={guestSharing} settingsHref={reviewSettingsHref} />}
             <DialogFooter>

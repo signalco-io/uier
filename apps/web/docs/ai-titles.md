@@ -32,6 +32,10 @@ hash of the first message's text, model, time). Product behaviour is in
   stored `aiTitle` stays and shows again once it is cleared. It stays through edits of the first message and
   is removed with it. `threadTitle` picks what shows (`ai` says which), so every view below uses the member's
   title first, also while AI titles are off; `ProjectCommentView.titleByAi` puts the AI mark on only an AI title.
+  Enter or leaving the title field saves the draft. The field stays visible and read-only
+  during the request. A failure keeps the draft beside an alert linked to the field.
+  Moving focus to **Try again** or **Cancel** does not resubmit. Enter retries and Escape
+  cancels from the field.
 - **Showing it.** Only `currentAiTitle`/`visibleAiTitle` (through `threadTitle`) read it: a title whose source hash no longer matches
   the first message, or with titles off, is never shown. It reaches people only through views of threads
   they can see: `ProjectCommentView.title` (rows through `commentTitle`, the thread's `ThreadTitle`, search),
