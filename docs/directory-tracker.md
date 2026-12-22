@@ -1,6 +1,6 @@
 # Directory tracker
 
-Reviewed all 83 records on 2026-12-21. Times are local to Zagreb.
+Reviewed 83 records on 2026-12-21. Rechecked seven and added three on 2026-12-22. Times are local to Zagreb.
 Review dates are reminders. Queue estimates can change. The next weekly check is due on 2026-12-28.
 Use the site links below to investigate a listing. When a directory has no individual listing URL, use the lookup in its evidence column.
 
@@ -34,7 +34,7 @@ Keep the most recent result and next action together. Date changes to the eviden
 On 2026-12-18 we confirmed Ignlab Launch, MCP Servers Atlas and MCP Server Hub in public catalogs.
 We also verified an existing mcptry import. Atlas declined the separate submission and shows a public listing with unverified ownership.
 On 2026-12-21 we confirmed TeaserTrack, Awesome MCP Servers, mcptools.si and HyzenPro in public catalogs.
-Of 83 sites, 23 are public, 5 are prelaunch, 20 are in review,
+Of 86 sites, 23 are public, 5 are prelaunch, 23 are in review,
 15 are on hold, 1 was skipped and 19 are disqualified.
 
 ## Prelaunch
@@ -110,17 +110,20 @@ first comment, website and repository links. The demo played in the first galler
 
 | Site | Next check | Evidence | Listing | Maker |
 | --- | --- | --- | --- | --- |
-| [Awesome Testing Tools](https://github.com/ZoranPandovski/awesome-testing-tools/pull/281) | 2026-12-22 | The accessibility testing pull request remained open on December 21. | Check the maintainer decision and directory after merge. | Verified the affiliation disclosure in the pull request. |
-| [designtools.fyi](https://designtools.fyi/) | 2026-12-22 | Submitted under collaboration with the padded logo. No exact match in tool search. | Verify the public tool page, categories, logo and website. | Check affiliation on approval. |
-| [OpenListing by AltFTool](https://www.altftool.com/project-listing/directory) | 2026-12-22 | Submitted for review under developer tools. No matching project in OpenListing search. | Find the entry and check website and source links. | Check source credit on approval. |
-| [OpenSourceChoice](https://opensourcechoice.com/) | 2026-12-22 | The project and two alternatives are under review. The approved catalog returned zero projects for uier. | Verify the project, license, BugHerd and Marker.io comparisons. | Check maintainer attribution. |
-| [mcp.tc](https://mcp.tc/) | 2026-12-22 | Automated checks passed. The reserved page still returned 404. | Verify the public endpoint after approval. | Check publisher credit after approval. |
-| [FindMCP](https://findmcp.app/) | 2026-12-22 | The hosted endpoint was received for review. The domain failed to resolve on December 21. Publication is unknown. | Check availability first, then verify the developer tools entry and installation instructions. | Check provider attribution. |
-| [Dodo Payments Index](https://index.dodopayments.com/) | 2026-12-22 | Still pending on December 21. No matching tool in the public index. | Verify the license, repository and homepage. | No profile editor in the dashboard. Verify attribution when the product becomes public. |
 | [AI Testing Tools](https://www.testingtools.ai/) | 2026-12-23 | The December 18 review receipt is the last confirmation. Public search returned no matching tool on December 21. | Added the demo. Verified the saved YouTube embed after reload. Check public playback and the screenshot after approval. | Added the maker name and verified it on reload. Check attribution at publication. |
 | [Tiny Tools Directory](https://tinytools.directory/) | 2026-12-25 | Manual approval is pending for the web design and productivity entry. | Check the website and web design category. | Check for maker credit on approval. |
 | [MCP.directory](https://mcp.directory/) | 2026-12-27 | The 24-hour estimate passed. Server search found no match on December 21. No decision confirmed. | Search the server catalog and verify the hosted URL. | Check publisher credit. |
 | [AgentNDX](https://agentndx.ai/) | 2026-12-27 | The 48-hour estimate passed. No matching entry in the public index on December 21. | Search for the repository and verify the setup link and icon. | Check the source owner on approval. |
+| [Awesome Testing Tools](https://github.com/ZoranPandovski/awesome-testing-tools/pull/281) | 2026-12-28 | The accessibility testing pull request remained open on December 22. | Check the maintainer decision and directory after merge. | Verified the affiliation disclosure in the pull request. |
+| [designtools.fyi](https://designtools.fyi/) | 2026-12-28 | Submitted under collaboration with the padded logo. No exact match on December 22. | Verify the public tool page, categories, logo and website. | Check affiliation on approval. |
+| [OpenListing by AltFTool](https://www.altftool.com/project-listing/directory) | 2026-12-28 | Submitted for review under developer tools. No matching project on December 22. | Find the entry and check website and source links. | Check source credit on approval. |
+| [OpenSourceChoice](https://opensourcechoice.com/) | 2026-12-28 | The project and two alternatives are under review. The approved catalog returned zero projects for uier on December 22. | Verify the project, license, BugHerd and Marker.io comparisons. | Check maintainer attribution. |
+| [mcp.tc](https://mcp.tc/) | 2026-12-28 | Automated checks passed. The reserved page still returned 404 on December 22. | Verify the public endpoint after approval. | Check publisher credit after approval. |
+| [FindMCP](https://findmcp.app/) | 2026-12-28 | The hosted endpoint was received for review. The domain failed to resolve on December 22. Publication is unknown. | Check availability first, then verify the developer tools entry and installation instructions. | Check provider attribution. |
+| [Dodo Payments Index](https://index.dodopayments.com/) | 2026-12-28 | Still pending on December 22. No matching tool in the public index. | Verify the license, repository and homepage. | No profile editor in the dashboard. Verify attribution when the product becomes public. |
+| [Awesome Chrome](https://github.com/xyNNN/awesome-chrome/pull/364) | 2026-12-28 | Submitted December 22. The pull request is open. No uier entry in the public README. | After review, verify [Developer Tools](https://github.com/xyNNN/awesome-chrome#developer-tools) and the website, store and source links. | Maker affiliation disclosed in the proposal. No separate profile field. |
+| [Awesome Linear](https://github.com/dalys/awesome-linear/pull/26) | 2026-12-28 | Submitted December 22. The community list pull request is open. No public README entry. | Verify [Integrations](https://github.com/dalys/awesome-linear#integrations) and the [shared-thread workflow](https://uier.io/integrations/linear) after review. Linear’s own directory remains on hold. | Maker affiliation disclosed in the proposal. No separate profile field. |
+| [Software Testing Notes](https://softwaretestingnotes.com/submit-link/) | 2026-12-28 | Suggested the [bug report template](https://uier.io/guides/website-bug-report-template) on December 22. The latest public issue was [#241](https://softwaretestingnotes.substack.com/p/issue-241-software-testing-notes) on December 16. | Check [new issues](https://softwaretestingnotes.substack.com/archive) for a working link. The editor chooses what to include. | Disclosed affiliation. No maker profile editor. Verify any published credit. |
 | [FindOpenSources](https://findopensources.com/) | 2026-12-28 | Confirmed December 21. Automated checks passed and a draft awaits an editor. No public search result. | Verify the project page, repository and icon after publication. | Check the imported owner. |
 | [We Want Better](https://www.wewantbetter.com/compare/?kind=tool) | 2026-12-28 | The comparison selector still had no uier option on December 21. | Verify the comparison selector, website and icon. | Check attribution if offered. |
 | [AlternativeTo](https://alternativeto.net/) | 2026-12-28 | One submission in the normal queue on December 21. The earlier signed-out check returned 404. The Selenium tool is unrelated. | Check uier by signalco after approval. Verify the padded logo, Gredice, board, video and comparison links. | Updated name, role, bio and GitHub. Only name and role were visible signed out. Recheck after approval. |
