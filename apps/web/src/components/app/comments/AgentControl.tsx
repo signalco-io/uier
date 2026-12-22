@@ -2,7 +2,7 @@
 
 import { useAppI18n } from '@/src/lib/i18n/client';
 
-import { useId, useRef, useState, useTransition, type FormEvent } from 'react';
+import { useActionState, useId, useRef, useState, useTransition } from 'react';
 import { useAgentWorking } from '@uier/toolbar/agent-working';
 import { toast } from 'sonner';
 import { PlusIcon } from 'lucide-react';
@@ -104,17 +104,49 @@ function useAgentKeys(agents: AssigneeAgentView[]) {
 
 function SingleAgentControl({ projectId, comment, assignee, agent, editable, adding = false }: { projectId: string; comment: ProjectCommentView; assignee: ProjectAssignee; agent?: AssigneeAgentView; editable: boolean; adding?: boolean }) {
     const { t } = useAppI18n();
-    const [pending, start] = useTransition();
+    const [changing, start] = useTransition();
     const update = useCommentUpdate();
     const attempt = useRef<{ value: string; key: string } | null>(null);
     const [editing, setEditing] = useState(false);
     const [details, setDetails] = useState({ sessionId: '', sessionUrl: '', model: '', reasoning: '' });
-    const [error, setError] = useState<string>();
     const trigger = useRef<HTMLButtonElement>(null);
     const ids = useId();
 
     const working = useAgentWorking(agent?.workingUntil);
     const sessionLink = agentSessionLink(agent?.sessionUrl);
+
+    /** One key per intended change, reused when the same change is retried */
+    const save = async (next: AssigneeAgentInput | null) => {
+        const value = JSON.stringify(next);
+        if (attempt.current?.value !== value) attempt.current = { value, key: crypto.randomUUID() };
+        const previous = commentAssignees(comment);
+        const agents = assigneeAgents(assignee);
+        const nextAgents = agent ? agents.flatMap(item => item === agent ? next ? [{ ...agentView(next), id: agent.id }] : [] : [item])
+            : [...agents, ...(next ? [agentView(next)] : [])];
+        const people = previous.map(person => person.id === assignee.id ? { ...person, agents: nextAgents, agent: nextAgents[0] } : person);
+        const confirm = update({ id: comment.id, patch: { assignees: people, assignee: people[0] } });
+        const rollback = () => update({ id: comment.id, patch: { assignees: previous, assignee: previous[0] } });
+        try {
+            const result = await setCommentAgentAction(projectId, comment.id, next, attempt.current.key, agent?.id, adding);
+            if (!result?.ok) { rollback(); return result?.error ?? t("Could not change the agent. Try again."); }
+            // Shown until the saved thread arrives: without it the agent would disappear for a moment in between
+            confirm(result);
+            attempt.current = null;
+            return undefined;
+        } catch { rollback(); return t("Could not change the agent. Try again."); }
+    };
+    const [failure, saveDetails, saving] = useActionState(async () => {
+        if (!agent || !editable) return;
+        if (details.sessionUrl && !agentSessionLink(details.sessionUrl))
+            return { details, invalidLink: true, message: t("Use a supported desktop session link.") };
+        const failed = await save({ kind: agent.kind, ...details });
+        if (failed) return { details, invalidLink: false, message: failed };
+        setEditing(false);
+    }, undefined);
+    const pending = changing || saving;
+    // Link validation follows that field. A failed save belongs to the whole submitted draft.
+    const stillApplies = failure?.invalidLink ? failure.details.sessionUrl === details.sessionUrl : failure?.details === details;
+    const error = !pending && stillApplies ? failure : undefined;
 
     if (!editable) {
         if (!agent) return null;
@@ -137,26 +169,6 @@ function SingleAgentControl({ projectId, comment, assignee, agent, editable, add
         );
     }
 
-    /** One key per intended change, reused when the same change is retried */
-    const save = async (next: AssigneeAgentInput | null) => {
-        const value = JSON.stringify(next);
-        if (attempt.current?.value !== value) attempt.current = { value, key: crypto.randomUUID() };
-        const previous = commentAssignees(comment);
-        const agents = assigneeAgents(assignee);
-        const nextAgents = agent ? agents.flatMap(item => item === agent ? next ? [{ ...agentView(next), id: agent.id }] : [] : [item])
-            : [...agents, ...(next ? [agentView(next)] : [])];
-        const people = previous.map(person => person.id === assignee.id ? { ...person, agents: nextAgents, agent: nextAgents[0] } : person);
-        const confirm = update({ id: comment.id, patch: { assignees: people, assignee: people[0] } });
-        const rollback = () => update({ id: comment.id, patch: { assignees: previous, assignee: previous[0] } });
-        try {
-            const result = await setCommentAgentAction(projectId, comment.id, next, attempt.current.key, agent?.id, adding);
-            if (!result?.ok) { rollback(); return result?.error ?? t("Could not change the agent. Try again."); }
-            // Shown until the saved thread arrives: without it the agent would disappear for a moment in between
-            confirm(result);
-            attempt.current = null;
-            return undefined;
-        } catch { rollback(); return t("Could not change the agent. Try again."); }
-    };
     const choose = (kind: AgentKind) => start(async () => {
         if (kind === agent?.kind) return;
         const failed = await save({ kind });
@@ -168,20 +180,8 @@ function SingleAgentControl({ projectId, comment, assignee, agent, editable, add
     });
     const openDetails = () => {
         setDetails({ sessionUrl: agent?.sessionUrl ?? '', sessionId: agent?.sessionId ?? '', model: agent?.model ?? '', reasoning: agent?.reasoning ?? '' });
-        setError(undefined);
         setEditing(true);
     };
-    const saveDetails = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        if (!agent) return;
-        if (details.sessionUrl && !agentSessionLink(details.sessionUrl)) { setError(t("Use a supported desktop session link.")); return; }
-        start(async () => {
-            const failed = await save({ kind: agent.kind, sessionId: details.sessionId, sessionUrl: details.sessionUrl, model: details.model, reasoning: details.reasoning });
-            if (failed) { setError(failed); return; }
-            setEditing(false);
-        });
-    };
-
     return (
         <>
             {agent && <span aria-hidden="true" className="text-muted-foreground">{t("with")}</span>}
@@ -230,8 +230,9 @@ function SingleAgentControl({ projectId, comment, assignee, agent, editable, add
                 </DropdownMenuContent>
             </DropdownMenu>
             <Dialog open={editing} onOpenChange={open => { if (!pending) setEditing(open); }}>
-                <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md" finalFocus={() => trigger.current}>
-                    <form onSubmit={saveDetails} className="flex flex-col gap-6">
+                <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md" finalFocus={() => trigger.current} showCloseButton={!pending}>
+                    <span role="status" className="sr-only">{saving && t("Saving…")}</span>
+                    <form action={saveDetails} aria-busy={saving} className="flex flex-col gap-6">
                         <DialogHeader>
                             <DialogTitle>{t("{agent} details", { agent: agent?.label ?? t("Agent") })}</DialogTitle>
                             <DialogDescription>{t("Agents usually fill these in when they start. Change them only when they are missing or wrong.")}</DialogDescription>
@@ -239,30 +240,30 @@ function SingleAgentControl({ projectId, comment, assignee, agent, editable, add
                         <FieldGroup>
                             <Field>
                                 <FieldLabel htmlFor={`${ids}-session`}>{t("Session id")}</FieldLabel>
-                                <Input id={`${ids}-session`} value={details.sessionId} maxLength={MAX_AGENT_SESSION_LENGTH} autoComplete="off" spellCheck={false}
+                                <Input id={`${ids}-session`} value={details.sessionId} maxLength={MAX_AGENT_SESSION_LENGTH} autoComplete="off" spellCheck={false} readOnly={pending}
                                     className="font-mono" onChange={event => setDetails(current => ({ ...current, sessionId: event.target.value }))} />
                             </Field>
                             <Field>
                                 <FieldLabel htmlFor={`${ids}-session-url`}>{t("Session link")}</FieldLabel>
-                                <Input id={`${ids}-session-url`} value={details.sessionUrl} maxLength={MAX_AGENT_SESSION_URL_LENGTH} autoComplete="off" spellCheck={false}
-                                    aria-describedby={`${ids}-session-url-description`} className="font-mono"
+                                <Input id={`${ids}-session-url`} value={details.sessionUrl} maxLength={MAX_AGENT_SESSION_URL_LENGTH} autoComplete="off" spellCheck={false} readOnly={pending}
+                                    aria-invalid={error?.invalidLink} aria-describedby={error?.invalidLink ? `${ids}-error` : `${ids}-session-url-description`} className="font-mono"
                                     onChange={event => setDetails(current => ({ ...current, sessionUrl: event.target.value }))} />
                                 <FieldDescription id={`${ids}-session-url-description`}>{t("An existing T3 Code, Codex or Claude desktop session link, supplied by the agent.")}</FieldDescription>
                                 <AgentSessionLink sessionUrl={details.sessionUrl} />
                             </Field>
                             <Field>
                                 <FieldLabel htmlFor={`${ids}-model`}>{t("Model")}</FieldLabel>
-                                <Input id={`${ids}-model`} value={details.model} maxLength={MAX_AGENT_MODEL_LENGTH} autoComplete="off" spellCheck={false}
+                                <Input id={`${ids}-model`} value={details.model} maxLength={MAX_AGENT_MODEL_LENGTH} autoComplete="off" spellCheck={false} readOnly={pending}
                                     className="font-mono" onChange={event => setDetails(current => ({ ...current, model: event.target.value }))} />
                             </Field>
                             <Field>
                                 <FieldLabel htmlFor={`${ids}-reasoning`}>{t("Reasoning level")}</FieldLabel>
-                                <Input id={`${ids}-reasoning`} value={details.reasoning} maxLength={MAX_AGENT_REASONING_LENGTH} autoComplete="off" spellCheck={false}
+                                <Input id={`${ids}-reasoning`} value={details.reasoning} maxLength={MAX_AGENT_REASONING_LENGTH} autoComplete="off" spellCheck={false} readOnly={pending}
                                     aria-describedby={`${ids}-reasoning-description`} className="font-mono"
                                     onChange={event => setDetails(current => ({ ...current, reasoning: event.target.value }))} />
                                 <FieldDescription id={`${ids}-reasoning-description`}>{t("As the agent names it, for example high or xhigh.")}</FieldDescription>
                             </Field>
-                            {error && <FieldError>{error}</FieldError>}
+                            {error && <FieldError id={`${ids}-error`}>{error.message}</FieldError>}
                         </FieldGroup>
                         <DialogFooter>
                             <DialogClose render={<Button variant="outline" disabled={pending} />}>{t("Cancel")}</DialogClose>

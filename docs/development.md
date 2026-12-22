@@ -5,7 +5,9 @@ start with the [README](../README.md#run-locally).
 
 ## Prerequisites
 
-- **Node.js 26** - the version is in [`.nvmrc`](../.nvmrc) (`nvm use` / `fnm use`).
+- **Node.js 26.15.1 or later in 26.x**. Install the version in [`.nvmrc`](../.nvmrc) with `nvm install`.
+  Check `node --version` and restart servers after upgrading. Earlier 26.x releases are affected by
+  [CVE-2026-143945](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability).
 - **pnpm** - via Corepack, which picks up the exact version pinned in the root `packageManager` field.
   Node.js 25 and later no longer include Corepack, so install it once:
 

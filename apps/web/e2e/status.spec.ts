@@ -23,6 +23,7 @@ test('status API reports the same checks for monitors', async ({ request }) => {
     expect(response.status()).toBe(200);
     expect(response.headers()['cache-control']).toBe('no-store');
     const report = await response.json() as { state: string; checkedAt: string; services: { id: string; state: string }[] };
+    expect(Object.keys(report).sort()).toEqual(['checkedAt', 'services', 'state']);
     expect(report.state).toBe('operational');
     expect(Date.parse(report.checkedAt)).not.toBeNaN();
     expect(report.services.map(service => [service.id, service.state])).toEqual([['website', 'operational'], ['comments', 'operational']]);

@@ -65,16 +65,50 @@ test('the assignee picks the agent working with them, edits its session, model a
     await animationsFinished(details);
     await details.getByRole('textbox', { name: 'Session id' }).fill('session-42');
     const sessionUrl = 't3-thread://v2/local-env/thread-42';
-    await details.getByRole('textbox', { name: 'Session link' }).fill('javascript:alert(1)');
-    await details.getByRole('button', { name: 'Save', exact: true }).click();
-    await expect(details).toContainText('Use a supported desktop session link.');
-    await details.getByRole('textbox', { name: 'Session link' }).fill(sessionUrl);
-    await expect(details.getByRole('link', { name: 'Open in T3 Code' })).toHaveAttribute('href', sessionUrl);
+    const link = details.getByRole('textbox', { name: 'Session link' });
+    const save = details.getByRole('button', { name: 'Save', exact: true });
+    await link.fill('javascript:alert(1)');
+    await save.click();
+    await expect(details.getByRole('alert')).toHaveText('Use a supported desktop session link.');
     await details.getByRole('textbox', { name: 'Model' }).fill('claude-opus-5-5');
+    await expect(link).toHaveAttribute('aria-invalid', 'true');
+    await expect(link).toHaveAccessibleDescription('Use a supported desktop session link.');
+    await expect(link).toHaveValue('javascript:alert(1)');
+    await link.fill(sessionUrl);
+    await expect(details.getByRole('alert')).toHaveCount(0);
+    await expect(details.getByRole('link', { name: 'Open in T3 Code' })).toHaveAttribute('href', sessionUrl);
     await details.getByRole('textbox', { name: 'Reasoning level' }).fill('xhigh');
     await expectNoAxeViolations(page);
     await page.screenshot({ path: testInfo.outputPath('agent-details.png') });
-    await details.getByRole('button', { name: 'Save', exact: true }).click();
+    // Hold then interrupt this save. The dialog keeps the full draft for a keyboard retry.
+    let release = () => {};
+    const held = new Promise<void>(resolve => { release = resolve; });
+    let failSave = true;
+    await page.route(`**/app/projects/${project}*`, async route => {
+        const request = route.request();
+        if (failSave && request.headers()['next-action'] && request.postData()?.includes('session-42')) {
+            failSave = false;
+            await held;
+            return route.abort('failed');
+        }
+        return route.continue();
+    });
+    try {
+        await save.click();
+        await expect(details.getByRole('status')).toHaveText('Saving…');
+        await expect(save).toBeDisabled();
+        await expect(details.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+        await expect(link).not.toBeEditable();
+    } finally {
+        release();
+    }
+    await expect(details.getByRole('alert')).toHaveText('Could not change the agent. Try again.');
+    await expect(save).toBeEnabled();
+    await expect(details.getByRole('textbox', { name: 'Session id' })).toHaveValue('session-42');
+    await expect(link).toHaveValue(sessionUrl);
+    await expect(details.getByRole('textbox', { name: 'Model' })).toHaveValue('claude-opus-5-5');
+    await expect(details.getByRole('textbox', { name: 'Reasoning level' })).toHaveValue('xhigh');
+    await link.press('Enter');
     await expect(details).toBeHidden();
     // The model reads by name without repeating Claude (the id on hover), the level after a dot without the word
     await expect(agent.locator('[data-agent-model]')).toHaveText('Opus 5.5');

@@ -5,6 +5,8 @@ those checks measure, at request time. Do not add uptime percentages, history or
 not checked. A new service gets a real check there first. `e2e/status.spec.ts` covers both.
 The live readers wait for a request before using the existing 30-second snapshot; no build-time
 health result is cached in the shell. See [Cache Components](cache-components.md).
+The first `/api/status` request per instance logs `nodeVersion` for operators. The public report
+contains only the service states, their descriptions and the check time.
 
 ## Loading
 

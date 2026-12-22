@@ -178,6 +178,9 @@ On a site no project of the account includes, the popup offers admins a new proj
 tab's address (shown, not editable), a name that starts as the site's host, and the workspace it goes
 in. uier lists only workspaces the account administers, never its own feedback workspace; one needs
 no choice, several need one made before **Create project and start review** is available.
+The shared popup uses a React form action. While it waits for the worker, it announces progress
+and disables the form and account controls. If the request fails and the same form remains, it
+announces the error and keeps the project name and workspace for a retry with Enter or the button.
 
 - **Approval.** Sign-in asks for the `create-projects` capability. The consent page names it, the
   handoff binds it and the session record keeps it; a renewal neither adds nor drops it. A sign-in
@@ -232,7 +235,7 @@ credentials. Temporary and unpacked installations have no store and never offer 
 
 ## Local loading
 
-1. Run Node 26 and the pinned Corepack pnpm. Run pnpm install, then pnpm build.
+1. Use Node 26.15.1 or later in the 26.x line and the pinned Corepack pnpm. Run pnpm install, then pnpm build.
 2. For local API acceptance run pnpm -C apps/extension build:test. This separate artifact has a
    fixed development public key and only http://127.0.0.1:4004/* host access by default. Set the
    same `PORT` for `build:test` and `test:browser` to isolate concurrent local runs. Never upload it.

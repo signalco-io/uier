@@ -1,6 +1,6 @@
 # Cache Components
 
-`next.config.ts` enables Cache Components and Partial Prefetching on Next.js 16.4.
+`next.config.ts` enables Cache Components and Partial Prefetching on Next.js 16.5.
 See [Partial Prefetching](partial-prefetching.md) for the link audit and navigation contracts.
 There are no `instant = false` exceptions.
 The version-matched migration and API docs ship in `node_modules/next/dist/docs/`.
@@ -16,6 +16,14 @@ static header; neither tokens nor preferences enter a shared cache.
 
 App layouts and pages put their request reads beneath explicit Suspense boundaries. No private names,
 permissions, comments or form values are prerendered.
+
+On `/app/projects`, the reusable frame ends before the workspace lookup. The project list,
+client names and open counts depend on membership and visibility. Keep those reads request-scoped.
+`e2e/instant-nav.spec.ts` opens the same URL for the owner, a separate account and the owner again,
+without IndexedDB. It inspects the shared HTML while the server is paused, then reloads the same
+address after release to check the authorized list. The app CSP blocks Next's test-only inline
+bootstrap. The client navigation from My work is covered separately in
+`e2e/partial-prefetching.spec.ts`.
 
 The root layout preloads Geist Sans for visible text. Geist Mono uses the same bundled font and
 loads on first use, so a page such as an empty Comments tab has no Mono transfer competing with
