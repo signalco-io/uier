@@ -44,7 +44,10 @@ Hover, keyboard, touch and cut-off-value tooltips (`CutText`) keep their behavio
 one-colour product marks. `assigneeAgentViews` projects only display fields, never credential ids.
 `modelName`, `agentModelText`, `agentText` and `reasoningText` keep the app and toolbar's model names
 and labels aligned; unknown ids stay as reported in mono. The Session and model dialog and packets
-retain raw values. Add model families with cases in `agent-models.api.spec.ts`.
+retain raw values. The dialog uses a React form action with controlled fields. Saving announces
+progress and locks the fields. An invalid session link points to its error. A failed save keeps the
+draft open, and retrying an unchanged draft reuses its submission key. Add model families with
+cases in `agent-models.api.spec.ts`.
 Integration delivery strips agents from both singular and array packet fields; trackers get names only.
 Coverage: `assignee-agent{,.api}.spec.ts`, `multiple-assignees.spec.ts`, `agent-working.spec.ts`.
 
