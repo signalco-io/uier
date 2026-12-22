@@ -46,6 +46,7 @@ export async function SiteFooter() {
                         { label: 'REST API reference', href: KnownPages.DeveloperApi },
                         { label: 'uier MCP server', href: KnownPages.McpServer },
                         { label: 'MCP setup', href: KnownPages.McpGuide },
+                        { label: 'Private comment counts', href: KnownPages.PrivateCommentCountsGuide },
                         { label: 'Website review checklist', href: KnownPages.ReviewChecklist },
                         { label: 'Bug-report template', href: KnownPages.BugReportTemplate },
                         { label: 'Compare website feedback tools', href: KnownPages.Compare },

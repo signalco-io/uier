@@ -8,6 +8,12 @@ export const guides = {
         path: KnownPages.FeedbackToPrGuide,
         section: 'Guides'
     },
+    privateCommentCounts: {
+        title: 'How a sidebar count became a privacy test',
+        description: 'Why does one reviewer see five open comments and another see four? Follow a pinned request through the query and browser tests in uier.',
+        path: KnownPages.PrivateCommentCountsGuide,
+        section: 'Guides'
+    },
     aiTriage: {
         title: 'Automate website feedback triage with Claude Code',
         description: 'Group open comments by problem and use the uier MCP server to follow new feedback without changing any threads.',

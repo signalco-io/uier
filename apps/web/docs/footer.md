@@ -1,7 +1,8 @@
 # Footer
 
 The Resources column also links the client-feedback, staging, copy-review, bug-reporting and manual UAT acquisition
-pages, the developer portal, MCP server and setup guide, and the GitHub organization. The Guides
+pages, the developer portal, MCP server and setup guide, the [private comment counts walkthrough](guides.md#ai-workflows)
+and the GitHub organization. The Guides
 hub lists installation guides. Compare lists pairwise comparisons. Keep internal destinations in
 KnownPages and in the shared footer, SEO and social-card checks.
 

@@ -56,7 +56,7 @@ export default function FeedbackToPrGuide() {
         </GuideSteps>
         <PageSection {...sections.example} lead="A different request on uier itself asked for open comment counts beside projects.">
             <StepText>Compare the <InlineLink href={KnownPages.Ai + '#sidebar-feedback-example'}>original sidebar request</InlineLink> with <InlineLink href={brand.repository + '/pull/809/files'}>the changes in pull request 809</InlineLink>. The count had to respect which comments each person could see.</StepText>
-            <StepText>Look at sidebarActivity.api.spec.ts for visibility checks and sidebar-projects.spec.ts for the rendered badge. What second user would you add to a test for your own fix?</StepText>
+            <StepText>Follow the <InlineLink href={KnownPages.PrivateCommentCountsGuide}>sidebar privacy tests</InlineLink> to see why the same project shows five open comments to one person and four to another.</StepText>
         </PageSection>
     </main>;
 }

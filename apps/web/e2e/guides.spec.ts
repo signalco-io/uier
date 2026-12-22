@@ -115,6 +115,31 @@ for (const { guide, sample, expected } of [
     });
 }
 
+test('sidebar privacy walkthrough shows both viewers and the published tests without client scripts', async ({ browser, baseURL }) => {
+    const page = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
+    try {
+        await page.goto(guides.index.path);
+        const main = page.getByRole('main');
+        await main.getByRole('link', { name: guides.privateCommentCounts.title, exact: true }).click();
+        await expect(page).toHaveURL(guides.privateCommentCounts.path);
+        const counts = main.getByRole('table', { name: 'Open comments by view' });
+        for (const [view, shared, visiblePrivate, total] of [['Unfiltered', '4', '2', '6'], ['Author', '4', '1', '5'], ['Reader', '4', '0', '4']] as const) {
+            const row = counts.getByRole('row').filter({ has: page.getByRole('rowheader', { name: view }) });
+            await expect(row.getByRole('cell')).toHaveText([shared, visiblePrivate, total]);
+        }
+        await expect(main.getByRole('link', { name: 'Read pull request 809' })).toHaveAttribute('href', `${brand.repository}/pull/809/files`);
+        await expect(main.getByRole('link', { name: 'test project' })).toHaveAttribute('href', /sidebarActivity\.api\.spec\.ts#L139-L159$/);
+        await expect(main.getByRole('link', { name: 'query test' })).toHaveAttribute('href', /sidebarActivity\.api\.spec\.ts#L161-L179$/);
+        await expect(main.getByRole('link', { name: 'browser assertions' })).toHaveAttribute('href', /sidebar-projects\.spec\.ts#L66-L84$/);
+        await expect(main).toContainText('516');
+        await expect(main).toContainText('1 open comment');
+        await expect(main).toContainText('Only an admin can change');
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    } finally {
+        await page.close();
+    }
+});
+
 test('the AI review connects the copy and staging workflows with their limits', async ({ page }) => {
     await page.goto(guides.aiReview.path);
     await page.getByRole('link', { name: 'suggest the verified wording' }).click();

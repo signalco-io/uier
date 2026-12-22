@@ -3,6 +3,7 @@ import { brand } from '@uier/brand';
 
 // Every public page shares the footer from the marketing layout
 const publicPages = [
+    '/guides/private-comment-counts',
     '/about', '/contact', '/developers', '/mcp',
     '/guides/feedback-to-pull-request', '/guides/ai-feedback-triage', '/guides/review-ai-generated-websites', '/use-cases/staging-feedback', '/use-cases/website-copy-review',
     '/compare/userback', '/compare/ruttl', '/guides/wordpress', '/guides/html', '/guides/react', '/guides/webflow', '/guides/shopify', '/guides/mcp', '/use-cases/client-feedback', '/use-cases/bug-reporting', '/use-cases/user-acceptance-testing','/compare', '/compare/website-feedback-tools', '/compare/bugherd', '/compare/marker-io', '/compare/usersnap', '/compare/pastel', '/guides', '/guides/client-website-reviews', '/guides/nextjs', '/guides/website-review-checklist', '/guides/website-bug-report-template', '/', '/brand', '/brand/components', '/features/ai', '/features/board', '/features/feedback-triage', '/features/fix-verification', '/features/inbox', '/features/page-checks', '/features/pinned-comments', '/features/screenshots', '/features/threads', '/legal/privacy-policy', '/security', '/open-source', '/status'];
@@ -29,6 +30,7 @@ test('footer links to the contact and social destinations', async ({ page }) => 
     await expect(footer.getByRole('link', { name: 'Contact uier' })).toHaveAttribute('href', '/contact');
     await expect(footer.getByRole('link', { name: 'Developer tools' })).toHaveAttribute('href', '/developers');
     await expect(footer.getByRole('link', { name: 'uier MCP server' })).toHaveAttribute('href', '/mcp');
+    await expect(footer.getByRole('link', { name: 'Private comment counts' })).toHaveAttribute('href', '/guides/private-comment-counts');
     await expect(footer.getByRole('link', { name: 'Compare website feedback tools' })).toHaveAttribute('href', '/compare');
     const parent = footer.getByRole('link', { name: `A ${brand.parent.name} project` });
     await expect(parent).toHaveAttribute('href', brand.parent.url);

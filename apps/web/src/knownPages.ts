@@ -16,6 +16,7 @@ export const KnownPages = {
     ReviewChecklist: '/guides/website-review-checklist',
     BugReportTemplate: '/guides/website-bug-report-template',
     FeedbackToPrGuide: '/guides/feedback-to-pull-request',
+    PrivateCommentCountsGuide: '/guides/private-comment-counts',
     AiTriageGuide: '/guides/ai-feedback-triage',
     AiReviewGuide: '/guides/review-ai-generated-websites',
     StagingFeedback: '/use-cases/staging-feedback',

@@ -96,7 +96,8 @@ links and accessibility; `e2e/feature-pages.api.spec.ts` its metadata and social
 The AI overview links the [workflow guides](guides.md#ai-workflows) for a generated site
 review, read-only triage and pull request handoff.
 The sidebar example cites [PR #809](https://github.com/signalco-io/uier/pull/809) for the
-implementation and test results. The public page describes the request and its anchor in prose.
+implementation and test results. The public page describes the request and its anchor in prose
+and links to the [private comment counts walkthrough](guides.md#ai-workflows) for the test cases.
 Its rewrite list and privacy answer also describe admin-saved workspace style guidance and project
 additions/replacements ([settings pattern](project-settings.md#workspace-defaults-and-project-settings)).
 The settings remain private to admins; the reviewer still supplies their own optional instruction.
