@@ -44,6 +44,9 @@ reviewer can correct the marked fields.
 ## The list
 
 - `useInboxComments.ts` and `CommentsFilter.tsx`.
+- A card's top line is [the thread's header](comment-thread.md#the-header): the first message's avatar, author, time
+  and kind on it ([uier #525](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_PfOcs_KyXke12t-KzUQu9), [uier #530](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_2UTC0bKZJ6s0O12a53m6m)), its number a link to the app for members ([uier #531](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_QaM1WoETKl4RG6kmn9194)),
+  the page check it came from as an icon ([uier #532](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_vkHZ74yzTHSLHjnx4MB2l)) and Copy and Attach in Thread options ([uier #528](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_6hSfRv6SK5sV7gpAG_ECe)).
 - Cards end with one row: Reply (Lucide's reply icon, like the app's) on the left, and Show on page (this page) or
   a link to their page on the right ([uier #527](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fjoxfkuwjum7w&comment=comment_Izr8wv-vIBvmRjpd9NS-1)). The row hides when it has neither (a reply open on a card with no
   place to show). An empty "this page" offers the other pages' matches. Unread lists all pages.

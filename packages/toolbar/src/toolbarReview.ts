@@ -65,6 +65,13 @@ export function toolbarAnchorSelector(element: Element): string | undefined {
             return toolbarAnchorPrefix + parts.join('>');
         }
         if (!node.parentElement) break;
+        // A control that names itself (`data-anchor`, unique among its siblings: Thread options' Attach items) keeps its
+        // anchor when the controls before it come and go
+        const name = node.getAttribute('data-anchor');
+        if (name && /^[a-z0-9-]+$/.test(name)) {
+            parts.unshift(`${node.tagName.toLowerCase()}[data-anchor="${name}"]`);
+            continue;
+        }
         const siblings = [...node.parentElement.children].filter(other => other.tagName === node!.tagName);
         parts.unshift(`${node.tagName.toLowerCase()}:nth-of-type(${siblings.indexOf(node) + 1})`);
     }

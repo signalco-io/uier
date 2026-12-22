@@ -243,11 +243,25 @@ export async function setThreadStatus(page: Page, thread: Locator, status: strin
     await expect(menu).toBeHidden();
 }
 
-/** Copy, in a thread's header: the issue (Markdown) or the link (opens the page at the thread) */
+/** Copy, in a thread's Thread options (uier #528): the issue (Markdown) or the link (opens the page at the thread) */
 export async function copyFromThread(page: Page, thread: Locator, what: 'Copy issue' | 'Copy link') {
-    await thread.getByRole('button', { name: 'Copy', exact: true }).click();
-    const menu = page.getByRole('dialog', { name: 'Copy', exact: true });
+    await thread.getByRole('button', { name: 'Thread options', exact: true }).click();
+    const menu = page.getByRole('dialog', { name: 'Thread options', exact: true });
     await expect(menu).toBeVisible();
     await menu.getByRole('button', { name: new RegExp(`^${what}`) }).click();
     await expect(menu).toHaveCount(0);
+}
+
+/**
+ * Attach, in a thread's Thread options (uier #528): opens the menu and the item's group, and returns
+ * the menu, the item and its group (Take screenshot, Attach image, Paste image, Record screen, Upload recording)
+ */
+export async function openAttach(page: Page, thread: Locator) {
+    await thread.getByRole('button', { name: 'Thread options', exact: true }).click();
+    const menu = page.getByRole('dialog', { name: 'Thread options', exact: true });
+    const attach = menu.getByRole('button', { name: 'Attach', exact: true });
+    await attach.click();
+    const items = menu.getByRole('group', { name: 'Attach', exact: true });
+    await expect(items).toBeVisible();
+    return { menu, attach, items };
 }
