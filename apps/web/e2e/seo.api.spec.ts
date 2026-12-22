@@ -68,10 +68,13 @@ test('reviewers and developers can follow relevant links in the initial page con
     const destinations = {
         '/': ['/guides/html', '/guides/nextjs', '/guides/react', '/guides/wordpress', '/guides/webflow', '/guides/shopify', '/developers', '/open-source'],
         '/guides/client-website-reviews': ['/features/pinned-comments', '/features/screenshots'],
-        '/use-cases/bug-reporting': ['/compare/marker-io'],
-        '/use-cases/client-feedback': ['/use-cases/website-copy-review'],
+        '/use-cases/bug-reporting': ['/compare/marker-io', '/guides/website-bug-report-template#tool'],
+        '/use-cases/client-feedback': ['/use-cases/website-copy-review', '/guides/client-website-reviews#agree-a-review-brief', '/browser-extension#script-or-extension'],
         '/use-cases/website-copy-review': ['/compare/ruttl'],
-        '/open-source': ['/developers', '/mcp'],
+        '/compare/website-feedback-tools': ['/open-source'],
+        '/open-source': ['/developers', '/mcp', '/developers#sandbox', '/features/pinned-comments'],
+        '/features/pinned-comments': ['#try-it', '/features/screenshots#tool'],
+        '/mcp': ['/guides/mcp', '/guides/feedback-to-pull-request'],
         '/features/ai': ['/mcp', '/guides/mcp']
     };
     for (const [source, targets] of Object.entries(destinations)) {

@@ -35,6 +35,10 @@ duplicate document titles and descriptions across the entire public inventory.
 The client review guide links to pinned comments and screenshot privacy at the reporting step.
 The AI and open-source pages link to the MCP server, and the homepage and open-source page
 point to the developer sandbox. These links must be visible in the initial main content.
+The seven-tool comparison links to licensing. The client example links to the review brief
+and installation options. The bug example links to the report generator. The annotation
+exercise points to the local screenshot tool. Keep these links in the initial HTML when
+revising the examples. The SEO API test checks destinations including the section fragments.
 
 Canonicals and Open Graph URLs point to the production URL without query parameters;
 never put a homepage canonical in the root layout, where other pages would inherit it.
@@ -56,6 +60,12 @@ the MCP Server Card and both OAuth metadata documents, and pointers to the maint
 references. It links to the compatibility manifest and the complete guide at `/llms-full.txt`.
 The sitemap omits both text files. The developer portal's sandbox quickstart
 uses the local sign-in and token screens and checks access by listing the new project over REST and MCP.
+The sandbox command accepts keyboard focus so readers can scroll it on narrow displays.
+
+The fictional booking example at `/mcp#read-only-example` shows the selected thread, selector
+and viewport available with `feedback:read`. It separates screenshot access and repository
+permission from reading feedback and links to the tested pull request walkthrough. Keep the
+example aligned with `src/lib/markdown/developers.ts` and the [MCP reference](../../../docs/mcp.md).
 
 App pages, notification preferences and verification/session bridges declare `noindex`. Keep them
 crawlable in `robots.txt` so search engines can read that directive; authentication protects app

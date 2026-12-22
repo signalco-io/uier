@@ -17,7 +17,7 @@ const pages = [
     {
         ...useCases.clientFeedback,
         heading: 'Collect client feedback on the live site',
-        sections: ['A comment everyone can find', 'One round, from brief to handoff', 'Choose who takes part', 'Send the context the review needs', 'Check the result, then close the round']
+        sections: ['A comment everyone can find', 'One agency, two client sites', 'Choose who takes part', 'One round, from brief to handoff', 'Send the context the review needs', 'Check the result, then close the round']
     },
     {
         ...useCases.bugReporting,
@@ -54,9 +54,27 @@ for (const useCase of pages) {
     });
 }
 
+test('the agency example separates client access and links to the reusable brief', async ({ page }) => {
+    await page.goto(useCases.clientFeedback.path);
+    const agency = page.getByRole('region', { name: 'One agency, two client sites' });
+    await expect(agency).toContainText('Invited people on both projects');
+    await expect(agency).toContainText('Leo cannot open the restaurant review');
+    await expect(agency).toContainText('Mia to check the hours and Leo to check the deadline');
+    await expect(agency).toContainText('a client label does not grant access');
+    await page.getByRole('link', { name: 'example review brief' }).click();
+    await expect(page).toHaveURL('/guides/client-website-reviews#agree-a-review-brief');
+    await expect(page.getByRole('region', { name: 'Agree a review brief' })).toBeVisible();
+});
+
 test('a client review distinguishes guest access and a checked fix from release approval', async ({ page }) => {
     await page.goto(useCases.clientFeedback.path);
-    await expect(page.getByRole('region', { name: 'Choose who takes part' })).toContainText('a client label does not grant access');
+    const access = page.getByRole('region', { name: 'Choose who takes part' });
+    await expect(access).toContainText('if the site already runs the uier script');
+    await expect(access).toContainText('Anyone who can open that review can read its shared threads');
+    await expect(access).toContainText('Only its author and workspace admins');
+    await expect(access).toContainText('sign in to uier');
+    await expect(access).toContainText('Guests and mobile reviewers need the script');
+    await expect(access.getByRole('link', { name: 'desktop browser extension' })).toHaveAttribute('href', '/browser-extension#script-or-extension');
     const handoff = page.getByRole('region', { name: 'Check the result, then close the round' });
     await expect(handoff).toContainText('same visitor identity');
     await expect(handoff).toContainText('Confirming one fix does not approve a release');
@@ -69,10 +87,15 @@ test('a client review distinguishes guest access and a checked fix from release 
 test('bug reporting distinguishes chosen clips from automatic diagnostics', async ({ page }) => {
     await page.goto(useCases.bugReporting.path);
     const report = page.getByRole('region', { name: 'A booking bug, ready to hand off' });
-    for (const label of ['Expected', 'Actual', 'Steps', 'Environment', 'Evidence'])
+    for (const label of ['Expected', 'Actual', 'Steps', 'Environment', 'Evidence', 'Screenshot', 'What to record'])
         await expect(report.getByText(label, { exact: true })).toBeVisible();
+    await expect(report).toContainText('the button and the shaded area');
+    await expect(report).toContainText('Open it, close it and tap the button');
+    await expect(report.getByRole('link', { name: 'bug report generator' })).toHaveAttribute('href', '/guides/website-bug-report-template#tool');
     const evidence = page.getByRole('region', { name: 'Add evidence you chose to send' });
     await expect(evidence).toContainText('60 seconds and 25 MiB');
+    await expect(evidence).toContainText('A full page load ends the recording');
+    await expect(evidence).toContainText('in a reply on the same thread');
     await expect(evidence).toContainText('no automatic session replay, console-log capture or network-traffic recording');
     await expect(page.getByRole('region', { name: 'Keep private details out of the report' })).toContainText('Video redaction is not available');
     await evidence.getByRole('link', { name: 'compare bug reports in uier and Marker.io' }).click();

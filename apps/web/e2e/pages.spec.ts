@@ -51,6 +51,10 @@ test('open source page links the repository, licenses and contribution guide', a
     expect(response?.status()).toBe(200);
     await expect(page).toHaveTitle(`Open-source website feedback tool · ${brand.name}`);
     await expect(page.getByRole('heading', { level: 1, name: 'Open source' })).toBeVisible();
+    const main = page.getByRole('main');
+    await expect(main.getByRole('link', { name: 'pin a comment', exact: true })).toHaveAttribute('href', '/features/pinned-comments');
+    await expect(main.getByRole('link', { name: 'local sandbox', exact: true })).toHaveAttribute('href', '/developers#sandbox');
+    await expect(main).toContainText('Restarting the server clears them.');
     await expect(page.getByRole('link', { name: 'View on GitHub' })).toHaveAttribute('href', brand.repository);
     await expect(page.getByRole('link', { name: 'How to contribute' })).toHaveAttribute('href', `${brand.repository}/blob/main/CONTRIBUTING.md`);
 
@@ -113,5 +117,11 @@ test('the short privacy URL leads to the canonical policy', async ({ page, reque
 test('about is accessible', ({ page }) => assertAccessibility(page, '/about'));
 test('contact is accessible', ({ page }) => assertAccessibility(page, '/contact'));
 
-test('developer tools is accessible', ({ page }) => assertAccessibility(page, '/developers'));
+test('developer tools is accessible', async ({ page }) => {
+    await assertAccessibility(page, '/developers');
+    const example = page.getByLabel('List local projects');
+    await expect(example).toHaveAttribute('tabindex', '0');
+    await example.focus();
+    await expect(example).toBeFocused();
+});
 test('the MCP server page is accessible', ({ page }) => assertAccessibility(page, '/mcp'));

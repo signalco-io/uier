@@ -72,7 +72,7 @@ function ProductChoice({ product, title }: { product: Product; title: string }) 
     </div>;
 }
 
-function MonthlyPlans({ products }: { products: Product[] }) {
+function MonthlyPlans({ products, showLicenses }: { products: Product[]; showLicenses?: boolean }) {
     return <PageSection id="pricing" title="Free plans and monthly prices" lead={
         <>We checked these examples on <time dateTime={pricingReview.date}>{pricingReview.label}</time> using monthly billing. Check each plan for extra seats, add-ons and regional pricing.</>
     }>
@@ -81,6 +81,9 @@ function MonthlyPlans({ products }: { products: Product[] }) {
                 <dt className="font-medium">{product.name}</dt>
                 <dd className="text-sm leading-relaxed tabular-nums text-muted-foreground">
                     {product.monthlyPlan} <InlineLink href={product.pricingUrl}>Current {product.name} pricing</InlineLink>
+                    {showLicenses && product === uier && (
+                        <p className="mt-2">Before self-hosting, check <InlineLink href={KnownPages.OpenSource}>uier’s licenses and local sandbox limits</InlineLink>.</p>
+                    )}
                 </dd>
             </div>)}
         </Panel>
@@ -274,7 +277,7 @@ export function AllToolsPage() {
             </Panel>
         </PageSection>
 
-        <MonthlyPlans products={products} />
+        <MonthlyPlans products={products} showLicenses />
 
         <PageSection id="features" title="Compare the actual capabilities" wide><FeatureMatrix products={products} compact /></PageSection>
 

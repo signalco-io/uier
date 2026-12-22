@@ -42,7 +42,9 @@ ${competitorSlugs.map(slug => `- ${link(competitors[slug].name, KnownPageLinks.c
     {
         path: KnownPageLinks.comparison(overview),
         ...comparisonMetadata(overview)!,
-        body: () => [scope, ...[uier, ...alternatives].map(productDetails)].join('\n\n')
+        body: () => [scope, productDetails(uier),
+            `Before self-hosting, check ${link('uier’s licenses and local sandbox limits', KnownPages.OpenSource)}.`,
+            ...alternatives.map(productDetails)].join('\n\n')
     },
     ...competitorSlugs.map(slug => ({
         path: KnownPageLinks.comparison(slug),

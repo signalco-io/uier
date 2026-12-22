@@ -26,6 +26,9 @@ The hub links directly to the seven-tool matrix’s `#pricing` section. Each pai
 same two entries before its worked example and feature table. Keep the dated plan examples
 (`monthlyPlan` and `pricingReview` in the ledger) and the official `pricingUrl` together.
 The pricing section preserves the full uier pricing promise. Plan details below the table explain restrictions.
+The seven-tool overview links from the uier pricing row to `/open-source` for licensing and
+local sandbox limits. Keep that link in the overview Markdown too. Pairwise pages keep
+their existing pricing and source links.
 Verify monthly billing, currency, included seats and plan restrictions for every amount before
 changing the shared date. Use a separate date for a partial refresh. Follow the
 [public inventory review schedule](../../../docs/public-page-inventory.md#registration-and-maintenance-procedure).

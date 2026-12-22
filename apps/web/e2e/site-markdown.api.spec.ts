@@ -189,13 +189,15 @@ test('all public features, guides, comparisons and developer pages have self-con
 
 test('public Markdown keeps capabilities, limitations, sources and setup examples', async ({ request }) => {
     const cases = [
+        ['/features/pinned-comments', 'https://uier.io/features/pinned-comments#try-it', 'Discard', 'https://uier.io/features/screenshots#tool'],
         ['/features/fix-verification', 'Project settings', 'reviewer confirmation'],
         ['/integrations/slack', 'uploads to Slack are currently unavailable', 'Hosted verification of imported replies'],
         ['/integrations/azure-devops', 'pending verification', 'Setup'],
         ['/integrations/%67ithub', 'GitHub App', 'https://uier.io/integrations/github'],
         ['/compare/pastel', 'Monthly pricing', 'usepastel.com', 'in preview'],
+        ['/compare/website-feedback-tools', 'https://uier.io/open-source'],
         ['/developers/api', 'Idempotency-Key', 'POST /api/v1/projects/{projectId}/feedback/{feedbackId}/replies'],
-        ['/mcp', 'tools/list', 'proofs:read', 'https://uier.io/.well-known/mcp.json'],
+        ['/mcp', 'tools/list', 'proofs:read', 'https://uier.io/.well-known/mcp.json', 'feedback:read', 'screenshots:read', '#book-table', 'https://uier.io/guides/feedback-to-pull-request'],
         ['/guides/mcp', 'claude mcp add', 'UIER_MCP_TOKEN', 'list_projects'],
         ['/guides/nextjs', 'next/script', 'YOUR_PROJECT_CODE'],
         ['/guides/html', 'data-uier-project', 'YOUR_PROJECT_CODE']
