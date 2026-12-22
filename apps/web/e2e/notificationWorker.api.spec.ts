@@ -209,6 +209,7 @@ test('private native CloudEvents accept only the fixed static production schedul
          console.log('HTTP '+response.status);`], { env: config });
     const valid = await invoke();
     expect(valid.stdout).toContain('NATIVE RUN {}');
+    expect(valid.stdout).toContain(`"nodeVersion":"${process.version}"`);
     expect(valid.stdout).toContain('HTTP 200');
     const refusedMetadata: Record<string, string>[] = [{ 'ce-vssnamespace': 'production' },
         { 'ce-vssschedulename': 'unexpected' }, { 'ce-vssschedulesource': 'dynamic' }];
@@ -222,6 +223,7 @@ test('private native CloudEvents accept only the fixed static production schedul
         stdout: expect.not.stringContaining('NATIVE RUN'), stderr: expect.stringContaining('production deployment configuration') });
     const failure = await invoke({}, { ...env, UIER_WORKER_TEST_RUN_FAILURE: '1' }).catch(error => error as { stdout: string; stderr: string });
     expect(failure.stderr).toContain('The scheduled worker needs retry.');
+    expect(failure.stderr).toContain(`"nodeVersion":"${process.version}"`);
     expect(failure.stdout + failure.stderr).not.toContain('fixture-private-provider-detail');
     expect(failure.stderr).toContain('"errorClass":"Error"');
 });

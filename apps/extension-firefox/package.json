@@ -6,7 +6,7 @@
   "license": "AGPL-3.0-only",
   "description": "uier desktop Firefox extension using the shared extension runtime",
   "engines": {
-    "node": "26.x"
+    "node": "^26.15.1"
   },
   "scripts": {
     "build": "node scripts/build.mjs",

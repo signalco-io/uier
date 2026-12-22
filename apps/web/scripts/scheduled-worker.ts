@@ -16,11 +16,11 @@ export const POST = handleSchedule(async (metadata, request) => {
     try { result = await logScheduledAppReplacements(scheduledAt, () => withWorkerRequest(request, () => runScheduledWorker())); }
     catch (error) {
         const errorClass = error instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(error.name) ? error.name : 'Error';
-        console.error('[worker]', JSON.stringify({ status: 'failed', errorClass, startedAt, finishedAt: new Date().toISOString() }));
+        console.error('[worker]', JSON.stringify({ status: 'failed', errorClass, nodeVersion: process.version, startedAt, finishedAt: new Date().toISOString() }));
         // Access/storage errors may contain provider details. Do not expose them through the launcher.
         throw new Error('The scheduled worker needs retry.');
     }
-    console.info('[worker]', JSON.stringify({ ...result,
+    console.info('[worker]', JSON.stringify({ ...result, nodeVersion: process.version,
         scheduledAt, startedAt, finishedAt: new Date().toISOString() }));
     if (result.failed) throw new Error('The scheduled worker needs retry.');
 });

@@ -470,6 +470,13 @@ every service is operational and `503` otherwise (`Cache-Control: no-store`), so
 Nothing is recorded: there is no history or uptime figure, and none is claimed. A failed check is logged as
 `[status] Comments API check failed` with the error. If uier.io itself is down, the status page is down too.
 
+To verify a Node.js security update, compare the version in the Actions setup step with the
+`nodeVersion` field in Vercel runtime logs for the target deployment. Check `[status]` after a
+`GET /api/status` (logged once per instance) and `[worker]` after a scheduled run in production.
+Vercel manages the function patch independently of the prebuilt artifact. Keep both on Node.js
+26.15.1 or later in 26.x. The two jobs without a checkout pin Node directly in
+`vercel-deploy_reusable.yml` and `notifications.yml`. Keep them aligned with [`.nvmrc`](../.nvmrc).
+
 ## Pinned toolbar bundles
 
 The Vercel reusable build sets `UIER_TOOLBAR_RETAIN_FROM=https://uier.io` and `TURBO_FORCE=true`

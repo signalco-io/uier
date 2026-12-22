@@ -9,7 +9,7 @@ acceptance passed; public installation and signed-store checks remain pending. S
 The [user setup guide](https://uier.io/guides/browser-extension) explains availability and the shared
 sign-in/review steps. The temporary loading steps below are for development, not normal installation.
 
-Use Node 26 and the repository's pinned Corepack pnpm. From the repository root:
+Use Node 26.15.1 or later in 26.x and the repository's pinned Corepack pnpm. From the repository root:
 
 - `pnpm build` builds the shared dependencies and all browser targets.
 - `pnpm -C apps/extension-firefox validate` checks the production manifest and resources.

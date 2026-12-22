@@ -51,7 +51,7 @@ for Firefox 153 or later. See the [Firefox release status](docs/browser-extensio
 
 ## Run locally
 
-You need **Node.js 26** ([`.nvmrc`](.nvmrc)) and **pnpm through Corepack**. The repository pins the
+You need **Node.js 26.15.1 or later in 26.x** ([`.nvmrc`](.nvmrc)) and **pnpm through Corepack**. The repository pins the
 pnpm version in [`package.json`](package.json). Node.js 25 and later no longer include Corepack, so
 install it once with npm.
 

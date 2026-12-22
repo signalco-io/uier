@@ -5,7 +5,7 @@ TypeScript, styles, local packages, exact dependency lockfile and these instruct
 untracked and ignored files, credentials, generated resources and dependencies. The package and
 source archive have SHA-256 receipts identifying the same commit.
 
-Use Node 26 and the Corepack pnpm version from `package.json`:
+Use Node 26.15.1 or later in 26.x and the Corepack pnpm version from `package.json`:
 
 ```sh
 npm install --global corepack@latest
