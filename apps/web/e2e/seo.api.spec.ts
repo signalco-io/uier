@@ -88,15 +88,26 @@ test('the sitemap contains public pages and excludes assets and noindex flows', 
     const sitemaps = locations(await index.text());
     expect(sitemaps.length).toBeGreaterThan(0);
     const pages: string[] = [];
+    const manifest = await (await request.get('/search-index.json')).json();
+    const dates = new Map<string, string>(manifest.pages
+        .filter((page: { lastmod?: string }) => page.lastmod)
+        .map((page: { url: string; lastmod: string }) => [page.url, page.lastmod]));
+    expect(dates.has(brand.url + '/status')).toBe(false);
     for (const sitemap of sitemaps) {
         expect(new URL(sitemap).origin).toBe(brand.url);
         const response = await request.get(new URL(sitemap).pathname);
         expect(response.status()).toBe(200);
         const xml = await response.text();
         pages.push(...locations(xml));
-        // Rebuilds must not advertise an invented content modification date.
-        expect(xml).not.toContain('<lastmod>');
+        for (const [, entry] of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+            const href = new URL(locations(entry!)[0]!).href;
+            const stamps = [...entry!.matchAll(/<lastmod>([^<]*)<\/lastmod>/g)].map(match => match[1]);
+            expect(stamps, href).toEqual(dates.has(href) ? [dates.get(href)] : []);
+            if (stamps.length) expect(stamps[0]).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+            dates.delete(href);
+        }
     }
+    expect([...dates.keys()]).toEqual([]);
     expect(pages.map(url => new URL(url).href).sort())
         .toEqual(publicPaths.map(path => new URL(path, brand.url).href).sort());
 });
@@ -131,7 +142,10 @@ test('IndexNow publishes proof and a manifest of static public pages only', asyn
     const manifest = await response.json();
     expect(manifest).toMatchObject({ version: 1, revision: expect.stringMatching(/^[a-f0-9]{40}$/) });
     expect(manifest.pages.map((page: { url: string }) => page.url).sort()).toEqual(publicPaths.filter(path => path !== '/status').map(path => new URL(path, brand.url).href).sort());
-    for (const page of manifest.pages) expect(page.hash).toMatch(/^[a-f0-9]{64}$/);
+    for (const page of manifest.pages) {
+        expect(page.hash).toMatch(/^[a-f0-9]{64}$/);
+        expect(page.editorialHash).toMatch(/^[a-f0-9]{64}$/);
+    }
     const key = '82a627b9c3ebc96ec72d4bb73ed020b2';
     const proof = await request.get(`/${key}.txt`);
     expect(proof.status()).toBe(200);

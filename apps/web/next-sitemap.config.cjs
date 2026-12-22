@@ -7,7 +7,7 @@ module.exports = {
     exclude: ['/api', '/api/*', '/app', '/app/*', '/notifications', '/review-verification',
         '/review-session', '/extension-verification', '/extension-demo.html', '/manifest.webmanifest', '/opengraph-image',
         '*/opengraph-image*', '/og/*', '/llms.txt', '/llms-full.txt'],
-    // A build time is not the date the content changed. Omit it until actual dates are tracked.
+    // Uncached search manifest generation adds verified content dates after this step.
     autoLastmod: false,
     changefreq: undefined,
     priority: undefined,

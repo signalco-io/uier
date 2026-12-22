@@ -41,10 +41,11 @@
                 "!e2e/**",
                 "!playwright*.ts",
                 "$TURBO_ROOT$/.github/scripts/search-index.mjs",
+                "$TURBO_ROOT$/.github/sitemap-dates.json",
                 "$TURBO_ROOT$/.github/indexnow.json"
             ],
             "outputs": ["public/toolbar.js", "public/toolbar/**", "public/search-index.json"],
-            "env": ["UIER_TOOLBAR_RETAIN_FROM", "GITHUB_SHA"]
+            "env": ["UIER_TOOLBAR_RETAIN_FROM", "GITHUB_SHA", "UIER_DEPLOYMENT_ENV"]
         }
     }
 }
