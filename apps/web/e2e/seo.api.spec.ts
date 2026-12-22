@@ -68,6 +68,9 @@ test('reviewers and developers can follow relevant links in the initial page con
     const destinations = {
         '/': ['/guides/html', '/guides/nextjs', '/guides/react', '/guides/wordpress', '/guides/webflow', '/guides/shopify', '/developers', '/open-source'],
         '/guides/client-website-reviews': ['/features/pinned-comments', '/features/screenshots'],
+        '/use-cases/bug-reporting': ['/compare/marker-io'],
+        '/use-cases/client-feedback': ['/use-cases/website-copy-review'],
+        '/use-cases/website-copy-review': ['/compare/ruttl'],
         '/open-source': ['/developers', '/mcp'],
         '/features/ai': ['/mcp', '/guides/mcp']
     };

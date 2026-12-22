@@ -36,6 +36,11 @@ release decisions are team practices; uier records findings and thread decisions
 the client-review guide does too. Do not duplicate it at `/features/website-annotation` or
 `/use-cases/website-annotation`, or create a second UAT page at `/use-cases/website-uat`.
 
+The client’s opening-hours example links to the website copy review workflow. Its publishing
+section links to the ruttl comparison for handing off text and spacing changes together.
+The bug-reporting evidence section links to the Marker.io comparison for teams that need
+events from before a recording started. Keep these links in the initial page content.
+
 Capture copy follows [screenshots](../../../docs/review-workflow.md#screenshots),
 [recordings](../../../docs/recordings.md) and the Screenshots and context feature page. Capture is
 an attempt; the composer has no screenshot preview. Attach screenshot can omit the image before

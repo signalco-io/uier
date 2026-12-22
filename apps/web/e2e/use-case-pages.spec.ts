@@ -75,6 +75,20 @@ test('bug reporting distinguishes chosen clips from automatic diagnostics', asyn
     await expect(evidence).toContainText('60 seconds and 25 MiB');
     await expect(evidence).toContainText('no automatic session replay, console-log capture or network-traffic recording');
     await expect(page.getByRole('region', { name: 'Keep private details out of the report' })).toContainText('Video redaction is not available');
+    await evidence.getByRole('link', { name: 'compare bug reports in uier and Marker.io' }).click();
+    await expect(page).toHaveURL('/compare/marker-io');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('uier vs Marker.io');
+});
+
+test('a client wording change leads to a copy preview and a visual editing comparison', async ({ page }) => {
+    await page.goto(useCases.clientFeedback.path);
+    const example = page.getByRole('region', { name: 'A comment everyone can find' });
+    await example.getByRole('link', { name: 'preview the new wording on the page' }).click();
+    await expect(page).toHaveURL(useCases.copyReview.path);
+    const publish = page.getByRole('region', { name: 'Publish from your own editor' });
+    await publish.getByRole('link', { name: 'Compare visual edits in uier and ruttl' }).click();
+    await expect(page).toHaveURL('/compare/ruttl');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('uier vs ruttl');
 });
 
 test('the canonical annotation page connects the bug and manual acceptance journeys', async ({ page }) => {
