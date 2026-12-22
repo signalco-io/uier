@@ -50,7 +50,9 @@ Use JSON for writes. Send a fresh \`Idempotency-Key\` for each new action. Reuse
 
 ## Read feedback
 
-Choose an authorized project with \`list_projects\`. For website threads, request \`feedback:read\` and use \`list_feedback\` and \`get_feedback\`. Images require additional permission. Approve each write in your client.
+Choose an authorized project with \`list_projects\`. For website threads, request \`feedback:read\`. Use \`list_feedback\` to filter by path and \`get_feedback\` to read the selected thread. Reading a saved screenshot also requires \`screenshots:read\`. Approve each write in your client.
+
+For example, Mia says the Book a table button on \`/booking\` nearly touches the phone number on a fictional restaurant site. Ask the agent to summarize what to check without making changes. It can report the saved selector \`#book-table\` and viewport (390 × 844), and flag the missing target spacing. Editing the repository requires separate permission. See the ${link('tested pull request walkthrough', KnownPages.FeedbackToPrGuide)}.
 
 ${proofHandoffGuidance}
 

@@ -80,6 +80,8 @@ for (const pair of pairs) {
 test('the full matrix retains caveats and source links behind keyboard disclosures', async ({ page }) => {
     await page.goto('/compare/website-feedback-tools');
     const main = page.getByRole('main');
+    const pricing = main.getByRole('region', { name: 'Free plans and monthly prices' });
+    await expect(pricing.getByRole('link', { name: 'uier’s licenses and local sandbox limits' })).toHaveAttribute('href', '/open-source');
     const table = main.getByRole('table');
     await expect(table.getByRole('columnheader')).toHaveText(['Workflow or feature', 'uier', 'BugHerd', 'Marker.io', 'Usersnap', 'Pastel', 'Userback', 'ruttl']);
     const row = table.getByRole('row').filter({ has: page.getByRole('rowheader', { name: 'Screen and audio recording', exact: true }) });

@@ -33,7 +33,7 @@ const steps = [
     },
     {
         title: 'Write and post',
-        text: 'Press Enter to post. The pin shows the thread’s number, the same one the inbox and the app show.'
+        text: 'Check who can see your comment before pressing Enter to post. The pin, inbox and app all show the same thread number.'
     }
 ];
 
@@ -65,12 +65,6 @@ const proposal = [
     { title: 'Hand off the exact values', text: 'Open the saved thread on the original page and choose Proposed to preview it again. If the target or original values have changed, Exact values still shows the saved text and CSS for both versions. Your team can also copy the proposed values from the app and implement the change in the site’s source.' }
 ];
 
-const tryIt = [
-    'Press + in the toolbar at the bottom of this window, then click or tap anything on this page.',
-    'Or drag over an area, or select a few words and choose Add comment.',
-    'Write, then press Enter. Guest comments on this page are public, so leave out personal information.'
-];
-
 const questions: Question[] = [
     {
         question: 'Does it work on any website?',
@@ -78,7 +72,7 @@ const questions: Question[] = [
     },
     {
         question: 'Does it work on a phone?',
-        answer: <>Yes. Tap + and then the element, or select words and choose Add comment. Dragging an area needs a mouse or a pen.</>
+        answer: <>Yes. Tap + and then the element, or select words and choose Comment. Dragging an area needs a mouse or a pen.</>
     },
     {
         question: 'What happens when the page changes?',
@@ -114,8 +108,28 @@ export default function PinnedCommentsPage() {
             <PageSection
                 id="how-it-works"
                 title="How it works"
-                lead="Three ways to say where, then the comment itself.">
+                lead={<>Three ways to annotate a website. <InlineLink href="#try-it">Try a comment on this page</InlineLink> without posting or creating an account.</>}>
                 <StepsPanel steps={steps} />
+            </PageSection>
+
+            <PageSection
+                id="try-it"
+                title="Try it"
+                lead="Guest comments on this page are public. Keep personal details out of your message and check the screenshot before posting.">
+                <Panel>
+                    <p id="kitchen-hours" className="p-6 text-lg leading-relaxed">The kitchen closes early on Sundays.</p>
+                </Panel>
+                <NumberedList items={[
+                    <>Expand the toolbar if it’s collapsed. Select the sentence above and choose <strong className="font-medium">Comment</strong>.</>,
+                    'Type “What time can I place my last order?”',
+                    <>Choose <strong className="font-medium">Discard</strong> to close the draft without posting.</>
+                ]} />
+                <p className="max-w-[720px] text-sm leading-relaxed text-muted-foreground">
+                    Need a still image? Remove sensitive details first, then <InlineLink href={`${KnownPages.Screenshots}#tool`}>annotate a screenshot</InlineLink> in your browser and download the PNG.
+                </p>
+                <p className="max-w-[720px] text-sm text-muted-foreground">
+                    For your own site, <InlineLink href={KnownPages.App}>create a project</InlineLink> and add its script tag.
+                </p>
             </PageSection>
 
             <PageSection
@@ -168,16 +182,6 @@ export default function PinnedCommentsPage() {
                         <p>Check agreed journeys in the right environment and record the findings and gaps. The <InlineLink href={KnownPages.UserAcceptanceTesting}>manual acceptance-review workflow</InlineLink> keeps individual fix checks separate from the release decision.</p>
                     </Tile>
                 </Panel>
-            </PageSection>
-
-            <PageSection
-                id="try-it"
-                title="Try it"
-                lead="The toolbar at the bottom of this window works on this page, without an account.">
-                <NumberedList items={tryIt} />
-                <p className="max-w-[720px] text-sm text-muted-foreground">
-                    For your own site, <InlineLink href={KnownPages.App}>create a project</InlineLink> and add its script tag.
-                </p>
             </PageSection>
 
             <PageSection

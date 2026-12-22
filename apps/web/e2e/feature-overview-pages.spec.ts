@@ -1,6 +1,7 @@
 import { expect, test, type Locator } from '@playwright/test';
 import { brand } from '@uier/brand';
 import { assertAccessibility } from './accessibility';
+import { selectText, selectionToolbar, toolbar } from './support/toolbar';
 
 // The landing's "What it does" tiles each open a page, and the feature pages made for them
 // (apps/web/docs/feature-pages.md): their sections, links and animated covers. Their claims come from
@@ -21,7 +22,7 @@ const pages = [
     {
         path: '/features/pinned-comments', title: 'Pin comments to text and elements on a live website', footer: 'Pinned comments', cover: 'pinned-comments',
         h1: 'Pin each comment to what it is about',
-        sections: ['How it works', 'The pin', 'When the page changes', 'Draw on the page', 'Try it', 'Questions'],
+        sections: ['How it works', 'Try it', 'The pin', 'When the page changes', 'Draw on the page', 'Questions'],
         still: 'Comments pinned to a button, an area of the map and a few words.'
     },
     {
@@ -181,6 +182,24 @@ test('a tile loop moves nothing around it on a phone', async ({ page }) => {
         }, seconds);
         expect(await geometry(), `${seconds} s`).toEqual(start);
     }
+});
+
+test('the pinned comments exercise lets a guest practice on a sentence without posting', async ({ page }) => {
+    await page.goto('/features/pinned-comments');
+    await expect(toolbar(page)).toBeVisible();
+    await page.getByRole('link', { name: 'Try a comment on this page' }).click();
+    await expect(page).toHaveURL(/#try-it$/);
+    const exercise = page.getByRole('region', { name: 'Try it', exact: true });
+    await expect(exercise.getByText('Guest comments on this page are public.', { exact: false })).toBeVisible();
+    await expect(exercise.getByRole('link', { name: 'annotate a screenshot' })).toHaveAttribute('href', '/features/screenshots#tool');
+    const sentence = 'The kitchen closes early on Sundays.';
+    await expect(exercise.getByText(sentence, { exact: true })).toBeInViewport();
+    await selectText(page, sentence);
+    await selectionToolbar(page).getByRole('button', { name: 'Comment', exact: true }).click();
+    const draft = page.getByRole('dialog', { name: 'New comment', exact: true });
+    await draft.getByRole('textbox', { name: 'Comment', exact: true }).fill('What time can I place my last order?');
+    await draft.getByRole('button', { name: 'Discard', exact: true }).click();
+    await expect(draft).toBeHidden();
 });
 
 for (const feature of pages) {

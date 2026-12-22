@@ -8,13 +8,13 @@ import { useCases } from '@/src/lib/useCases';
 
 // Sources: docs/review-workflow.md (projects, clients, review links and permissions),
 // apps/web/docs/project-review-briefs.md and fix-verification.md (project opt-in).
-// The restaurant example is fictional. Team review rounds are not a required approval workflow.
+// The agency and its clients are fictional. Team review rounds are not a required approval workflow.
 export const metadata = publicPageMetadata(useCases.clientFeedback.path, useCases.clientFeedback);
 
 const steps = [
     { title: 'Prepare the project', text: 'Create a project for the site and add the production and preview addresses that belong to this review. Group projects under a client when you manage several sites.' },
-    { title: 'Agree the brief', text: 'Name the pages, journeys and people for this round in the project’s review brief. Say what is outside the review and when the team will discuss the findings.' },
-    { title: 'Give reviewers access', text: 'Add the script and check installation, then invite the client or deliberately allow guests. Share a review link for the environment you want checked.' },
+    { title: 'Agree the brief', text: <>Adapt the <InlineLink href={`${KnownPages.ClientReviewGuide}#agree-a-review-brief`}>example review brief</InlineLink> for each client. Name the pages and people involved, what to skip and when to discuss the findings.</> },
+    { title: 'Give reviewers access', text: 'Check the installation and the project’s access settings. Send the client the review link for the address you want checked.' },
     { title: 'Discuss one finding at a time', text: 'Pin each comment to the element, area or words it concerns. Reply in that thread to settle the wording or ask for the missing detail.' },
     { title: 'Assign the next change', text: 'Give the thread an owner and a priority. Follow the work in the project’s list or board, then return to the reviewed page after the change is deployed.' }
 ];
@@ -23,7 +23,7 @@ export default function ClientFeedbackPage() {
     return <main className="flex flex-col pb-16">
         <PageHeader
             title="Collect client feedback on the live site"
-            lead="Let clients point to what they mean, keep the discussion beside it and give each next change an owner.">
+            lead="Your client opens the review link, points to the part of the page that needs work and leaves a comment there.">
             <div className="flex flex-wrap items-center gap-2.5">
                 <Button variant="solid" size="lg" href={KnownPages.App}>Create a project</Button>
                 <Button variant="outlined" size="lg" href={KnownPages.ClientReviewGuide}>Plan a client review</Button>
@@ -34,37 +34,51 @@ export default function ClientFeedbackPage() {
             <figure className="overflow-hidden rounded-2xl border">
                 <PinnedSpecimen />
                 <figcaption className="p-6 text-sm leading-relaxed text-muted-foreground">
-                    Mia notices that Sunday still says Closed. She comments on that row: “We open on Sundays now. Can this say 12–22?” The thread stays with the hours while the team discusses the change.
+                    The restaurant has been open on Sundays since May, but the site still says Closed. Mia pins a question to the Sunday row. “Can this say 12–22?”
                 </figcaption>
             </figure>
             <p className="text-sm leading-relaxed text-muted-foreground">
-                Ask Mia when the new hours start. Once she confirms the date, <InlineLink href={KnownPages.WebsiteCopyReview}>preview the new wording on the page</InlineLink> before publishing it.
-                A separate problem with the map gets its own thread. <InlineLink href={KnownPages.PinnedComments}>Pinned comments</InlineLink> explains how a pin follows the page and what happens when its element disappears.
+                Ask Mia if the same hours apply on holidays. Then <InlineLink href={KnownPages.WebsiteCopyReview}>preview the new wording on the page</InlineLink> before publishing it.
+                Use a separate <InlineLink href={KnownPages.PinnedComments}>pinned comment</InlineLink> for the map so the team can check each fix on its own.
+            </p>
+        </PageSection>
+
+        <PageSection id="agency" title="One agency, two client sites" lead={<>In this example, the agency creates a project for each site in one workspace. It chooses <strong className="font-medium">Invited people</strong> on both projects.</>}>
+            <Panel>
+                <Tile title="Restaurant">
+                    <p>Mia signs in as a commenter on the restaurant project only. She and the other restaurant reviewers can read the thread about Sunday hours.</p>
+                </Tile>
+                <Tile title="Florist">
+                    <p>Leo has access only to the florist project. He flags an outdated delivery deadline. Mia cannot see that thread, and Leo cannot open the restaurant review.</p>
+                </Tile>
+                <Tile title="Agency">
+                    <p>A developer on both projects can read both shared threads. With fix verification enabled on each project, the developer can ask Mia to check the hours and Leo to check the deadline after publishing the changes.</p>
+                </Tile>
+            </Panel>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+                Check direct invitations, team membership and access to all projects. Workspace admins have access to every project. Grouping sites by client helps the agency find them, but a client label does not grant access.
+            </p>
+        </PageSection>
+
+        <PageSection id="access" title="Choose who takes part" lead="Reviewers still need access to the site itself. A review link cannot bypass its sign-in page.">
+            <Panel>
+                <Tile title="Can clients comment without installing anything?">
+                    <p>Yes, if the site already runs the uier script. To allow guests, choose <strong className="font-medium">Anyone with the link</strong>. Guests enter their name and comment without a uier account. Anyone who can open that review can read its shared threads.</p>
+                </Tile>
+                <Tile title="What if we cannot add the script?">
+                    <p>Invite each reviewer to the project. Each person must install the <InlineLink href={`${KnownPages.BrowserExtension}#script-or-extension`}>desktop browser extension</InlineLink> and sign in to uier. Check that the project lists the site address and allows comments. Guests and mobile reviewers need the script.</p>
+                </Tile>
+                <Tile title="Who can read a private thread?">
+                    <p>A workspace admin can make a thread private. Only its author and workspace admins can then read it. Explain visibility before sharing a guest link and keep personal details out of feedback.</p>
+                </Tile>
+            </Panel>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+                Read the <InlineLink href={KnownPages.Security}>security page</InlineLink> for details on access and storage.
             </p>
         </PageSection>
 
         <PageSection id="review-round" title="One round, from brief to handoff" lead="Agree the scope before asking people to review.">
             <StepsPanel steps={steps} />
-            <p className="text-sm leading-relaxed text-muted-foreground">
-                The <InlineLink href={KnownPages.ClientReviewGuide}>client-review guide</InlineLink> walks through installation, invitations, review links and handoff. If the team cannot add the script, invited reviewers can use the supported <InlineLink href={KnownPages.BrowserExtension}>browser extension</InlineLink>.
-            </p>
-        </PageSection>
-
-        <PageSection id="access" title="Choose who takes part" lead="A review link opens the toolbar. The project’s access settings decide who can use it.">
-            <Panel>
-                <Tile title="Invited reviewers">
-                    <p>Invite named people when membership and sign-in matter. Reviewers sign in before commenting on a project limited to invited people.</p>
-                </Tile>
-                <Tile title="Guests, when you choose them">
-                    <p>Anyone with the link allows guest comments under a visitor identity. Explain the review’s visibility before sharing it, and keep personal details out of shared feedback.</p>
-                </Tile>
-                <Tile title="Several clients and sites">
-                    <p>Use a project for each review scope and client grouping to find related sites. Check project membership and configured addresses for each one; a client label does not grant access.</p>
-                </Tile>
-            </Panel>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-                A workspace admin can make a thread private to its author and workspace admins. That is a thread setting, not a substitute for agreeing access to the client’s site. The <InlineLink href={KnownPages.Security}>security page</InlineLink> describes the access boundaries.
-            </p>
         </PageSection>
 
         <PageSection id="evidence" title="Send the context the review needs" lead="Leave out sensitive information before posting.">

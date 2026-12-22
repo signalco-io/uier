@@ -72,7 +72,10 @@ export default function OpenSourcePage() {
         <main className="flex flex-col pb-16">
             <PageHeader
                 title="Open source"
-                lead={`${brand.name} is an open-source website feedback tool. The toolbar, browser extensions and web app share one public repository.`}>
+                lead={<>{brand.name} is an open-source website feedback tool that lets you <InlineLink href={KnownPages.PinnedComments}>pin a comment</InlineLink> to a button or selected text on a live page.</>}>
+                <p className="text-base leading-relaxed text-muted-foreground">
+                    The <InlineLink href={`${KnownPages.DeveloperTools}#sandbox`}>local sandbox</InlineLink> keeps test projects and comments in memory. Restarting the server clears them. The web app requires Cosmos DB in production.
+                </p>
                 <div className="flex flex-wrap items-center gap-2.5">
                     <Button variant="solid" size="lg" href={brand.repository}>View on GitHub</Button>
                     <Button variant="outlined" size="lg" href={blob('CONTRIBUTING.md')}>How to contribute</Button>
@@ -82,7 +85,7 @@ export default function OpenSourcePage() {
             <PageSection
                 id="licenses"
                 title="Licenses"
-                lead={<>The web app and browser extensions use the GNU Affero General Public License. The toolbar, UI kit, brand and infrastructure use the MIT license. Each package declares its license in its <code className="font-mono text-[0.875em]">package.json</code>. The root <InlineLink href={blob('LICENSE')}>LICENSE</InlineLink> (AGPL-3.0) covers files without their own license.</>}>
+                lead={<>The web app, comments API and browser extensions use the GNU Affero General Public License. The toolbar package, UI kit, brand and infrastructure use the MIT license. Each package declares its license in its <code className="font-mono text-[0.875em]">package.json</code>. The root <InlineLink href={blob('LICENSE')}>LICENSE</InlineLink> (AGPL-3.0) covers files without their own license.</>}>
                 <Panel as="ul">
                     {packages.map(item => (
                         <li key={item.path} className="flex flex-col gap-1 p-6 md:flex-row md:items-baseline md:gap-6">
@@ -126,7 +129,7 @@ export default function OpenSourcePage() {
                         <p>Open an <InlineLink href={brand.issues}>issue on GitHub</InlineLink>. Security problems go to <InlineLink href={`mailto:${brand.contact.security}`}>{brand.contact.security}</InlineLink> instead.</p>
                     </Tile>
                     <Tile title="Run it locally">
-                        <p>Node.js 26 and pnpm, then <code className="font-mono">pnpm install</code> and <code className="font-mono">pnpm dev</code>. The <InlineLink href={KnownPages.DeveloperTools}>local sandbox</InlineLink> keeps comments in memory. Try the <InlineLink href={KnownPages.McpServer}>MCP server</InlineLink> with a coding agent.</p>
+                        <p>With Node.js 26 and pnpm, run <code className="font-mono">pnpm install</code> and <code className="font-mono">pnpm dev</code> from the repository root. See the <InlineLink href={KnownPages.DeveloperTools}>developer guide</InlineLink> or try the <InlineLink href={KnownPages.McpServer}>MCP server</InlineLink> with a coding agent.</p>
                     </Tile>
                     <Tile title="Open a pull request">
                         <p>Against <code className="font-mono">main</code>, with Conventional Commits. Typecheck, build and end-to-end tests run on every pull request.</p>

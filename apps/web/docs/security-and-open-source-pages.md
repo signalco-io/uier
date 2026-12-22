@@ -17,6 +17,10 @@ from the MIT toolbar package. Its
 repository's `SECURITY.md` and `CONTRIBUTING.md` as counterparts; keep them saying the same thing.
 `e2e/pages.spec.ts` checks them.
 
+The open-source introduction links to pinned comments and the local sandbox before the license list.
+Keep the distinction between temporary in-memory test data and production storage aligned with
+[local development](../../../docs/development.md) and `src/lib/app/store.ts`.
+
 `/security` has a cover beside its header (under it below `lg`): `security/SecurityCover.tsx`, the
 mark inside a large shield with fading outlines over a dot grid. It is static inline SVG and CSS
 drawn only from the brand tokens (so it follows light and dark), `aria-hidden`, with a fixed height

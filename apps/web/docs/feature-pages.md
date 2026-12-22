@@ -29,8 +29,13 @@ Original and Proposed, and copying Exact values for implementation in source. It
 point-mode, composer-popovers, comment-thread, canvas-mode and anchor-recovery notes and the
 [review workflow](../../../docs/review-workflow.md#preview-text-and-style-changes).
 
+The live exercise at `#try-it` follows the first instructions. Keep the public guest warning
+before the sample sentence. The guest can select the sentence, open Comment and choose
+Discard without publishing anything. The exercise links to the local screenshot tool for still
+images. Mirror both choices in `src/lib/markdown/features.ts`.
+
 `/features/screenshots` (`ScreenshotsCover`, which draws the device details with the shared `DeviceDetails`) states the
-screenshot attempt and Attach screenshot, that the composer has no preview, the members-only device details (guests see
+screenshot attempt, thumbnail preview, Remove screenshot and Attach screenshot, the members-only device details (guests see
 the screen size; the user-agent string and IP address are never stored), recordings and attached images, Redact
 screenshot and replacing an image, and what a screenshot can miss. Keep it with the toolbar's screenshots, recordings
 and device-details notes and `docs/api.md`.

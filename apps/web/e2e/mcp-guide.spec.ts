@@ -4,6 +4,18 @@ import { mcpClientConfigurations, mcpPluginCommands } from '../src/lib/mcp/clien
 import { mcpGuide } from '../src/lib/guides/mcp';
 import { assertAccessibility } from './accessibility';
 
+test('the MCP server example separates reading a pin from editing code', async ({ page }) => {
+    await page.goto('/mcp');
+    const example = page.getByRole('region', { name: 'A read-only example' });
+    await expect(example).toContainText('fictional restaurant');
+    await expect(example).toContainText('#book-table');
+    await expect(example).toContainText(/feedback:read.*list_feedback.*get_feedback.*screenshots:read/);
+    await expect(example).toContainText('separate permission to edit the repository');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await example.getByRole('link', { name: 'turn feedback into a tested pull request' }).click();
+    await expect(page).toHaveURL('/guides/feedback-to-pull-request');
+});
+
 test('MCP setup uses the same offered configurations as Account without embedding secrets', async ({ page }) => {
     await page.goto(mcpGuide.path);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(mcpGuide.title);

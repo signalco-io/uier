@@ -30,7 +30,9 @@ export default function DeveloperTools() {
                 <>Open <code>http://localhost:4004/app</code>, sign in with the code displayed locally and create a test project. In Account → API tokens, select the test project and create a token with the default <code>feedback:read</code> permission. For MCP, open Account → Coding agents → Show access tokens and make the same selection there.</>,
                 <>For REST, set <code>UIER_API_TOKEN</code> to your local REST token and run the request below. For MCP, point your client at <code>http://localhost:4004/api/mcp</code> and run <code>tools/list</code> before signing in. Use the local MCP token to call <code>list_projects</code>. Both project lists should include your test project.</>
             ]} />
-            <pre className="overflow-x-auto rounded-lg border bg-muted p-4 text-sm"><code>{'curl --fail-with-body http://localhost:4004/api/v1/projects \\\n  -H "Authorization: Bearer $UIER_API_TOKEN"'}</code></pre>
+            <pre tabIndex={0} aria-label="List local projects" className="overflow-x-auto rounded-lg border bg-muted p-4 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
+                <code>{'curl --fail-with-body http://localhost:4004/api/v1/projects \\\n  -H "Authorization: Bearer $UIER_API_TOKEN"'}</code>
+            </pre>
             <p className="text-sm text-muted-foreground">Restart the local server to clear test projects and tokens. See the <InlineLink href={`${brand.repository}/blob/main/docs/development.md#local-development`}>local development guide</InlineLink>.</p>
         </PageSection>
         <PageSection id="access" title="Free access" lead={brand.pricing}>

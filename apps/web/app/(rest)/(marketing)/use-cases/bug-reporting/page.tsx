@@ -11,26 +11,28 @@ import { useCases } from '@/src/lib/useCases';
 export const metadata = publicPageMetadata(useCases.bugReporting.path, useCases.bugReporting);
 
 const example = [
-    ['Where', 'The booking page on restaurant.example, in the staging environment.'],
-    ['Expected', 'After closing the mobile menu, Book a table can be pressed.'],
-    ['Actual', 'The menu closes, but the booking button remains covered.'],
-    ['Steps', 'Open the booking page. Open the menu, choose Book a table, then close the menu. Try the booking button.'],
+    ['Where', 'The restaurant’s menu page at restaurant.example/menu on staging.'],
+    ['Expected', 'Tapping Book a table opens the reservation form.'],
+    ['Actual', 'The navigation closes, but the page stays dimmed. Tapping Book a table does nothing.'],
+    ['Steps', 'Open the menu page on a phone. Open the site navigation, close it and tap Book a table.'],
     ['Environment', 'Phone-sized window, 390 × 844. Include the actual browser and system versions when available.'],
-    ['Evidence', 'A comment pinned to the booking button, the screenshot if capture succeeds, and a reviewer-started clip if the movement matters.']
+    ['Evidence', 'Pin a comment to the area around Book a table. Include the step that leaves the page dimmed.'],
+    ['Screenshot', 'Show the button and the shaded area after the navigation closes. If the preview cuts off the shading, attach a wider image.'],
+    ['What to record', 'Start with the navigation closed. Open it, close it and tap the button. Pause so the developer can see that the form never opens.']
 ];
 
 export default function BugReportingPage() {
     return <main className="flex flex-col pb-16">
         <PageHeader
             title="Report website bugs with the context to reproduce them"
-            lead="Point to the problem on the live page, describe what should happen and send the evidence a developer needs.">
+            lead="Pin a visual bug report to the page and show the developer how to reproduce it.">
             <div className="flex flex-wrap items-center gap-2.5">
                 <Button variant="solid" size="lg" href={KnownPages.App}>Create a project</Button>
                 <Button variant="outlined" size="lg" href={KnownPages.BugReportTemplate}>Use the bug-report template</Button>
             </div>
         </PageHeader>
 
-        <PageSection id="example" title="A booking bug, ready to hand off" lead="A fictional report from the imaginary restaurant site.">
+        <PageSection id="example" title="A booking bug, ready to hand off" lead="In this fictional example, the booking button stops responding after a reviewer closes the navigation.">
             <div className="overflow-hidden rounded-2xl border">
                 <ContextSpecimen />
                 <dl className="divide-y">
@@ -41,26 +43,26 @@ export default function BugReportingPage() {
                 </dl>
             </div>
             <p className="text-sm leading-relaxed text-muted-foreground">
-                Keep observed facts separate from guesses. If you cannot reproduce the problem twice, say so. The <InlineLink href={KnownPages.BugReportTemplate}>report template</InlineLink> gives you a copyable starting point.
+                If the problem happens only once, say so. Keep guesses about the cause separate from what you saw. Use the <InlineLink href={`${KnownPages.BugReportTemplate}#tool`}>bug report generator</InlineLink> to copy the steps into your tracker.
             </p>
         </PageSection>
 
         <PageSection id="evidence" title="Add evidence you chose to send" lead="A screenshot shows a moment. A short clip can show the steps around it.">
             <Panel>
                 <Tile title="Pin and screenshot">
-                    <p>Comment on an element, selected words or an area. New feedback attempts a screenshot of that spot; capture can miss images, frames, canvas and video, or fail altogether.</p>
+                    <p>Comment on an element, selected words or an area. New feedback attempts a screenshot of that spot. Capture can miss images, frames, canvas and video, or fail altogether.</p>
                     <p>Members can read available browser, system and device details. Guests see the device type and window size. A screenshot alone does not establish a browser version or a cause.</p>
                 </Tile>
                 <Tile title="Record a short clip">
                     <p>Record screen starts only when the reviewer chooses it and selects a source in the browser. Built-in capture records video without sound for up to 60 seconds.</p>
-                    <p>Upload recording accepts an MP4 or WebM clip up to 60 seconds and 25 MiB. It may keep existing audio and file metadata. Preview the clip before sending; leaving or reloading the page ends an unsent capture.</p>
+                    <p>Upload recording accepts an MP4 or WebM clip up to 60 seconds and 25 MiB. It can keep existing audio and file metadata. Preview the clip before sending.</p>
                 </Tile>
                 <Tile title="Continue the same thread">
-                    <p>Replies on the page or in the app can add an image and a recording. Ask for a missing step there, so the discussion stays with the original finding.</p>
+                    <p>A full page load ends the recording and loses an unsent clip. For a bug that spans two pages, send the first clip before leaving. Add the next clip or a screenshot in a reply on the same thread.</p>
                 </Tile>
             </Panel>
             <p className="text-sm leading-relaxed text-muted-foreground">
-                Capture depends on the browser, operating system, HTTPS and the reviewed site’s permissions policy. <InlineLink href={KnownPages.Screenshots}>Screenshots and context</InlineLink> describes the current limits.
+                Capture depends on the browser, operating system, HTTPS and the reviewed site’s permissions policy. If your phone cannot record in the browser, you can upload a compatible clip. <InlineLink href={KnownPages.Screenshots}>Screenshots and context</InlineLink> describes the current limits.
             </p>
             <p className="text-sm leading-relaxed text-muted-foreground">
                 There is no automatic session replay, console-log capture or network-traffic recording. If you need to see what happened before the reviewer started recording, <InlineLink href={KnownPageLinks.comparison('marker-io')}>compare bug reports in uier and Marker.io</InlineLink>.

@@ -8,6 +8,14 @@ export const features: DocumentPage[] = [
         description: 'Pin feedback to an element, an area or a few words on a live website.',
         body: () => `Open the toolbar, point to an element, drag across an area or select text. Write the comment and post it. The numbered pin follows its target as the page changes size. Open it to read the thread.
 
+## Try a comment without posting
+
+Guest comments in the ${link('live exercise', KnownPages.PinnedComments + '#try-it')} are public. Select “The kitchen closes early on Sundays.” Choose Comment and ask “What time can I place my last order?” Choose Discard to close the draft without posting.
+
+For a still image, remove sensitive details before using the ${link('local screenshot tool', KnownPages.Screenshots + '#tool')}.
+
+## Find a pin again
+
 If the target is inside a menu, open the menu first. When uier cannot find the spot, the author or an admin can reattach the thread. Marking it Done hides its pin.
 
 ## Preview a change

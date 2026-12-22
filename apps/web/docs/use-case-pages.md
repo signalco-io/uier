@@ -9,8 +9,8 @@ The public acquisition pages explain five distinct situations:
   and [review](../../../packages/toolbar/docs/comment-thread.md#reviewing-a-saved-suggestion)
   contracts and the privacy policy’s AI disclosure.
 
-- `/use-cases/client-feedback`: a client review round, project and client grouping, a brief,
-  invited/guest access, discussion, ownership and handoff.
+- `/use-cases/client-feedback`: an agency reviewing two client sites, the first client comment,
+  a reusable brief, invited and guest access, discussion, ownership and handoff.
 - `/use-cases/bug-reporting`: a reproducible website finding with expected/actual behavior, steps,
   environment, chosen evidence and developer handoff.
 - `/use-cases/user-acceptance-testing`: a manual acceptance round with agreed journeys, separate
@@ -26,11 +26,18 @@ No outcome writes to a project, runs a test or grants approval.
 
 ## Sources and boundaries
 
-Keep project/site access, client grouping, review links, guest identity, assignment and environments
-with [the review workflow](../../../docs/review-workflow.md), the review-brief note and the relevant
-feature pages. A client label never grants access. The restaurant scenarios are fictional examples,
-not customer evidence, measured results or automated test output. Review observations and team-level
-release decisions are team practices; uier records findings and thread decisions.
+Keep project and site access, client grouping, review links, guest identity, assignment and environments
+with [the review workflow](../../../docs/review-workflow.md) and [review briefs](project-review-briefs.md).
+The agency, restaurant and florist are fictional. uier records findings and thread decisions.
+The team decides whether to release.
+
+The agency example assumes two invited-only projects with separate commenter grants. Check
+[team and workspace grants](../src/lib/app/accessRules.ts) before assuming isolation. A client label
+never grants access. The developer can see shared threads in both projects. A private website
+thread is visible only to its author and workspace admins. Link directly to the reusable brief in
+the client-review guide. Guest feedback without a browser install requires the site script and
+guest access. The [desktop extension](browser-extension.md) requires sign-in and project access.
+Neither method grants access to the site itself.
 
 `/features/pinned-comments` remains the canonical annotation explanation. It links the use cases;
 the client-review guide does too. Do not duplicate it at `/features/website-annotation` or
@@ -42,9 +49,12 @@ The bug-reporting evidence section links to the Marker.io comparison for teams t
 events from before a recording started. Keep these links in the initial page content.
 
 Capture copy follows [screenshots](../../../docs/review-workflow.md#screenshots),
-[recordings](../../../docs/recordings.md) and the Screenshots and context feature page. Capture is
-an attempt; the composer has no screenshot preview. Attach screenshot can omit the image before
-posting, while Redact screenshot edits an already saved image and cannot recall earlier copies.
+[recordings](../../../docs/recordings.md) and the Screenshots and context feature page. The booking
+example pairs a screenshot of the dimmed page with a recording of opening and closing the navigation.
+For a full page load, send any clip first and add more evidence in a reply. The report generator
+stays in the template guide. Capture can fail. Select the thumbnail for a preview or choose
+**Remove screenshot** to omit the image before posting. **Redact screenshot** edits an already saved image and
+cannot recall earlier copies.
 Explicit screen recording is not automatic session replay, console-log capture or network recording.
 Keep the 60-second/25-MiB limits, video-only built-in capture, uploaded-audio/metadata caveat,
 navigation/browser/policy limits and absent video redaction accurate.
