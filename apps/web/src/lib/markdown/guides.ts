@@ -3,6 +3,7 @@ import { KnownPages } from '../../knownPages';
 import { embedScript, nextJsSnippet } from '../app/integration';
 import { mcpEndpoint } from '../developerPages';
 import { guides } from '../guides';
+import { gardenScreenshot, gardenSuggestion, proposedChecks, proposedReply } from '../guides/grediceReview';
 import { installationGuides, installationSourcesCheckedOn, type InstallationGuideKey } from '../guides/installations';
 import { countSources, countViews } from '../guides/privateCommentCounts';
 import { bugReportTemplate, websiteReviewChecklist } from '../guides/reviewResources';
@@ -116,7 +117,26 @@ Group reports by observable problem and include a link, impact, supporting evide
 Pin one issue per thread. Include expected and actual behavior and a reproducible test. Ask the coding agent to run the test after the fix, then repeat the journey on the deployed site. See the ${link('review checklist', KnownPages.ReviewChecklist)}.`,
     clientReviews: () => `Agree on the pages, deadline, reviewer access and who decides when work is complete. Test the review link and the site’s own sign-in before sharing it.
 
-Leave one ${link('pinned comment', KnownPages.PinnedComments)} per finding with expected behavior and checked evidence. Assign an owner and agree on the next step. After deployment, request ${link('fix verification', KnownPages.FixVerification)} for individual changes that need client confirmation.`,
+Leave one ${link('pinned comment', KnownPages.PinnedComments)} per finding with expected behavior and checked evidence. See the ${link('Gredice website review example', KnownPages.GrediceReviewGuide)}. Assign an owner and agree on the next step. After deployment, request ${link('fix verification', KnownPages.FixVerification)} for individual changes that need client confirmation.`,
+    grediceReview: () => `## Open comment
+
+In the ${link('full-size screenshot', gardenScreenshot)} of the ${link('Gredice homepage', 'https://www.gredice.com/')}, pin 1 sits between the headline and the garden preview. The button reads “Prikaži 3D vrt” (Show the 3D garden).
+
+> ${gardenSuggestion}
+
+## Proposed reply
+
+${proposedReply}
+
+## Proposed checks for the hint
+
+If the team agrees on the suggestion, test these points.
+
+${proposedChecks.map(check => `- **${check.title}.** ${check.text}`).join('\n')}
+
+If a change goes live, repeat the checks on the same page. Record the device, browser, when the hint appeared and what happened on the first drag. Mark gaps in the ${link('website review checklist', KnownPages.ReviewChecklist + '#tool')} and ask a reviewer to ${link('verify the change', KnownPages.FixVerification)}.
+
+${link('Try a pinned comment', KnownPages.PinnedComments + '#try-it')}`,
     reviewChecklist: () => code('text', websiteReviewChecklist),
     bugReport: () => code('text', bugReportTemplate)
 };

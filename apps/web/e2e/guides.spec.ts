@@ -33,6 +33,33 @@ test('each guide links back to the guides and outlines its sections', async ({ p
 for (const guide of Object.values(guides))
     test(`${guide.path} is accessible`, ({ page }) => assertAccessibility(page, guide.path));
 
+test.describe('Gredice website review example', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('the open suggestion, full-size screenshot and proposed checks work without scripts', async ({ page }) => {
+        await page.goto(guides.index.path);
+        await page.getByRole('main').getByRole('link', { name: guides.grediceReview.title, exact: true }).click();
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(guides.grediceReview.title);
+
+        const figure = page.getByRole('figure');
+        const image = figure.getByRole('img', { name: /open uier thread next to the Gredice garden preview/ });
+        await image.scrollIntoViewIfNeeded();
+        await expect.poll(() => image.evaluate(node => node instanceof HTMLImageElement && node.complete && node.naturalWidth > 0)).toBe(true);
+        await expect(figure).toContainText('Open · Comment 1');
+        await expect(figure.locator('blockquote')).toHaveText('Could we add a “Drag to rotate” hint above the garden?');
+        await expect(page.getByRole('heading', { name: 'Proposed reply' })).toBeVisible();
+        const checks = page.getByRole('region', { name: 'Proposed checks for the hint' });
+        await expect(checks.getByRole('heading', { level: 3 })).toHaveText(['Timing', 'Placement', 'Mouse', 'Touch']);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+        const original = figure.getByRole('link', { name: 'Open full-size screenshot (2400 × 1500)' });
+        await expect(original).toHaveAttribute('href', '/guides/gredice-website-review.png');
+        await original.click();
+        await expect(page.locator('img')).toHaveJSProperty('naturalWidth', 2400);
+        await expect(page.locator('img')).toHaveJSProperty('naturalHeight', 1500);
+    });
+});
+
 test('practical guides have useful scope, examples and working crosslinks', async ({ page }) => {
     await page.goto('/guides');
     await page.getByRole('main').getByRole('link', { name: guides.reviewChecklist.title, exact: true }).click();

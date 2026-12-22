@@ -48,6 +48,7 @@ export async function SiteFooter() {
                         { label: 'MCP setup', href: KnownPages.McpGuide },
                         { label: 'Private comment counts', href: KnownPages.PrivateCommentCountsGuide },
                         { label: 'Website review checklist', href: KnownPages.ReviewChecklist },
+                        { label: 'Gredice review example', href: KnownPages.GrediceReviewGuide },
                         { label: 'Bug-report template', href: KnownPages.BugReportTemplate },
                         { label: 'Compare website feedback tools', href: KnownPages.Compare },
                         { label: 'Open source', href: KnownPages.OpenSource },

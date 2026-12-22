@@ -203,6 +203,7 @@ test('public Markdown keeps capabilities, limitations, sources and setup example
             'sidebarActivity.api.spec.ts#L139-L159', 'sidebarActivity.api.spec.ts#L161-L179', 'sidebar-projects.spec.ts#L66-L84',
             '516', '1 open comment', 'Make private', 'https://uier.io/guides/feedback-to-pull-request'],
         ['/guides/nextjs', 'next/script', 'YOUR_PROJECT_CODE'],
+        ['/guides/gredice-website-review', 'https://uier.io/guides/gredice-website-review.png', 'Could we add a “Drag to rotate” hint above the garden?', 'Proposed reply', 'Proposed checks', 'Mouse', 'Touch'],
         ['/guides/html', 'data-uier-project', 'YOUR_PROJECT_CODE']
     ] as const;
     for (const [path, ...expected] of cases) {
