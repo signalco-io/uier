@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { changedUrls, contentHash, publicUrl, validateManifest, submit, config } from './search-index.mjs';
+import { changedUrls, contentHash, datePages, stampSitemap, publicUrl, validateManifest, submit, config } from './search-index.mjs';
 
 const revision = 'a'.repeat(40);
 const manifest = entries => ({ version: 1, revision, pages: entries.map(([path, content]) => ({ url: `https://uier.io${path}`, hash: contentHash(content) })) });
@@ -35,6 +35,50 @@ test('JSON-LD and metadata changes notify search engines', () => {
     const a = page('Review', '<script type="application/ld+json">{"name":"uier"}</script>');
     assert.notEqual(contentHash(a), contentHash(a.replace('"uier"', '"signalco"')));
     assert.notEqual(contentHash(a), contentHash(a.replace('<title>uier', '<title>Guides')));
+});
+
+test('editorial changes advance only the affected dates, including a return to older copy', () => {
+    const make = (path, html) => ({ url: 'https://uier.io' + path, hash: contentHash(html), editorialHash: contentHash(html, true) });
+    const home = make('/', page('Welcome'));
+    const guide = make('/guides', page('Step 1'));
+    const history = { '/': { editorialHash: home.editorialHash, lastmod: '2025-01-10' } };
+    const previous = { version: 1, revision, pages: [{ ...home, lastmod: '2025-01-10' }, { ...guide, lastmod: '2025-01-15' }] };
+    const shell = make('/', page('Welcome').replace('</body>', '<footer>Revised footer</footer></body>'));
+    assert.notEqual(home.hash, shell.hash);
+    const edited = make('/guides', page('Step 1').replace('href="/guides"', 'href="/compare"'));
+    const dates = datePages([shell, edited, make('/contact', page('Contact'))], previous, '2025-02-01', history);
+    assert.deepEqual(dates.map(p => p.lastmod), ['2025-01-10', '2025-02-01', '2025-02-01']);
+    const republished = datePages([home], { ...previous, pages: [make('/', page('New welcome'))] }, '2025-03-01', history);
+    assert.equal(republished[0].lastmod, '2025-03-01');
+    assert.notEqual(home.editorialHash, make('/', page('Welcome').replace('<title>uier', '<title>Changed')).editorialHash);
+    assert.deepEqual(changedUrls(previous, { ...previous, pages: [{ ...home, lastmod: '2025-01-16' }, guide] }), []);
+});
+
+test('legacy and offline builds use history only for an exact match and never invent a date', () => {
+    const legacy = manifest([['/', page('Original')]]);
+    const original = { ...legacy.pages[0], editorialHash: contentHash(page('Original'), true) };
+    const history = { '/': { editorialHash: original.editorialHash, lastmod: '2025-01-01' } };
+    assert.equal(datePages([original], legacy, '2025-01-02', history)[0].lastmod, '2025-01-01');
+    assert.equal(datePages([original], legacy, '2025-01-02', {})[0].lastmod, undefined);
+    const edited = { ...original, hash: contentHash(page('Revised')), editorialHash: contentHash(page('Revised'), true) };
+    assert.equal(datePages([edited], null, undefined, history)[0].lastmod, undefined);
+    assert.equal(datePages([edited], legacy, '2025-01-02', history)[0].lastmod, '2025-01-02');
+    assert.equal(datePages([original], null, undefined, history)[0].lastmod, '2025-01-01');
+});
+
+test('sitemap stamping is repeatable and omits live status and unknown dates', () => {
+    const input = '<url><loc>https://uier.io</loc></url><url><loc>https://uier.io/status</loc></url>';
+    const dates = new Map([['https://uier.io/', '2025-02-28']]);
+    const output = stampSitemap(input, dates);
+    assert.equal(output, input.replace('</loc>', '</loc><lastmod>2025-02-28</lastmod>'));
+    assert.equal(stampSitemap(output, dates), output);
+    assert.equal(stampSitemap(output, new Map()), input);
+    for (const lastmod of ['2025-02-29', '9999-12-31', '2025-01-01</lastmod>', null]) {
+        const before = manifest([['/', page('Existing')]]);
+        before.pages[0].lastmod = lastmod;
+        assert.throws(() => validateManifest(before), /Invalid search manifest page/);
+        assert.throws(() => stampSitemap(input, new Map([['https://uier.io/', lastmod]])), /Invalid sitemap date/);
+    }
 });
 
 test('only exact public canonical addresses can enter a manifest', () => {

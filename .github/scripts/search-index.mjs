@@ -21,16 +21,24 @@ export function publicUrl(value) {
 }
 
 /** Search content, excluding build IDs, CSS and framework bootstrap payloads. */
-export function contentHash(html) {
+export function contentHash(html, mainOnly = false) {
     const structured = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)]
         .map(match => JSON.stringify(JSON.parse(match[1])));
     const clean = html.replace(/<(script|style|template)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
-    const body = clean.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1] ?? clean;
+    const full = clean.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1] ?? clean;
+    // Keep IndexNow's full-page signal, but don't redate every page for a footer edit.
+    const body = mainOnly ? full.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? full : full;
     const text = body.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
     const links = [...body.matchAll(/\b(?:href|src|alt)="([^"]*)"/g)].map(match => stableAsset(match[1]));
     const metadata = [...clean.matchAll(/<title>([\s\S]*?)<\/title>|<meta\b[^>]*(?:name|property)="(?:description|og:[^"]+|twitter:[^"]+)"[^>]*>/gi)]
         .map(match => stableAsset(match[0]));
     return sha256(JSON.stringify({ text, links, metadata, structured }));
+}
+
+function validDate(value) {
+    return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+        && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value
+        && Date.parse(value) <= Date.now();
 }
 
 export function validateManifest(value) {
@@ -40,7 +48,9 @@ export function validateManifest(value) {
     const seen = new Set();
     for (const page of value.pages) {
         const url = publicUrl(page.url);
-        if (!/^[a-f0-9]{64}$/.test(page.hash) || seen.has(url)) throw new Error('Invalid search manifest page');
+        if (!/^[a-f0-9]{64}$/.test(page.hash) || seen.has(url)
+            || (page.editorialHash !== undefined && !/^[a-f0-9]{64}$/.test(page.editorialHash))
+            || (page.lastmod !== undefined && !validDate(page.lastmod))) throw new Error('Invalid search manifest page');
         seen.add(url);
     }
     return value;
@@ -63,31 +73,70 @@ async function readPublished(fetcher = fetch) {
     return validateManifest(JSON.parse(text));
 }
 
+// A historical date belongs to one exact revision of the page's main content and metadata.
+// The first production manifest predates editorial hashes. Unknown dates stay absent.
+export function datePages(pages, previous, publishedDate, history) {
+    const old = new Map((previous ? validateManifest(previous).pages : []).map(page => [publicUrl(page.url), page]));
+    return pages.map(page => {
+        const prior = old.get(page.url);
+        const seed = history[new URL(page.url).pathname];
+        let lastmod;
+        if (prior?.editorialHash === page.editorialHash && prior?.lastmod) lastmod = prior.lastmod;
+        else if (previous && (!prior || (prior.editorialHash && prior.editorialHash !== page.editorialHash)))
+            lastmod = publishedDate;
+        else if (seed?.editorialHash === page.editorialHash) lastmod = seed.lastmod;
+        else if (prior && !prior.editorialHash && prior.hash !== page.hash) lastmod = publishedDate;
+        if (lastmod === undefined) return page;
+        if (!validDate(lastmod)) throw new Error('Invalid sitemap date');
+        return { ...page, lastmod };
+    });
+}
+
+export function stampSitemap(xml, dates) {
+    // next-sitemap emits one loc per url. Replace any earlier stamp on repeated finalization.
+    return xml.replace(/<loc>([^<]+)<\/loc>(?:\s*<lastmod>[^<]*<\/lastmod>)?/g, (_, href) => {
+        const date = dates.get(publicUrl(href));
+        if (date !== undefined && !validDate(date)) throw new Error('Invalid sitemap date');
+        return '<loc>' + href + '</loc>' + (date ? '<lastmod>' + date + '</lastmod>' : '');
+    });
+}
+
 export async function generate() {
     const publicDir = resolve(root, 'apps/web/public');
     const index = await readFile(resolve(publicDir, 'sitemap.xml'), 'utf8');
     const pages = [];
+    const sitemaps = new Map();
     for (const match of index.matchAll(/<loc>([^<]+)<\/loc>/g)) {
         const child = new URL(match[1]);
         if (child.origin !== origin || !/^\/sitemap(?:-\d+)?\.xml$/.test(child.pathname)) throw new Error('Invalid sitemap index');
-        const xml = await readFile(resolve(publicDir, child.pathname.slice(1)), 'utf8');
+        const filename = resolve(publicDir, child.pathname.slice(1));
+        const xml = await readFile(filename, 'utf8');
+        sitemaps.set(filename, xml);
         for (const entry of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
             const url = publicUrl(entry[1]);
             const path = new URL(url).pathname;
             // Its shell now prerenders, but live health remains outside content-update submissions.
             if (path === '/status') continue;
-            try {
-                const html = await readFile(resolve(root, `apps/web/.next/server/app/${path === '/' ? 'index' : path.slice(1)}.html`), 'utf8');
-                if (/<meta\b[^>]*name="robots"[^>]*content="[^"]*noindex/i.test(html)) continue;
-                pages.push({ url, hash: contentHash(html) });
-            } catch (error) {
-                // Dynamic status pages remain discoverable through the sitemap. Live health is not a content update.
-                if (error.code !== 'ENOENT' || path !== '/status') throw error;
-            }
+            const file = path === '/' ? 'index' : path.slice(1);
+            const html = await readFile(resolve(root, 'apps/web/.next/server/app', file + '.html'), 'utf8');
+            if (/<meta\b[^>]*name="robots"[^>]*content="[^"]*noindex/i.test(html)) continue;
+            pages.push({ url, hash: contentHash(html), editorialHash: contentHash(html, true) });
         }
     }
     const revision = process.env.GITHUB_SHA || execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
-    const manifest = validateManifest({ version: 1, revision, pages: pages.sort((a, b) => a.url.localeCompare(b.url)) });
+    const history = JSON.parse(await readFile(resolve(root, '.github/sitemap-dates.json'), 'utf8'));
+    // Use the same published snapshot as IndexNow. No network or clock-derived publication dates.
+    const previous = process.env.UIER_DEPLOYMENT_ENV === 'production' && process.env.GITHUB_SHA
+        ? JSON.parse(await readFile(resolve(root, 'indexnow-before.json'), 'utf8')) : null;
+    let publishedDate;
+    if (previous) {
+        const timestamp = execFileSync('git', ['show', '-s', '--format=%ct', 'HEAD'], { cwd: root, encoding: 'utf8' });
+        publishedDate = new Date(Number(timestamp) * 1000).toISOString().slice(0, 10);
+    }
+    const dated = datePages(pages, previous, publishedDate, history);
+    const manifest = validateManifest({ version: 1, revision, pages: dated.sort((a, b) => a.url.localeCompare(b.url)) });
+    const dates = new Map(dated.map(page => [page.url, page.lastmod]));
+    for (const [filename, xml] of sitemaps) await writeFile(filename, stampSitemap(xml, dates));
     await writeFile(resolve(publicDir, 'search-index.json'), `${JSON.stringify(manifest)}\n`);
     console.log(`Search manifest: ${pages.length} static public pages`);
 }
