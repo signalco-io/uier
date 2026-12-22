@@ -33,6 +33,13 @@ export const guides = {
         path: '/guides/client-website-reviews',
         section: 'Guides'
     },
+    grediceReview: {
+        title: 'Review the 3D garden on Gredice',
+        searchTitle: 'Website review example for the Gredice 3D garden',
+        description: 'Should a “Drag to rotate” hint appear on the preview or inside the garden? Turn one pinned comment into checks for mouse and touch.',
+        path: KnownPages.GrediceReviewGuide,
+        section: 'Guides'
+    },
     nextJs: {
         title: 'Add website feedback to Next.js',
         description: 'Install the uier toolbar in the App Router with next/script and check it on your project’s site.',

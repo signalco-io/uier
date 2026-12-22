@@ -5,6 +5,7 @@ import { brand } from '@uier/brand';
 const publicPages = [
     '/guides/private-comment-counts',
     '/about', '/contact', '/developers', '/mcp',
+    '/guides/gredice-website-review',
     '/guides/feedback-to-pull-request', '/guides/ai-feedback-triage', '/guides/review-ai-generated-websites', '/use-cases/staging-feedback', '/use-cases/website-copy-review',
     '/compare/userback', '/compare/ruttl', '/guides/wordpress', '/guides/html', '/guides/react', '/guides/webflow', '/guides/shopify', '/guides/mcp', '/use-cases/client-feedback', '/use-cases/bug-reporting', '/use-cases/user-acceptance-testing','/compare', '/compare/website-feedback-tools', '/compare/bugherd', '/compare/marker-io', '/compare/usersnap', '/compare/pastel', '/guides', '/guides/client-website-reviews', '/guides/nextjs', '/guides/website-review-checklist', '/guides/website-bug-report-template', '/', '/brand', '/brand/components', '/features/ai', '/features/board', '/features/feedback-triage', '/features/fix-verification', '/features/inbox', '/features/page-checks', '/features/pinned-comments', '/features/screenshots', '/features/threads', '/legal/privacy-policy', '/security', '/open-source', '/status'];
 
@@ -25,6 +26,7 @@ test('footer links to the contact and social destinations', async ({ page }) => 
     await expect(footer.getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute('href', brand.social.github);
     await expect(footer.getByRole('link', { name: 'GitHub organization' })).toHaveAttribute('href', 'https://github.com/signalco-io/');
     await expect(footer.getByRole('link', { name: 'Website copy review' })).toHaveAttribute('href', '/use-cases/website-copy-review');
+    await expect(footer.getByRole('link', { name: 'Gredice review example' })).toHaveAttribute('href', '/guides/gredice-website-review');
     await expect(footer.getByRole('link', { name: 'Staging feedback' })).toHaveAttribute('href', '/use-cases/staging-feedback');
     await expect(footer.getByRole('link', { name: 'About uier' })).toHaveAttribute('href', '/about');
     await expect(footer.getByRole('link', { name: 'Contact uier' })).toHaveAttribute('href', '/contact');

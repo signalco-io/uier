@@ -5,7 +5,7 @@ import { CommentCounts } from '@/src/components/marketing/guides/CommentCounts';
 import { ClientReviewThumbnail, ExtensionThumbnail, NextJsThumbnail, ProjectCodeSpecimen, SiteAddressesSpecimen, StatusFlowSpecimen } from '@/src/components/marketing/guides/GuideSpecimens';
 import { publicPageMetadata } from '@/src/lib/metadata';
 import { guides } from '@/src/lib/guides';
-import { BugReportSpecimen, ReviewChecklistSpecimen } from '@/src/components/marketing/guides/PracticalReviewSpecimens';
+import { BugReportSpecimen, GardenCommentSpecimen, ReviewChecklistSpecimen } from '@/src/components/marketing/guides/PracticalReviewSpecimens';
 import { ThreadSpecimen } from '@/src/components/marketing/LandingSpecimens';
 import { AgentSpecimen } from '@/src/components/marketing/AiSpecimens';
 
@@ -57,6 +57,7 @@ export default function GuidesPage() {
                 <GuideTeaser wide href={guides.aiReview.path} title={guides.aiReview.title} description={guides.aiReview.description} label="Review a generated site" picture={<SiteAddressesSpecimen />} />
                 <GuideTeaser href={guides.reviewChecklist.path} title={guides.reviewChecklist.title} description={guides.reviewChecklist.description} label="Review checklist" picture={<ReviewChecklistSpecimen />} />
                 <GuideTeaser href={guides.bugReport.path} title={guides.bugReport.title} description={guides.bugReport.description} label="Report template" picture={<BugReportSpecimen />} />
+                <GuideTeaser wide href={guides.grediceReview.path} title={guides.grediceReview.title} description={guides.grediceReview.description} label="Website review example" picture={<GardenCommentSpecimen />} />
             </div>
         </section>
         <section id="connect-a-coding-tool" aria-labelledby="connect-a-coding-tool-title" className="flex flex-col gap-8 pt-16 md:pt-24">

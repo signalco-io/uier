@@ -3,6 +3,7 @@ export const KnownPages = {
     Guides: '/guides',
     Compare: '/compare',
     ClientReviewGuide: '/guides/client-website-reviews',
+    GrediceReviewGuide: '/guides/gredice-website-review',
     NextJsGuide: '/guides/nextjs',
     WordPressGuide: '/guides/wordpress',
     HtmlGuide: '/guides/html',

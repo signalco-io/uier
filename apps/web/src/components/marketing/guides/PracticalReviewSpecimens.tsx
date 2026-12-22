@@ -1,4 +1,17 @@
 import { BugIcon, ClipboardListIcon, SquareIcon } from 'lucide-react';
+import { Pin } from '@uier/brand/Pin';
+import { gardenSuggestion } from '@/src/lib/guides/grediceReview';
+
+/** A compact preview of the open thread on the guide index. */
+export function GardenCommentSpecimen() {
+    return <div aria-hidden="true" className="flex w-full max-w-sm items-start gap-2">
+        <Pin number={1} size={28} className="shrink-0" />
+        <div className="flex flex-col gap-3 rounded-xl border bg-background p-5">
+            <span className="text-sm font-medium text-muted-foreground">Open</span>
+            <span className="leading-relaxed">{gardenSuggestion}</span>
+        </div>
+    </div>;
+}
 
 /** Conceptual review notes, not an automated score or a customer report. */
 export function ReviewChecklistSpecimen() {
