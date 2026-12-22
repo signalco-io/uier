@@ -98,6 +98,54 @@ for (const populated of [false, true]) {
     });
 }
 
+test('Projects keeps account data out of the shared frame on repeat loads', async ({ page, browser, baseURL }) => {
+    test.setTimeout(60_000);
+    const owner = uniqueEmail('projects-owner');
+    const other = uniqueEmail('projects-other');
+    const name = 'Private orchard';
+    const client = 'Private growers';
+    await signIn(page, owner);
+    const id = await createProject(page, { urls: ['https://orchard.example.com'], name, clientName: client });
+    const ownerSession = await page.context().storageState();
+    const second = await browser.newPage({ baseURL });
+    let otherSession;
+    try {
+        await signIn(second, other);
+        otherSession = await second.context().storageState();
+    } finally { await second.close(); }
+
+    // Carry only the session cookies. IndexedDB can otherwise paint this person's own sidebar
+    // over the server frame, hiding whether the shared shell contains private data.
+    for (const session of [ownerSession, otherSession, ownerSession]) {
+        const visit = await browser.newPage({ baseURL, storageState: { cookies: session.cookies, origins: [] } });
+        try {
+            const frame = visit.locator('[data-shell-frame]');
+            await instant(visit, async () => {
+                const response = await visit.goto('/app/projects', { waitUntil: 'domcontentloaded' });
+                expect(response?.headers()['cache-control']).toContain('no-store');
+                await expect(frame).toBeVisible();
+                await expect(visit.getByRole('status').filter({ hasText: 'Loading…' })).toBeVisible();
+                const html = await visit.content();
+                for (const value of [owner, other, name, client, id]) expect(html).not.toContain(value);
+            }, { baseURL });
+            // The app CSP blocks Next's test-only inline unlock script. Compare with a real
+            // request using the same cookies after release, without relaxing that policy.
+            const completed = await visit.reload();
+            expect(completed?.headers()['cache-control']).toContain('no-store');
+            await expect(frame).toBeHidden();
+            const main = visit.getByRole('main');
+            if (session === ownerSession) {
+                await expect(main.getByRole('link', { name, exact: true })).toBeVisible();
+                await expect(main).toContainText(client);
+            } else {
+                await expect(main.getByText('No active projects', { exact: true })).toBeVisible();
+                const html = await visit.content();
+                for (const value of [owner, name, client, id]) expect(html).not.toContain(value);
+            }
+        } finally { await visit.close(); }
+    }
+});
+
 test('Status initial load already provides its useful shell', async ({ page, baseURL }, info) => {
     const services = page.getByRole('region', { name: 'Services' }).getByRole('listitem');
     await instant(page, async () => {

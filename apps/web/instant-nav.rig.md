@@ -25,6 +25,9 @@
   welcomePending and sign-in can redirect. Tests reach the actual source and
   completed destination before trusting locked failures. Local service status is operational.
 - CONTRACTS:
+  - Hard `/app/projects` with session cookies only, alternating two accounts and returning to
+    the first. The frame and loading status appear without private values. Only the owner sees
+    the project and client on an unlocked reload. Each document is served with `no-store`.
   - `/app/projects` → real Create project Link → `/app/projects/new`: heading,
     explanation and project type immediately. Website mode shows four onboarding steps and
     the site addresses. Files-only mode hides them. The addresses and the project name can
