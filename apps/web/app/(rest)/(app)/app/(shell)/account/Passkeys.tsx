@@ -17,6 +17,7 @@ import { Spinner } from '@/src/components/ui/spinner';
 import { Section } from '@/src/components/app/PageHeader';
 import { accountTitles } from '@/src/components/app/account/accountSections';
 import { FormMessage } from '@/src/components/app/FormMessage';
+import { nameFieldProps, useNameSave } from '@/src/components/app/NameSave';
 import { DateTime } from '@/src/components/app/comments/DateTime';
 import { forgetPasskey, passkeyPromptError } from '@/src/components/app/passkeyCeremony';
 import type { ActionState } from '@/src/lib/app/actionResult';
@@ -117,36 +118,35 @@ function PasskeyRow({ passkey }: { passkey: PasskeyView }) {
 function RenamePasskey({ passkey }: { passkey: PasskeyView }) {
     const { t } = useAppI18n();
     const [open, setOpen] = useState(false);
+    const save = useNameSave(async (_, fields) => {
+        const result = await renamePasskeyAction(passkey.id, String(fields.get('name')));
+        if (result?.ok) setOpen(false);
+        return result;
+    });
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open} onOpenChange={next => {
+            if (save.pending) return;
+            save.clear();
+            setOpen(next);
+        }}>
             <DialogTrigger render={<Button variant="ghost" size="icon-sm" aria-label={t("Rename {value1}", { value1: passkey.name })} />}>
                 <PencilIcon />
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent showCloseButton={!save.pending}>
                 {/* Unmounted when closed, so every opening starts from the saved name */}
-                <RenameForm passkey={passkey} onSaved={() => setOpen(false)} />
+                <RenameForm passkey={passkey} save={save} />
             </DialogContent>
         </Dialog>
     );
 }
 
-function RenameForm({ passkey, onSaved }: { passkey: PasskeyView; onSaved: () => void }) {
+function RenameForm({ passkey, save }: { passkey: PasskeyView; save: ReturnType<typeof useNameSave> }) {
     const { t } = useAppI18n();
     const id = useId();
     const [name, setName] = useState(passkey.name);
-    const [state, setState] = useState<ActionState>(null);
-    const [pending, startTransition] = useTransition();
-    const save = (event: React.FormEvent) => {
-        event.preventDefault();
-        startTransition(async () => {
-            const result = await renamePasskeyAction(passkey.id, name);
-            setState(result);
-            if (result?.ok)
-                onSaved();
-        });
-    };
+    const { state, formProps, pending, errorId } = save;
     return (
-        <form onSubmit={save} className="flex flex-col gap-6">
+        <form {...formProps} className="flex flex-col gap-6">
             <DialogHeader>
                 <DialogTitle>{t("Rename passkey")}</DialogTitle>
                 <DialogDescription>{t("A name helps you tell your passkeys apart, such as the device or password manager it is on.")}</DialogDescription>
@@ -154,15 +154,17 @@ function RenameForm({ passkey, onSaved }: { passkey: PasskeyView; onSaved: () =>
             <FieldGroup>
                 <Field>
                     <FieldLabel htmlFor={`${id}-name`}>{t("Passkey name")}</FieldLabel>
-                    <Input id={`${id}-name`} value={name} onChange={event => setName(event.target.value)} required maxLength={MAX_PASSKEY_NAME_LENGTH} />
+                    <Input id={`${id}-name`} name="name" value={name} {...nameFieldProps(pending, errorId)}
+                        onChange={event => setName(event.target.value)} required maxLength={MAX_PASSKEY_NAME_LENGTH} />
                 </Field>
             </FieldGroup>
-            <FormMessage state={state} />
+            <FormMessage state={state} errorId={errorId} pending={pending} />
             <DialogFooter>
-                <DialogClose render={<Button type="button" variant="outline" />}>{t("Cancel")}</DialogClose>
+                <DialogClose disabled={pending} render={<Button type="button" variant="outline" />}>{t("Cancel")}</DialogClose>
                 <Button type="submit" disabled={pending}>
                     {pending && <Spinner data-icon="inline-start" />}
-                    {t("Save")}{' '}</Button>
+                    {errorId ? t("Try again") : t("Save")}
+                </Button>
             </DialogFooter>
         </form>
     );

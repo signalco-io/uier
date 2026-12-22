@@ -2,6 +2,7 @@ import { createRequire } from 'node:module';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import sharp from 'sharp';
 import { hydrated, setProjectAccess, signIn, uniqueEmail } from './support/app';
+import { checkRenameRetry } from './support/rename';
 
 async function choose(page: Page, name: string, option: string) {
     await page.getByRole('combobox', { name, exact: true }).click();
@@ -35,6 +36,28 @@ async function animation() {
 async function closeDialog(dialog: Locator) {
     await dialog.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(dialog).toBeHidden();
+}
+
+for (const kind of ['Collection', 'File']) {
+    test(`a failed ${kind} rename can be retried without losing the name`, async ({ page }) => {
+        await makeFileOnlyProject(page);
+        const dialog = page.getByRole('dialog');
+        if (kind === 'Collection') {
+            await page.getByRole('button', { name: 'New collection' }).click();
+            await dialog.getByLabel('Collection name').fill('Cover');
+            await dialog.getByRole('button', { name: 'Create collection' }).click();
+        } else {
+            await page.getByRole('button', { name: 'Upload file' }).click();
+            await dialog.getByLabel('Choose file').setInputFiles(await bitmap('Cover.png', 'blue'));
+            await dialog.getByRole('button', { name: 'Upload file' }).click();
+            await expect(dialog.getByRole('link', { name: 'Version 1 · Cover.png' })).toBeVisible();
+            await closeDialog(dialog);
+        }
+        await page.getByRole('button', { name: 'Manage Cover' }).click();
+        await checkRenameRetry(dialog, `${kind} name`, 'Brochure');
+        if (kind === 'File') await closeDialog(dialog);
+        await expect(page.getByRole('link', { name: 'Brochure', exact: true })).toBeVisible();
+    });
 }
 
 test('file-only project reviews an image, preserves a thread permalink across revisions, and revokes guest access', async ({ page, browser, isMobile }) => {

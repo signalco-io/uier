@@ -2,7 +2,7 @@
 
 import { useAppI18n } from '@/src/lib/i18n/client';
 
-import { useActionState, useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { toast } from 'sonner';
@@ -16,6 +16,7 @@ import { Section } from '@/src/components/app/PageHeader';
 import { accountTitles } from '@/src/components/app/account/accountSections';
 import { PersonAvatar } from '@/src/components/app/PersonAvatar';
 import { SaveFooter, useSettingsDraft } from '@/src/components/app/SettingsSave';
+import { nameFieldProps, useNameSave } from '@/src/components/app/NameSave';
 import { themeOptions } from '@/src/components/app/shell/AccountMenu';
 import { KnownPages } from '@/src/knownPages';
 import { MAX_NAME_LENGTH } from '@/src/lib/app/limits';
@@ -73,24 +74,25 @@ function ProfilePicture({ name, avatarUrl, descriptionId }: { name: string; avat
 export function AccountForm({ name, avatarUrl }: { name: string; avatarUrl?: string }) {
     const { t } = useAppI18n();
     const formId = useId();
-    const [state, formAction, pending] = useActionState(updateNameAction, null);
+    const { state, formProps, pending, errorId, clear } = useNameSave(updateNameAction);
     const { draft, dirty, update, discard } = useSettingsDraft(name, state);
     return (
         <Section
             id="profile"
             title={t(accountTitles.profile)}
-            footer={<SaveFooter formId={formId} state={state} pending={pending} dirty={dirty} onDiscard={discard} />}>
+            footer={<SaveFooter formId={formId} state={state} pending={pending} dirty={dirty} errorId={errorId} onDiscard={() => { clear(); discard(); }} />}>
             <div className="flex flex-col gap-3">
                 {/* The picture on the left, the name on the right (the label's row is the avatar's top) */}
                 <div className="flex flex-wrap items-start gap-x-4 gap-y-3 sm:gap-x-6">
                     <ProfilePicture name={name} avatarUrl={avatarUrl} descriptionId={`${formId}-picture`} />
-                    <form id={formId} action={formAction} className="min-w-0 flex-1">
+                    <form id={formId} {...formProps} className="min-w-0 flex-1">
                         <Field>
                             <FieldLabel htmlFor={`${formId}-name`}>{t("Name")}</FieldLabel>
                             <Input
                                 id={`${formId}-name`}
                                 name="name"
                                 value={draft}
+                                {...nameFieldProps(pending, errorId)}
                                 onChange={(event) => update(() => event.target.value)}
                                 required
                                 maxLength={MAX_NAME_LENGTH}

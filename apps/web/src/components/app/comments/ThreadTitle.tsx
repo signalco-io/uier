@@ -4,7 +4,9 @@ import { useAppI18n } from '@/src/lib/i18n/client';
 
 import { useEffect, useId, useRef, useState, useTransition } from 'react';
 import { SparklesIcon } from 'lucide-react';
-import { toast } from 'sonner';
+import { Button } from '@/src/components/ui/button';
+import { FieldError } from '@/src/components/ui/field';
+import { nameFieldProps } from '../NameSave';
 import { Input } from '@/src/components/ui/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/src/components/ui/tooltip';
 import { cn } from '@/src/lib/utils';
@@ -45,13 +47,16 @@ export function ThreadTitle({ projectId, commentId, title, byAi = false, canRena
     const { t } = useAppI18n();
     const [editing, setEditing] = useState(false);
     const [draft, setDraft] = useState('');
+    const [error, setError] = useState('');
     const [pending, start] = useTransition();
+    const saving = useRef(false);
     const update = useCommentUpdate();
     const input = useRef<HTMLInputElement>(null);
     const trigger = useRef<HTMLButtonElement>(null);
     // Focus given back after Enter or Escape must not open the field again
     const returning = useRef(false);
     const hintId = useId();
+    const errorId = useId();
 
     useEffect(() => {
         if (!editing) return;
@@ -72,6 +77,7 @@ export function ThreadTitle({ projectId, commentId, title, byAi = false, canRena
     const begin = () => {
         if (returning.current) { returning.current = false; return; }
         if (editing || pending) return;
+        setError('');
         setDraft(title ?? '');
         setEditing(true);
     };
@@ -84,29 +90,56 @@ export function ThreadTitle({ projectId, commentId, title, byAi = false, canRena
         }
     };
     const save = (refocus: boolean) => {
+        if (pending || saving.current) return;
         const next = draft.replace(/\s+/gu, ' ').trim();
-        finish(refocus);
         // Unchanged, or nothing to clear: an AI title stays the AI's
-        if (next === (title ?? '') || (!next && byAi)) return;
+        if (next === (title ?? '') || (!next && byAi)) return finish(refocus);
+        saving.current = true;
+        setError('');
         start(async () => {
-            update({ id: commentId, patch: next ? { title: next, titleByAi: false } : { title: undefined, titleByAi: false } });
+            const confirm = update({ id: commentId, patch: { title: next || undefined, titleByAi: false } });
             try {
                 const result = await setCommentTitleAction(projectId, commentId, next);
-                if (!result?.ok) toast.error(result?.error ?? t("Could not rename the thread. Try again."));
-            } catch { toast.error(t("Could not rename the thread. Try again.")); }
+                if (!result?.ok) {
+                    setError(result?.error ?? 'Could not rename the thread. Try again.');
+                    return;
+                }
+                // Clearing a manual title can reveal the server's AI title.
+                confirm(result, { retain: Boolean(next) });
+                finish(refocus);
+            } catch {
+                setError('Could not rename the thread. Try again.');
+            } finally {
+                saving.current = false;
+            }
         });
     };
 
     if (editing) {
         return (
-            <Input ref={input} value={draft} maxLength={MAX_LENGTH} aria-label={t("Thread title")} placeholder={t("Add a title")}
-                className="-mx-1.5 -mt-4 h-auto w-[calc(100%+0.75rem)] px-1.5 py-0.5 text-base font-semibold md:text-base pointer-coarse:min-h-11"
-                onChange={event => setDraft(event.target.value)}
-                onBlur={() => save(false)}
-                onKeyDown={event => {
-                    if (event.key === 'Enter' && !event.nativeEvent.isComposing) { event.preventDefault(); save(true); }
-                    else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); finish(true); }
-                }} />
+            <div className="-mt-4 grid min-w-0 gap-2">
+                <Input ref={input} value={draft} maxLength={MAX_LENGTH} aria-label={t("Thread title")} placeholder={t("Add a title")}
+                    {...nameFieldProps(pending, error && !pending ? errorId : undefined)}
+                    className="-mx-1.5 h-auto w-[calc(100%+0.75rem)] px-1.5 py-0.5 text-base font-semibold md:text-base pointer-coarse:min-h-11"
+                    onChange={event => setDraft(event.target.value)}
+                    onBlur={() => { if (!error) save(false); }}
+                    onKeyDown={event => {
+                        if (event.nativeEvent.isComposing) return;
+                        if (event.key === 'Enter') { event.preventDefault(); save(true); }
+                        else if (event.key === 'Escape') {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            if (!pending) finish(true);
+                        }
+                    }} />
+                {pending ? <p role="status" className="m-0 text-sm text-muted-foreground">{t("Saving…")}</p> : error && <>
+                    <FieldError id={errorId}>{t(error)}</FieldError>
+                    <div className="flex flex-wrap gap-2">
+                        <Button type="button" size="sm" onClick={() => save(true)}>{t("Try again")}</Button>
+                        <Button type="button" size="sm" variant="ghost" onClick={() => finish(true)}>{t("Cancel")}</Button>
+                    </div>
+                </>}
+            </div>
         );
     }
 

@@ -37,8 +37,9 @@ export function useSettingsDraft<T>(saved: T, result: ActionState<unknown>) {
  * The footer of a settings form, its only save: the outcome or "Unsaved changes" on the left,
  * Discard and Save (of the form `formId`) on the right. Save is off until something changed.
  */
-export function SaveFooter({ formId, state, pending, dirty, canSave = true, onDiscard }: {
+export function SaveFooter({ formId, state, pending, dirty, canSave = true, onDiscard, errorId }: {
     formId: string;
+    errorId?: string;
     state: ActionState<unknown>;
     pending: boolean;
     dirty: boolean;
@@ -49,18 +50,16 @@ export function SaveFooter({ formId, state, pending, dirty, canSave = true, onDi
     const { t } = useAppI18n();
     return (
         <>
-            {/* A failed save keeps the changes, so its error shows while they do; Discard clears both */}
             <div className="mr-auto min-w-0">
-                {dirty
-                    ? state && !state.ok
-                        ? <FormMessage state={state} />
-                        : <p className="m-0 flex items-center gap-2 text-sm font-medium"><span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-[hsl(var(--brand-warning))]" />{t("Unsaved changes")}</p>
-                    : state?.ok && <FormMessage state={state} />}
+                {dirty && !pending && state?.ok !== false
+                    ? <p className="m-0 flex items-center gap-2 text-sm font-medium"><span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-[hsl(var(--brand-warning))]" />{t("Unsaved changes")}</p>
+                    : <FormMessage state={dirty || state?.ok ? state : null} pending={pending} errorId={errorId} />}
             </div>
             {dirty && !pending && <Button variant="ghost" onClick={onDiscard}>{t("Discard")}</Button>}
             <Button type="submit" form={formId} disabled={!dirty || pending || !canSave}>
                 {pending && <Spinner data-icon="inline-start" />}
-                {t("Save")}{' '}</Button>
+                {errorId ? t("Try again") : t("Save")}
+            </Button>
         </>
     );
 }

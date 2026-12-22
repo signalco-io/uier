@@ -9,6 +9,10 @@
   Usage (the person's own limits, see [Usage](usage.md)), Coding agents and [API tokens](rest-api.md), listed by `accountSections` and linked with `KnownPageLinks.account(section)`. Sign-in returns and
   linking outcomes land on Sign-in, and the breadcrumbs end with the section. A change to `SettingsLayout`
   applies to both settings.
+- **Profile and passkey names.** Both fields stay read-only during a save. On failure the
+  field describes the error and keeps the submitted name for **Try again**. The passkey
+  dialog also blocks dismissal while saving. Cancel or close after a failure to discard
+  the draft. Profile picture changes still save independently.
 - **Profile pictures** (`lib/app/avatars.ts`, [API](../../../docs/api.md#profile-pictures)): Account's Profile shows the
   avatar left of the name field. The avatar is the button ("Edit profile picture", described by the file types
   note under the row) with a pencil badge on its corner; its menu has Upload picture (Upload a new picture once

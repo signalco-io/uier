@@ -167,6 +167,9 @@ the separately bundled review toolbar owns its own query cache.
   open count and recent-activity position in the mounted sidebar and the shell's loading hints.
   The shell keeps these values across navigation within the same account and workspace and prefers
   a newer shell read over an older page snapshot.
+- **Workspace name.** Settings → General keeps the submitted name read-only while
+  saving. If the save fails, the field keeps the draft and points to the alert.
+  **Try again** clears the previous message while the next request runs.
 - **Workspace area** (`workspace/`): the workspace's name above `LinkTabs` (`workspace/(tabs)/layout.tsx`,
   `WorkspaceHeader`, `workspaceTabs`): Users, Teams, Clients, Usage, Activity and Settings for admins, Clients and Usage for everyone
   else and in the uier workspace ([Usage](usage.md)). `/app/workspace` opens the first tab. A team's and a person's own pages (`workspace/teams/[teamId]`,

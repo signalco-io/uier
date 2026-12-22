@@ -42,6 +42,9 @@
   something changed; `useSettingsDraft` compares the draft with the saved values and starts over from the server's
   values after a save. Long cards pass `stickyFooter` to `Section`, so Save stays in reach. Switches save at once
   (project emails, comment excerpts); radios and text wait for Save. Account's Profile uses the same footer.
+  During a General save the project name stays read-only. A failed rename keeps the draft
+  and connects the name to the footer error. **Try again** replaces the error with a
+  saving status. Discard restores the saved values and clears the error.
 - **Usage** (General, `#usage`) is a grid of label/value cells; each cell spans two rows of the grid (`grid-rows-subgrid`),
   so a label that wraps keeps the numbers of its row on one line.
 - **Links** (General, [uier #434](https://uier.io/app/review/uier00000002?url=https%3A%2F%2Fuier.io%2Fapp%2Fprojects%2Fz9tjlbn647k1&comment=comment_TtHasM-SZdDcd8B3elfu-)): up to 10 links to the project's other tools, each an address and an optional label
