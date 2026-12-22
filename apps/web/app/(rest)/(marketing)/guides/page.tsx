@@ -1,6 +1,7 @@
 import { brand } from '@uier/brand';
 import { PageHeader, SectionHeading } from '@/src/components/marketing/ContentPage';
 import { GuideTeaser } from '@/src/components/marketing/guides/GuideLayout';
+import { CommentCounts } from '@/src/components/marketing/guides/CommentCounts';
 import { ClientReviewThumbnail, ExtensionThumbnail, NextJsThumbnail, ProjectCodeSpecimen, SiteAddressesSpecimen, StatusFlowSpecimen } from '@/src/components/marketing/guides/GuideSpecimens';
 import { publicPageMetadata } from '@/src/lib/metadata';
 import { guides } from '@/src/lib/guides';
@@ -64,6 +65,7 @@ export default function GuidesPage() {
                 <GuideTeaser wide href={guides.mcp.path} title={guides.mcp.title} description={guides.mcp.description} label="MCP setup" picture={<AgentSpecimen />} />
                 <GuideTeaser href={guides.aiTriage.path} title={guides.aiTriage.title} description={guides.aiTriage.description} label="Claude Code" picture={<ThreadSpecimen />} />
                 <GuideTeaser href={guides.feedbackToPr.path} title={guides.feedbackToPr.title} description={guides.feedbackToPr.description} label="Codex" picture={<StatusFlowSpecimen />} />
+                <GuideTeaser wide href={guides.privateCommentCounts.path} title={guides.privateCommentCounts.title} description={guides.privateCommentCounts.description} label="Engineering walkthrough" picture={<CommentCounts />} />
             </div>
         </section>
     </main>;

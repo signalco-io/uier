@@ -2,7 +2,8 @@
 
 `/guides` lists the guides; each guide is its own page under it: `/guides/client-website-reviews`,
 `/guides/nextjs`, `/guides/html`, `/guides/react`, `/guides/wordpress`, `/guides/webflow`,
-`/guides/shopify`, `/guides/mcp`, `/guides/feedback-to-pull-request`, `/guides/ai-feedback-triage`,
+`/guides/shopify`, `/guides/mcp`, `/guides/feedback-to-pull-request`, `/guides/private-comment-counts`,
+`/guides/ai-feedback-triage`,
 `/guides/review-ai-generated-websites`, `/guides/browser-extension`, `/guides/website-review-checklist` and
 `/guides/website-bug-report-template`. Their titles, descriptions and paths are in
 `src/lib/guides.ts` (metadata, social cards and the tests read them there). Metadata, the sitemap and
@@ -164,6 +165,12 @@ list links to the individual setup guides.
   creation, linking with Read feedback and Assign feedback permissions, and a reviewer’s check.
   The mobile menu scenario is fictional. [PR #809](https://github.com/signalco-io/uier/pull/809)
   supplies a separate public example with an implementation and tests.
+- `/guides/private-comment-counts` walks through the [sidebar tests](https://github.com/signalco-io/uier/blob/c08c939800ac901e4b30a3f4d94183c00733395e/apps/web/e2e/sidebarActivity.api.spec.ts#L139-L179)
+  from that change. `lib/guides/privateCommentCounts.ts` shares revision-pinned sources and counts
+  between Markdown and the accessible `CommentCounts` table. The index thumbnail reuses that table.
+  Keep the original thread and its attachments private. The query test uses a stub, and the exercise
+  needs an admin to change visibility on a test thread. Recheck the [permissions](../src/lib/review/comments.ts)
+  and [sidebar behavior](app-shell.md) before updating the exercise.
 - `/guides/mcp` remains the maintained client setup page. The workflow examples add no client
   qualification or product automation. The AI overview and guide index link all three.
   Guide tests cover navigation, narrow layouts and visible examples with JavaScript disabled.

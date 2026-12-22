@@ -150,6 +150,7 @@ export default function AiPage() {
                     </Tile>
                     <Tile title="How the fix was checked">
                         <p>API tests covered private, archived and completed comments. Browser tests checked the badges on desktop, tablet and mobile. <InlineLink href={`${brand.repository}/pull/809`}>Read the change and test results in pull request 809</InlineLink>.</p>
+                        <p><InlineLink href={KnownPages.PrivateCommentCountsGuide}>See how the tests count private comments for two different readers</InlineLink>.</p>
                     </Tile>
                 </Panel>
             </PageSection>

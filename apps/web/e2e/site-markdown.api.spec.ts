@@ -199,6 +199,9 @@ test('public Markdown keeps capabilities, limitations, sources and setup example
         ['/developers/api', 'Idempotency-Key', 'POST /api/v1/projects/{projectId}/feedback/{feedbackId}/replies'],
         ['/mcp', 'tools/list', 'proofs:read', 'https://uier.io/.well-known/mcp.json', 'feedback:read', 'screenshots:read', '#book-table', 'https://uier.io/guides/feedback-to-pull-request'],
         ['/guides/mcp', 'claude mcp add', 'UIER_MCP_TOKEN', 'list_projects'],
+        ['/guides/private-comment-counts', '| Unfiltered | 4 | 2 | 6 |', '| Author | 4 | 1 | 5 |', '| Reader | 4 | 0 | 4 |',
+            'sidebarActivity.api.spec.ts#L139-L159', 'sidebarActivity.api.spec.ts#L161-L179', 'sidebar-projects.spec.ts#L66-L84',
+            '516', '1 open comment', 'Make private', 'https://uier.io/guides/feedback-to-pull-request'],
         ['/guides/nextjs', 'next/script', 'YOUR_PROJECT_CODE'],
         ['/guides/html', 'data-uier-project', 'YOUR_PROJECT_CODE']
     ] as const;

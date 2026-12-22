@@ -92,6 +92,7 @@ Inspect the affected element, review the evidence and post a finding for the tea
 
 - ${link('Triage feedback with Claude Code', KnownPages.AiTriageGuide)}
 - ${link('Turn feedback into a pull request with Codex', KnownPages.FeedbackToPrGuide)}
+- ${link('Follow the sidebar privacy tests', KnownPages.PrivateCommentCountsGuide)}
 - ${link('Review an AI-generated website', KnownPages.AiReviewGuide)}
 
 Rewrite suggestions are separate. Review the proposed wording before using it. Admins can save style guidance for the workspace and adjust it for each project.`

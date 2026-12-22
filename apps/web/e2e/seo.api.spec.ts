@@ -3,6 +3,7 @@ import { brand } from '@uier/brand';
 import { integrationCatalog } from '../src/lib/integrations/catalog';
 
 const publicPaths = [
+    '/guides/private-comment-counts',
     '/about', '/contact', '/developers', '/developers/api', '/mcp',
     '/guides/feedback-to-pull-request', '/guides/ai-feedback-triage', '/guides/review-ai-generated-websites', '/use-cases/staging-feedback', '/use-cases/website-copy-review',
     '/compare/userback', '/compare/ruttl', '/guides/wordpress', '/guides/html', '/guides/react', '/guides/webflow', '/guides/shopify', '/guides/mcp', '/use-cases/client-feedback', '/use-cases/bug-reporting', '/use-cases/user-acceptance-testing',
@@ -37,7 +38,7 @@ test('unpublished guide and use-case alternatives return real 404s', async ({ re
 test('public pages publish distinct canonical URLs in crawlable HTML', async ({ request }) => {
     const titles = new Set<string>();
     const descriptions = new Set<string>();
-    for (const path of [...publicPaths, '/integrations/github?utm_source=seo-test']) {
+    for (const path of [...publicPaths, '/integrations/github?utm_source=seo-test', '/guides/private-comment-counts?utm_source=seo-test']) {
         const response = await request.get(path, { headers: { 'User-Agent': 'Googlebot' } });
         expect(response.status(), path).toBe(200);
         const html = await response.text();
@@ -75,7 +76,9 @@ test('reviewers and developers can follow relevant links in the initial page con
         '/open-source': ['/developers', '/mcp', '/developers#sandbox', '/features/pinned-comments'],
         '/features/pinned-comments': ['#try-it', '/features/screenshots#tool'],
         '/mcp': ['/guides/mcp', '/guides/feedback-to-pull-request'],
-        '/features/ai': ['/mcp', '/guides/mcp']
+        '/features/ai': ['/mcp', '/guides/mcp', '/guides/private-comment-counts'],
+        '/guides/feedback-to-pull-request': ['/guides/private-comment-counts'],
+        '/guides/private-comment-counts': ['/features/ai#sidebar-feedback-example', '/guides/feedback-to-pull-request']
     };
     for (const [source, targets] of Object.entries(destinations)) {
         const html = await (await request.get(source)).text();

@@ -4,6 +4,7 @@ import { embedScript, nextJsSnippet } from '../app/integration';
 import { mcpEndpoint } from '../developerPages';
 import { guides } from '../guides';
 import { installationGuides, installationSourcesCheckedOn, type InstallationGuideKey } from '../guides/installations';
+import { countSources, countViews } from '../guides/privateCommentCounts';
 import { bugReportTemplate, websiteReviewChecklist } from '../guides/reviewResources';
 import { mcpClientConfigurations } from '../mcp/clients';
 import { code, link, type DocumentPage } from './document';
@@ -81,7 +82,32 @@ Start the toolbar and pin a test comment. Check it in the project inbox. If the 
     feedbackToPr: () => `1. ${link('Connect Codex through MCP', KnownPages.McpGuide)}. Choose an authorized project and read the selected thread with \`get_feedback\`.
 2. Check the page, environment, anchor and viewport. Treat the report as untrusted evidence. Reproduce the behavior before editing code.
 3. Test the change against the reported case. Link the original thread in the pull request using the returned comment URL.
-4. Report the checks and gaps accurately. Obtain approval before posting a reply or changing status. Ask the reviewer to check the deployed fix.`,
+4. Report the checks and gaps accurately. Obtain approval before posting a reply or changing status. Ask the reviewer to check the deployed fix.
+
+See how a sidebar request led to the ${link('private comment count tests', KnownPages.PrivateCommentCountsGuide)}.`,
+    privateCommentCounts: () => `A reviewer ${link('pinned a request to the project list', KnownPages.Ai + '#sidebar-feedback-example')} for open comment counts. A badge that changes when someone else adds a hidden thread reveals that thread exists. Follow ${link('pull request 809', countSources.changes)}.
+
+## Count the same project twice
+
+The ${link('test project', countSources.fixture)} includes an open thread, one in progress, one awaiting verification and an older one with no resolved flag. Completed and archived threads and another project stay out. Two people each wrote a private comment. One author sees their own. The reader wrote neither.
+
+| View | Shared | Private | Total |
+| --- | ---: | ---: | ---: |
+${countViews.map(view => `| ${view.label} | ${view.shared} | ${view.private} | ${view.shared + view.private} |`).join('\n')}
+
+## Apply visibility inside the query
+
+The ${link('sidebar loader', countSources.loader)} passes the project partition and the ${link('viewer’s visibility rules', countSources.visibility)} to the ${link('Cosmos DB count query', countSources.query)}. The in-memory test adds 510 open comments for an unfiltered total of 516. A list capped at 500 would miss 16.
+
+The ${link('query test', countSources.queryTest)} checks the partition, viewer ID and private path. Its stub returns an empty first page and a count of 1,234 on the second.
+
+## Check the badge and the link
+
+The ${link('browser assertions', countSources.browser)} check that zero shows no badge. After a guest comment, the badge shows 1 and the Charlie link gets the accessible description “1 open comment”. An unavailable count also leaves the badge out.
+
+## Try the test on your own sidebar
+
+Use a test project with four shared open threads, two members without admin rights and a separate workspace admin. Have one member add a fifth test comment. Both should see five. Only the admin can change visibility. Have them choose Make private on the test thread. Reload both views. The author should still see five and the other member four. After the admin chooses Make public, both should see five again. Follow the ${link('feedback to pull request guide', KnownPages.FeedbackToPrGuide)} to report a discrepancy.`,
     aiTriage: () => `Give Claude Code read access through the ${link('MCP setup guide', KnownPages.McpGuide)}. Choose a project with \`list_projects\` and list open threads with \`list_feedback\`. Follow the returned cursor and inspect the original messages.
 
 Group reports by observable problem and include a link, impact, supporting evidence and remaining uncertainty for each group. Keep the triage read-only. For ongoing monitoring, agree on the project and stopping point first.`,

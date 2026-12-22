@@ -10,6 +10,7 @@ import { linkCardIds, socialCardSize } from '../src/lib/social/cards';
 
 /** Every public page has an opengraph-image.tsx next to it (the landing page: app/opengraph-image.tsx) */
 const publicPaths = [
+    '/guides/private-comment-counts',
     '/about', '/contact', '/developers', '/developers/api', '/mcp',
     '/guides/feedback-to-pull-request', '/guides/ai-feedback-triage', '/guides/review-ai-generated-websites', '/use-cases/staging-feedback', '/use-cases/website-copy-review',
     '/compare/userback', '/compare/ruttl', '/guides/wordpress', '/guides/html', '/guides/react', '/guides/webflow', '/guides/shopify', '/guides/mcp', '/use-cases/client-feedback', '/use-cases/bug-reporting', '/use-cases/user-acceptance-testing',
