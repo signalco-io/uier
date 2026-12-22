@@ -20,6 +20,28 @@ account. Preserve these proofs after verification. Both services should receive
 `https://uier.io/sitemap.xml`. Submission and ownership verification do not guarantee indexing,
 ranking or citation by an AI system. Bing's search and AI reports need real traffic and processing time.
 
+## Sitemap dates
+
+The uncached web build finalizes each numbered sitemap after reading the generated HTML.
+Each static page in `/search-index.json` has an `editorialHash` for its main content, links,
+image descriptions, search metadata and JSON-LD. It falls back to the body for a page without
+a main element. Changes to other parts of the site such as a shared footer still count towards
+IndexNow's full-page hash. The live status page has no editorial date.
+
+The production workflow captures the published manifest in `indexnow-before.json` before
+building. An unchanged editorial hash retains its previous `lastmod`. New or revised content
+gets the UTC date of the commit being published. Changing only a date never triggers IndexNow.
+The [historical snapshot](../.github/sitemap-dates.json) seeds known dates for the original
+pages, including the [December 17 comparisons](https://github.com/signalco-io/uier/pull/1047)
+and [use-case links](https://github.com/signalco-io/uier/pull/1059). Each date is bound to
+one path and editorial hash. For older manifests without editorial hashes the full-page
+comparison can identify changes when no snapshot matches.
+
+Local and preview builds have no production baseline. They use matching historical entries
+and omit unknown dates. Leave the historical snapshot alone when adding or editing a page.
+Verify subsequent changes on the deployed sitemap and manifest. Google describes how it
+uses [accurate modification dates](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap).
+
 ## IndexNow after production deployment
 
 `.github/scripts/search-index.mjs generate` runs after `next-sitemap`. It hashes public static

@@ -42,7 +42,11 @@ never put a homepage canonical in the root layout, where other pages would inher
 and metadata assets. Add public pages outside the prerender inventory through `additionalPaths` (currently `/status`).
 The status shell now prerenders, but `search-index.mjs` still excludes live health from IndexNow
 content submissions.
-Do not emit build times as `lastmod`; use real content modification dates if they become available.
+Keep `autoLastmod` off. After compilation, the uncached manifest step adds a verified
+`lastmod` to each eligible child sitemap entry. A change to the main text, links, search
+metadata or structured data can advance the date. A build or footer edit alone cannot.
+See [sitemap dates](../../../docs/search-discovery.md#sitemap-dates) for the initial history,
+production comparison and the behavior of local builds.
 
 The developer portal at `/developers` links the REST reference, scoped account tokens, the local
 in-memory sandbox and `/mcp`, the canonical MCP server discovery page. `/guides/mcp` owns detailed
