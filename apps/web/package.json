@@ -41,7 +41,7 @@
     "@ui-sdk/core": "0.1.0-beta.26",
     "@ui-sdk/react": "0.1.0-beta.26",
     "@vercel/analytics": "2.0.1",
-    "@vercel/functions": "3.13.0",
+    "@vercel/functions": "4.0.8",
     "@vercel/oidc": "5.1.0",
     "@vercel/schedules": "0.1.0",
     "botid": "1.5.16",
