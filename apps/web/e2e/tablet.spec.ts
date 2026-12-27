@@ -208,6 +208,12 @@ test('comparison tables stay within the page on portrait and landscape tablets',
         await region.getByRole('columnheader', { name: 'Workflow or feature', exact: true }).scrollIntoViewIfNeeded();
         await region.evaluate(element => { element.scrollLeft = element.scrollWidth; });
         await expect(region.getByRole('columnheader', { name: 'Pastel', exact: true })).toBeInViewport();
+
+        await page.goto('/compare/marker-io#sidebar-example');
+        const demo = page.locator('#sidebar-example');
+        await expect(demo.locator('video')).toBeVisible();
+        await expect(demo.getByRole('table', { name: 'Open comments by view' })).toBeVisible();
+        expect(await noSidewaysScroll(page)).toBe(true);
     }
 });
 

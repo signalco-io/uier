@@ -3,9 +3,10 @@ import { Button } from '@uier/ui-primitives/Button';
 import { KnownPageLinks, KnownPages } from '@/src/knownPages';
 import { InlineLink, PageHeader, PageSection, Panel, StepsPanel, Tile } from '../ContentPage';
 import { ComparisonCover } from './ComparisonCover';
+import { MarkerSidebarExample } from './MarkerSidebarExample';
 import { WorkflowPicture } from './WorkflowPicture';
 import {
-    competitors, competitorSlugs, dimensions, overviewReview, pairMetadata, pricingReview, reviewAnswer, reviewQuestion,
+    competitors, competitorSlugs, dimensions, markerBooking, overviewReview, pairMetadata, pricingReview, reviewAnswer, reviewQuestion,
     uier, uierHtmlGuestReview, uierProofFormats, uierProofSources, walkthroughs, workflowChoices,
     type CompetitorSlug, type Fact, type Product, type Support
 } from './content';
@@ -178,12 +179,7 @@ const examples: Record<CompetitorSlug, { title: string; situation: string; alter
         alternative: 'Highlight the sentence and use Suggest edits. Assign the resulting task on the board and set its due date.',
         review: 'Select the element and use Suggest a change to preview the new text. Assign the thread, track noon in your task planner and ask the client to verify the published change if verification is enabled.'
     },
-    'marker-io': {
-        title: 'A booking fails after the guest picks a table',
-        situation: 'A guest selects the terrace and submits the form. The page shows an error with no booking reference.',
-        alternative: 'On Team, open the linked replay and network requests from the issue. Check whether the booking request failed and whether the developer can open the evidence in Marker.io.',
-        review: 'Pin the error and list the table, steps and expected confirmation. Attach a short recording with test data and check server logs separately if the developer needs the failed request.'
-    },
+    'marker-io': markerBooking,
     usersnap: {
         title: 'Customers cannot find the menu filter',
         situation: 'A survey flags a confusing menu. On a narrow screen, the allergy filter sits behind the opening hours.',
@@ -228,7 +224,7 @@ export function PairComparisonPage({ slug }: { slug: CompetitorSlug }) {
         <PageSection id="choose" title="Choose by the work you need to finish" wide>
             <Panel className="md:grid-cols-2"><ProductChoice product={uier} title="Choose uier for page and file review" /><ProductChoice product={competitor} title={choiceTitles[slug]} /></Panel>
             {isMarker && <p className="max-w-3xl leading-relaxed text-muted-foreground">
-                A reviewer asked for open comment counts beside each project in the uier sidebar. See <InlineLink href={KnownPages.PrivateCommentCountsGuide}>how we tested the sidebar change</InlineLink> so a private comment only changes the count for people who can see it.
+                A reviewer pinned a request to the uier sidebar. Could each project show its open comment count? <InlineLink href="#sidebar-example">Watch the 35-second demo</InlineLink> or see <InlineLink href={KnownPages.PrivateCommentCountsGuide}>how we tested the sidebar change</InlineLink>.
             </p>}
         </PageSection>
 
@@ -236,8 +232,24 @@ export function PairComparisonPage({ slug }: { slug: CompetitorSlug }) {
             ? 'Pin a report to the page, attach a screenshot or short recording and ask a reviewer to verify the fix. uier cannot replay events from before the report.'
             : undefined} />
 
-        <PageSection id="example" title={example.title} lead={example.situation}>
-            <Panel><Tile title={`In ${competitor.name}`}><p>{example.alternative}</p></Tile><Tile title="In uier"><p>{example.review}</p></Tile></Panel>
+        {isMarker && <MarkerSidebarExample />}
+
+        <PageSection id="example" title={example.title} lead={example.situation} wide={isMarker}>
+            <Panel className={isMarker ? 'md:grid-cols-2' : undefined}>
+                <Tile title={`In ${competitor.name}`}>
+                    <p>{example.alternative}</p>
+                    {isMarker && <div className="flex flex-wrap gap-x-4 gap-y-2">
+                        {markerBooking.sources.map(source => <InlineLink key={source.url} href={source.url}>{source.label}</InlineLink>)}
+                    </div>}
+                </Tile>
+                <Tile title="In uier">
+                    <p>{example.review}</p>
+                    {isMarker && <>
+                        <p>{markerBooking.limits}</p>
+                        <p><InlineLink href={markerBooking.recordingGuide}>Screen recording limits</InlineLink></p>
+                    </>}
+                </Tile>
+            </Panel>
             <p className="text-sm leading-relaxed text-muted-foreground">A fictional example, not a customer result. See <InlineLink href={KnownPages.ClientFeedback}>client website feedback</InlineLink>, <InlineLink href={KnownPages.BugReporting}>website bug reporting</InlineLink> and <InlineLink href={KnownPages.UserAcceptanceTesting}>manual acceptance review</InlineLink>.</p>
             {walkthrough && <p className="text-sm leading-relaxed text-muted-foreground">
                 {walkthrough.note} <InlineLink href={walkthrough.url}>{`Try the ${competitor.name} tour`}</InlineLink> (checked <time dateTime={walkthrough.reviewed.date}>{walkthrough.reviewed.label}</time>).
@@ -269,6 +281,7 @@ export function PairComparisonPage({ slug }: { slug: CompetitorSlug }) {
                 { title: 'Verify the handoff', text: 'Ask a developer to reproduce the issue from the thread and a reviewer to check the fix. Move new reports to uier only when the team has the evidence it needs.' }
             ]} />
             <div className="flex flex-wrap gap-2.5"><Button variant="solid" href={KnownPages.App}>Create a project</Button><Button variant="outlined" href={KnownPages.ClientReviewGuide}>Client review guide</Button></div>
+            {isMarker && <p className="text-sm leading-relaxed text-muted-foreground">In a separate <InlineLink href={markerBooking.restaurantDemo}>33-second restaurant demo on YouTube</InlineLink>, a reviewer checks that the booking button moved above the opening hours.</p>}
             <p className="text-sm leading-relaxed text-muted-foreground">See how <InlineLink href={`${KnownPages.Ai}#sidebar-feedback-example`}>one pinned comment led to a tested change in the uier sidebar</InlineLink>.</p>
             <p className="text-sm leading-relaxed text-muted-foreground">See <InlineLink href={KnownPages.FixVerification}>fix verification</InlineLink>, <InlineLink href={KnownPages.PageChecks}>page checks and their limits</InlineLink>, <InlineLink href={KnownPages.Ai}>the coding-agent workflow</InlineLink> or the <InlineLink href={KnownPages.McpGuide}>MCP setup guide</InlineLink>.</p>
         </PageSection>
