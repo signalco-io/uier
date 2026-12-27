@@ -41,6 +41,19 @@ Usersnap’s EUR monthly rate and ruttl’s per-user rate follow their monthly s
 Avoid annual discounts, promotional offers and extrapolated team totals. The 10 December
 general source dates remain separate from this pricing review.
 
+On 27 December 2026 we rechecked all six pricing pages above and [uier pricing](https://uier.io/#pricing)
+for the seven-tool overview. Keep its `overviewReview` separate from the pairwise `pricingReview`.
+The HTML and Markdown use the same `workflowChoices` and `access` entries. The shortlist links to
+the detailed comparisons for automatic replay, live client review and approval of a file version.
+Screen recordings start when the reviewer records. Pre-report replay requires prior capture.
+
+Keep the access label and the practical limit beside the monthly example. [Customer project feedback](https://uier.io/security)
+stays until deleted. Userback Free limits access to seven days. Pastel allows one active canvas.
+ruttl Basic covers one project with five pages, with conflicting user and guest counts.
+[BugHerd’s FAQ](https://bugherd.com/) gives seven trial days and Marker.io lists 15.
+Usersnap offers a trial with a conditional Premium promotion. Avoid treating promotional months
+or free reporting on a paid workspace as ongoing free access.
+
 On 27 December 2026 we rechecked [Marker.io pricing](https://marker.io/pricing),
 [diagnostic links](https://help.marker.io/en/articles/1669763-console-logs) and
 [content quality checks](https://help.marker.io/en/articles/18692134-content-quality-checks).
@@ -167,8 +180,11 @@ The 10 December 2026 review used the official product, help, integration, MCP an
 each product's `sources`. This is documented capability research, not authenticated acceptance of a
 competitor account or a performance benchmark.
 
-- BugHerd documents up to 20 seconds of pre-report replay, 30 days of retention, and console logs
-  for Premium and higher plans. Network request capture remains unverified. Keep general MCP
+- BugHerd’s [help article](https://support.bugherd.com/en/articles/18485901-session-replay)
+  gives 20 seconds per replay and the [feature page](https://bugherd.com/feature/session-replay)
+  gives 40 seconds before a report. Both confirm 30 days of retention. Keep both statements
+  and sources on the overview and the pair until they agree. We checked both on 27 December 2026.
+  Premium and higher plans include console logs. Network request capture remains unverified. Keep general MCP
   availability and released design versions distinct from the interactive HTML prototype beta.
 - Marker.io documents account-free guest widget reporting and project access for extension users.
   Its monitored pages include broken-link detection. Dedicated SEO and GEO checks are still

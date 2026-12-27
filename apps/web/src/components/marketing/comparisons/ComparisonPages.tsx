@@ -4,7 +4,11 @@ import { KnownPageLinks, KnownPages } from '@/src/knownPages';
 import { InlineLink, PageHeader, PageSection, Panel, StepsPanel, Tile } from '../ContentPage';
 import { ComparisonCover } from './ComparisonCover';
 import { WorkflowPicture } from './WorkflowPicture';
-import { competitors, competitorSlugs, dimensions, pairMetadata, pricingReview, uier, uierHtmlGuestReview, uierProofFormats, uierProofSources, walkthroughs, type CompetitorSlug, type Fact, type Product, type Support } from './content';
+import {
+    competitors, competitorSlugs, dimensions, overviewReview, pairMetadata, pricingReview, reviewAnswer, reviewQuestion,
+    uier, uierHtmlGuestReview, uierProofFormats, uierProofSources, walkthroughs, workflowChoices,
+    type CompetitorSlug, type Fact, type Product, type Support
+} from './content';
 
 const statusIcons = { yes: Check, limited: Info, no: CircleMinus, unknown: CircleHelp };
 const statusLabels: Record<Support, string> = { yes: 'Available', limited: 'Has limits', no: 'Not supported', unknown: 'Not verified' };
@@ -72,17 +76,26 @@ function ProductChoice({ product, title }: { product: Product; title: string }) 
     </div>;
 }
 
-function MonthlyPlans({ products, showLicenses, uierSummary }: { products: Product[]; showLicenses?: boolean; uierSummary?: string }) {
+function MonthlyPlans({ products, overview, uierSummary }: { products: Product[]; overview?: boolean; uierSummary?: string }) {
+    const review = overview ? overviewReview : pricingReview;
     return <PageSection id="pricing" title="Free plans and monthly prices" lead={
-        <>We checked these examples on <time dateTime={pricingReview.date}>{pricingReview.label}</time> using monthly billing. Check each plan for extra seats, add-ons and regional pricing.</>
+        <>
+            {overview && <><span className="mb-2 block font-medium text-foreground">{reviewQuestion}</span>{reviewAnswer} </>}
+            <span className={overview ? 'mt-4 block text-sm' : undefined}>We checked these examples on <time dateTime={review.date}>{review.label}</time> using monthly billing. Check each plan for extra seats, add-ons and regional pricing.</span>
+        </>
     }>
         <Panel as="dl">
             {products.map(product => <div key={product.name} className="grid gap-2 p-6 sm:grid-cols-[8rem_1fr]">
-                <dt className="font-medium">{product.name}</dt>
+                <dt className="font-medium">
+                    {product.name}
+                    {overview && <span className="block text-sm font-normal text-muted-foreground">{product.access.label}</span>}
+                </dt>
                 <dd className="text-sm leading-relaxed tabular-nums text-muted-foreground">
                     {product === uier && uierSummary && <p className="mb-2">{uierSummary}</p>}
-                    {product.monthlyPlan} <InlineLink href={product.pricingUrl}>Current {product.name} pricing</InlineLink>
-                    {showLicenses && product === uier && (
+                    {product.monthlyPlan}{' '}
+                    {overview && <p className="my-2">{product.access.detail}{product.access.source && <> <InlineLink href={product.access.source.url}>{product.access.source.label}</InlineLink></>}</p>}
+                    <InlineLink href={product.pricingUrl}>Current {product.name} pricing</InlineLink>
+                    {overview && product === uier && (
                         <p className="mt-2">Before self-hosting, check <InlineLink href={KnownPages.OpenSource}>uier’s licenses and local sandbox limits</InlineLink>.</p>
                     )}
                 </dd>
@@ -267,25 +280,31 @@ export function PairComparisonPage({ slug }: { slug: CompetitorSlug }) {
 export function AllToolsPage() {
     const products: Product[] = [uier, ...competitorSlugs.map(slug => competitors[slug])];
     return <main className="flex min-w-0 flex-col pb-16">
-        <PageHeader title="Website feedback tools compared" lead="Compare seven tools for page review, bug reports, product research and file approval.">
+        <PageHeader title="Website feedback tools compared" lead="Compare seven tools by monthly price, free plan limits and what a developer can see after a bug report.">
             <div className="flex flex-wrap gap-2.5"><Button variant="solid" size="lg" href="#features">Open the feature matrix</Button><Button variant="outlined" size="lg" href="#pricing">Compare pricing</Button></div>
         </PageHeader>
 
-        <PageSection id="gaps" title="Where the workflows differ" wide>
-            <Panel className="md:grid-cols-2">
-                <Tile title="Reproduce a sequence"><p>uier supports short screen recordings with explicit permission. Built-in capture has no audio and ends on full-page navigation. Session replay, console logs and network capture are unavailable. BugHerd, Marker.io and Userback document pre-report replay and console logs on selected plans. Marker.io and Userback also document network capture. Usersnap documents screen recording and widget console and network capture.</p></Tile>
-                <Tile title="Review and approve files">
+        <PageSection id="gaps" title="Where the workflows differ" lead="When comparing Marker.io alternatives, start with what the reviewer needs to hand over." wide>
+            <Panel className="md:grid-cols-2 lg:grid-cols-3">
+                {workflowChoices.map(choice => <Tile key={choice.title} title={choice.title}>
+                    <p>{choice.detail}</p>
+                    <div className="flex flex-wrap gap-x-4 gap-y-2 pt-2">
+                        {choice.comparisons.map(slug => <InlineLink key={slug} href={KnownPageLinks.comparison(slug)}>uier vs {competitors[slug].name}</InlineLink>)}
+                    </div>
+                </Tile>)}
+                <Tile title="Record a demonstration">
+                    <p>uier supports short screen recordings with explicit permission. Built-in capture has no audio and ends on full-page navigation.</p>
+                    <p>uier cannot replay earlier steps or capture console logs or network requests. Usersnap offers screen recording and widget diagnostics.</p>
+                </Tile>
+                <Tile title="Choose a file format in uier">
                     <p>{uierProofFormats}</p>
                     <p>Enable the formats you need per project. Email is EML upload only.</p>
                     <p>Named reviewers approve a whole version. Fix verification checks one thread.</p>
                 </Tile>
-                <Tile title="Run product research"><p>uier has no satisfaction surveys, public voting or roadmap. Usersnap and Userback document product-research capabilities alongside visual feedback.</p></Tile>
-                <Tile title="Organize work and deadlines"><p>uier groups up to 30 custom statuses under Open, In progress, Ready to verify and Done. Archive keeps the workflow status. You can set deadlines on file approval rounds. BugHerd supports custom board columns with task due dates.</p></Tile>
-                <Tile title="Publish text and style changes"><p>uier lets reviewers preview proposed text and supported styles on the page. Your team copies the exact values, implements the change in source and publishes it through your usual process.</p></Tile>
             </Panel>
         </PageSection>
 
-        <MonthlyPlans products={products} showLicenses />
+        <MonthlyPlans products={products} overview />
 
         <PageSection id="features" title="Compare the actual capabilities" wide><FeatureMatrix products={products} compact /></PageSection>
 

@@ -82,7 +82,7 @@ test('new alternatives publish their own evidence and canonical HTML', async ({ 
 test('refreshed competitor claims retain their availability limits in the pair and matrix', async ({ request }) => {
     const matrix = await (await request.get('/compare/website-feedback-tools')).text();
     const claims = {
-        bugherd: ['Up to 20 seconds of activity leading up to a report, retained for 30 days.', 'Console logs on Premium and above', 'Network request capture remains unverified.', 'A separate beta lets selected organizations publish interactive HTML prototypes through MCP'],
+        bugherd: ['BugHerd keeps replays for 30 days.', 'up to 20 seconds per replay', 'up to 40 seconds before a report', 'https://bugherd.com/feature/session-replay', 'https://support.bugherd.com/en/articles/18485901-session-replay', 'Console logs on Premium and above', 'Network request capture remains unverified.', 'A separate beta lets selected organizations publish interactive HTML prototypes through MCP'],
         'marker-io': ['No built-in screen recording', 'All customers can use MCP', 'content errors and broken links', 'Dedicated SEO and GEO checks are listed as coming soon'],
         usersnap: ['The pricing table lists console capture on every tier.', 'Help calls the widget recorder gated'],
         pastel: ['sending a test email to a unique address or uploading an EML file', 'per canvas version on any plan, including Free'],
@@ -98,6 +98,39 @@ test('refreshed competitor claims retain their availability limits in the pair a
             expect(matrix, slug).toContain(phrase);
         }
     }
+});
+
+test('the overview distinguishes ongoing access from trials in crawlable HTML and Markdown', async ({ request }) => {
+    const path = '/compare/website-feedback-tools';
+    const html = (await (await request.get(path, { headers: { 'User-Agent': 'Googlebot' } })).text())
+        .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '');
+    const markdown = await (await request.get(path, { headers: { Accept: 'text/markdown' } })).text();
+    const pricing = html.match(/<section id="pricing"[\s\S]*?<\/section>/)?.[0] ?? '';
+    const rows = [...pricing.matchAll(/<dt\b[\s\S]*?<\/dd>/g)].map(row => row[0].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim());
+    expect(rows).toHaveLength(7);
+    for (const [name, access, limit] of [
+        ['uier', 'Free', 'Feedback in customer projects stays until deleted'],
+        ['BugHerd', 'Free trial', 'trial lasts seven days'],
+        ['Marker.io', 'Free trial', 'trial lasts 15 days'],
+        ['Usersnap', 'Free trial', 'widget or survey do not need a seat'],
+        ['Pastel', 'Free', 'archive the active canvas first'],
+        ['Userback', 'Free', 'feedback replay at $119 a month'],
+        ['ruttl', 'Free', 'Basic allows five pages']
+    ] as const) {
+        const row = rows.find(text => text.startsWith(name + ' '));
+        expect(row, name).toContain(`${name} ${access} `);
+        if (access === 'Free') expect(row, name).not.toContain('Free trial');
+        expect(row, name).toContain(limit);
+        expect(markdown, name).toContain(limit);
+    }
+    for (const text of ['Can two people review two sites and return next month?', 'up to 2.5 minutes before a report', 'Userback needs its widget installed', '27 December 2026']) {
+        expect(html).toContain(text);
+        expect(markdown).toContain(text);
+    }
+    expect(pricing).toContain('href="/security"');
+    expect(markdown).toContain('https://uier.io/security');
+    for (const slug of ['marker-io', 'bugherd', 'pastel', 'ruttl', 'usersnap', 'userback'])
+        expect(markdown).toContain(`https://uier.io/compare/${slug}`);
 });
 
 test('each alternative publishes specific metadata, a worked example and dated monthly plan evidence', async ({ request }) => {
@@ -142,7 +175,7 @@ test('each alternative publishes specific metadata, a worked example and dated m
         else expect(html).not.toContain('In the public tour');
         for (const page of [html, matrix]) {
             const pricing = page.match(/<section id="pricing"[\s\S]*?<\/section>/)?.[0];
-            expect(pricing).toMatch(/<time\b[^>]*datetime="2026-12-17"/i);
+            expect(pricing).toMatch(page === matrix ? /<time\b[^>]*datetime="2026-12-27"/i : /<time\b[^>]*datetime="2026-12-17"/i);
             expect(pricing).toContain(brand.pricing);
             expect(pricing).toContain(plan);
             expect(pricing).toContain(`href="${url}"`);
