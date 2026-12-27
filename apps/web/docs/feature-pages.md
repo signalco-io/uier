@@ -29,7 +29,9 @@ Original and Proposed, and copying Exact values for implementation in source. It
 point-mode, composer-popovers, comment-thread, canvas-mode and anchor-recovery notes and the
 [review workflow](../../../docs/review-workflow.md#preview-text-and-style-changes).
 
-The live exercise at `#try-it` follows the first instructions. Keep the public guest warning
+The header’s “Try a pin” action jumps directly to the live exercise at `#try-it`.
+Keep the no-account draft description in `src/lib/pinnedComments.ts` shared across
+the metadata, social card and Markdown. Keep the public guest warning
 before the sample sentence. The guest can select the sentence, open Comment and choose
 Discard without publishing anything. The exercise links to the local screenshot tool for still
 images. Mirror both choices in `src/lib/markdown/features.ts`.

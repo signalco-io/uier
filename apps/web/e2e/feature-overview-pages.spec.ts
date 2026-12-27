@@ -187,7 +187,10 @@ test('a tile loop moves nothing around it on a phone', async ({ page }) => {
 test('the pinned comments exercise lets a guest practice on a sentence without posting', async ({ page }) => {
     await page.goto('/features/pinned-comments');
     await expect(toolbar(page)).toBeVisible();
-    await page.getByRole('link', { name: 'Try a comment on this page' }).click();
+    const header = page.getByRole('main').locator('header');
+    await expect(header).toContainText('without an account');
+    await expect(page.getByRole('link', { name: 'Try a comment on this page' })).toHaveAttribute('href', '#try-it');
+    await header.getByRole('link', { name: 'Try a pin', exact: true }).click();
     await expect(page).toHaveURL(/#try-it$/);
     const exercise = page.getByRole('region', { name: 'Try it', exact: true });
     await expect(exercise.getByText('Guest comments on this page are public.', { exact: false })).toBeVisible();

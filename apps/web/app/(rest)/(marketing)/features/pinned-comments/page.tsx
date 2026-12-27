@@ -1,4 +1,5 @@
 import { publicPageMetadata } from '@/src/lib/metadata';
+import { pinnedCommentsSummary } from '@/src/lib/pinnedComments';
 import { Button } from '@uier/ui-primitives/Button';
 import { brand } from '@uier/brand';
 import { CheckList, InlineLink, NumberedList, PageHeader, PageSection, Panel, StepsPanel, Tile } from '../../../../../src/components/marketing/ContentPage';
@@ -13,10 +14,10 @@ import { KnownPages } from '../../../../../src/knownPages';
 // docs/review-workflow.md (missing anchors, reattachment and previews). Change this page
 // with them. Never claim a pin is moved by guessing: missing and ambiguous anchors get no pin.
 
-const title = 'Pinned comments';
-const description = `Pin feedback to an element, an area or a few words on a live website. Each pin stays on its spot when the page scrolls, resizes or reloads.`;
-
-export const metadata = publicPageMetadata(KnownPages.PinnedComments, { title, searchTitle: 'Pin comments to text and elements on a live website', description });
+export const metadata = publicPageMetadata(KnownPages.PinnedComments, {
+    ...pinnedCommentsSummary,
+    searchTitle: 'Pin comments to text and elements on a live website'
+});
 
 const steps = [
     {
@@ -97,10 +98,11 @@ export default function PinnedCommentsPage() {
         <main className="flex flex-col pb-16">
             <PageHeader
                 title="Pin each comment to what it is about"
-                lead="Click an element, drag over an area or select a few words on the live page, and write. The comment stays pinned to that spot, so nobody has to describe where it is.">
+                lead="Click a button, drag over an area or select a few words. Your comment stays pinned to that spot. Try a draft on this page without an account.">
                 <div className="flex flex-wrap items-center gap-2.5">
-                    <Button variant="solid" size="lg" href={KnownPages.App}>Get started</Button>
-                    <Button variant="outlined" size="lg" href="#how-it-works">How it works</Button>
+                    <Button variant="solid" size="lg" href="#try-it">Try a pin</Button>
+                    <Button variant="outlined" size="lg" href={KnownPages.App}>Get started</Button>
+                    <InlineLink href="#how-it-works">How it works</InlineLink>
                 </div>
             </PageHeader>
             <PinnedCover />

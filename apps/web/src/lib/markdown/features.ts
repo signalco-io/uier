@@ -1,18 +1,18 @@
 import { KnownPages } from '../../knownPages';
+import { pinnedCommentsSummary } from '../pinnedComments';
 import { link, type DocumentPage } from './document';
 
 export const features: DocumentPage[] = [
     {
         path: KnownPages.PinnedComments,
-        title: 'Pinned comments',
-        description: 'Pin feedback to an element, an area or a few words on a live website.',
-        body: () => `Open the toolbar, point to an element, drag across an area or select text. Write the comment and post it. The numbered pin follows its target as the page changes size. Open it to read the thread.
-
-## Try a comment without posting
-
-Guest comments in the ${link('live exercise', KnownPages.PinnedComments + '#try-it')} are public. Select “The kitchen closes early on Sundays.” Choose Comment and ask “What time can I place my last order?” Choose Discard to close the draft without posting.
+        ...pinnedCommentsSummary,
+        body: () => `${link('Try a pin', KnownPages.PinnedComments + '#try-it')} without posting. Guest comments on this page are public. Select “The kitchen closes early on Sundays.” Choose Comment and ask “What time can I place my last order?” Choose Discard to close the draft without posting.
 
 For a still image, remove sensitive details before using the ${link('local screenshot tool', KnownPages.Screenshots + '#tool')}.
+
+## Post a comment
+
+Open the toolbar, point to an element, drag across an area or select text. Write the comment and check who can see it before posting. The numbered pin follows its target as the page changes size. Open it to read the thread.
 
 ## Find a pin again
 

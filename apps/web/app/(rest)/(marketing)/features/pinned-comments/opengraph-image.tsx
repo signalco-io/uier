@@ -1,11 +1,11 @@
 import { pageCardAlt, socialCardContentType, socialCardSize, type PageCard } from '@/src/lib/social/cards';
 import { pageCardImage } from '@/src/lib/social/SocialCard';
+import { pinnedCommentsSummary } from '@/src/lib/pinnedComments';
 
 // The page's social card: the same title and description as its metadata in page.tsx
 const card: PageCard = {
     section: 'Features',
-    title: 'Pinned comments',
-    description: 'Pin feedback to an element, an area or a few words on a live website. Each pin stays on its spot when the page scrolls, resizes or reloads.',
+    ...pinnedCommentsSummary,
     path: '/features/pinned-comments'
 };
 
