@@ -33,7 +33,7 @@ for (const pair of pairs) {
         const trial = main.getByRole('region', { name: 'Try the review workflow' });
         await expect(trial.getByRole('listitem')).toHaveCount(3);
         await expect(trial.getByRole('link', { name: /tested change/ })).toHaveAttribute('href', '/features/ai#sidebar-feedback-example');
-        const table = main.getByRole('table');
+        const table = main.locator('#features').getByRole('table');
         await expect(table.getByRole('columnheader')).toHaveText(['Workflow or feature', 'uier', pair.name]);
         await expect(table.getByRole('row').filter({ hasText: pair.advantage })).toHaveCount(1);
         const uierCell = (name: string) => table.getByRole('row').filter({ has: page.getByRole('rowheader', { name, exact: true }) }).getByRole('cell').first();
@@ -81,6 +81,31 @@ for (const pair of pairs) {
         await main.getByRole('region', { name: 'Choose by the work you need to finish' }).screenshot({ path: testInfo.outputPath('workflow.png') });
     });
 }
+
+test('the Marker.io demo and its transcript work without page scripts', async ({ browser, baseURL }, testInfo) => {
+    const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: testInfo.project.use.viewport });
+    try {
+        const page = await context.newPage();
+        await page.goto('/compare/marker-io');
+        await page.getByRole('link', { name: 'Watch the 35-second demo' }).click();
+        await expect(page).toHaveURL(/#sidebar-example$/);
+        const example = page.getByRole('region', { name: 'Who can see a private comment?' });
+        const player = example.locator('video');
+        await expect(player).toBeVisible();
+        await expect(player).toHaveAttribute('preload', 'none');
+        await expect(player.locator('track[kind="captions"][srclang="en"]')).toHaveAttribute('src', '/compare/sidebar-counts.vtt');
+        const transcript = example.getByText('Video transcript', { exact: true });
+        await transcript.focus();
+        await page.keyboard.press('Enter');
+        await expect(example.getByText(/Make private/)).toBeVisible();
+        await expect(example.getByText(/Make public/)).toBeVisible();
+        await expect(example.getByRole('table', { name: 'Open comments by view' })).toBeVisible();
+        await expect(example.getByRole('link', { name: 'API test' })).toHaveAttribute('href', /sidebarActivity\.api\.spec\.ts#L139-L159$/);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    } finally {
+        await context.close();
+    }
+});
 
 test('the full matrix retains caveats and source links behind keyboard disclosures', async ({ page }) => {
     await page.goto('/compare/website-feedback-tools');

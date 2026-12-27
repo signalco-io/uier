@@ -63,6 +63,20 @@ it already names uier. The social card keeps the shorter alternative title.
 The header links the seven-tool matrix. The [sidebar walkthrough](https://uier.io/guides/private-comment-counts)
 precedes the fictional booking report. Keep both links in the Markdown response too.
 
+The Marker.io page pairs the [sidebar example](https://uier.io/compare/marker-io#sidebar-example)
+with the tests from [pull request 809](https://github.com/signalco-io/uier/pull/809/files).
+The 35-second silent video uses cropped views from two local commenter sessions. Start with
+four shared open comments. Add a fifth as one commenter, then have an admin make it private
+and public again. Reload both sidebars after each step. The counts should read 4/4, 5/5,
+5/4 and 5/5. Keep the separate six-thread API test and the single-comment browser test
+clearly labeled. The original reviewer’s thread stays private.
+
+Keep the native player, poster, optional English captions and transcript usable without page
+scripts. The three files in `public/compare/sidebar-counts.*` and the transcript in
+`sidebarDemo` should stay in sync. Check playback by keyboard and on narrow screens.
+The booking scenario compares documented capabilities. The separate restaurant video
+opens on YouTube. Keep third-party frames out of the comparison page.
+
 Pastel's [HTML upload guide](https://help.usepastel.com/en/articles/17629923-get-feedback-on-html-files-upload-directly-from-your-ai-agent)
 documents single files and folders or ZIPs with bundled assets. An agent can upload a revision to the same
 canvas using the CLI or MCP. The [MCP reference](https://help.usepastel.com/en/articles/16399713-connect-your-ai-agent-to-pastel-mcp-server)

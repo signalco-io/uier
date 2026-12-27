@@ -1,8 +1,9 @@
 import {
-    comparisonMetadata, competitorSlugs, competitors, dimensions, hubMetadata, overviewReview, pricingReview,
-    reviewAnswer, reviewQuestion, uier, workflowChoices, type Product
+    comparisonMetadata, competitorSlugs, competitors, dimensions, hubMetadata, markerBooking, overviewReview, pricingReview,
+    reviewAnswer, reviewQuestion, sidebarDemo, uier, workflowChoices, type Product
 } from '../../components/marketing/comparisons/content';
 import { KnownPageLinks, KnownPages } from '../../knownPages';
+import { countSources } from '../guides/privateCommentCounts';
 import { link, type DocumentPage } from './document';
 
 function productDetails(product: Product, overview = false) {
@@ -30,6 +31,34 @@ ${facts.join('\n')}
 ### Sources checked on ${product.reviewed.label} unless dated separately
 
 ${product.sources.map(source => `- ${link(source.label, source.url)}${source.reviewed ? ' (' + source.reviewed.label + ')' : ''}`).join('\n')}`;
+}
+
+function markerExamples() {
+    return `## ${sidebarDemo.title}
+
+A reviewer ${link('asked for open comment counts beside each project', KnownPages.Ai + '#sidebar-feedback-example')}. ${sidebarDemo.decision} In ${link('pull request 809', countSources.changes)}, we made the sidebar count only the open threads each person can read. See ${link('how we tested the sidebar change', KnownPages.PrivateCommentCountsGuide)}.
+
+${link('Watch the 35-second test project demo (MP4, no audio)', sidebarDemo.video)} · ${link('English captions', sidebarDemo.captions)}
+
+### Video transcript
+
+${sidebarDemo.transcript.map(cue => `- ${cue.time} — ${cue.text}`).join('\n')}
+
+### Read the tests
+
+${sidebarDemo.test} ${link('API test', countSources.fixture)}
+
+${sidebarDemo.browser} ${link('Browser test', countSources.browser)}
+
+## ${markerBooking.title}
+
+A fictional example based on published capabilities. ${markerBooking.situation}
+
+**In Marker.io.** ${markerBooking.alternative} ${markerBooking.sources.map(source => link(source.label, source.url)).join(' · ')}
+
+**In uier.** ${markerBooking.review} ${markerBooking.limits} ${link('Screen recording limits', markerBooking.recordingGuide)}
+
+In a separate ${link('33-second restaurant demo on YouTube', markerBooking.restaurantDemo)}, a reviewer checks that the booking button moved above the opening hours.`;
 }
 
 const scope = 'uier compares documented capabilities. These are source reviews. An unverified feature may still be available.';
@@ -67,7 +96,7 @@ ${competitorSlugs.map(slug => `- ${link(competitors[slug].name, KnownPageLinks.c
             scope,
             ...(slug === 'marker-io' ? [
                 link('Compare all seven tools', KnownPageLinks.comparison(overview)),
-                `A reviewer asked for open comment counts beside each project. See ${link('how we tested the sidebar change', KnownPages.PrivateCommentCountsGuide)} so each reviewer’s count includes only comments they can see.`
+                markerExamples()
             ] : []),
             productDetails(uier), productDetails(competitors[slug])
         ].join('\n\n')

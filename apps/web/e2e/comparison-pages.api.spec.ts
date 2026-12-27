@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { brand } from '@uier/brand';
+import { BufferSource, Input, MP4 } from 'mediabunny';
+import { countSources } from '../src/lib/guides/privateCommentCounts';
 
 test('unknown comparison slugs return a real 404', async ({ request }) => {
     for (const path of ['/compare/unknown', '/compare/bugherd-alternative', '/compare/pastel/unknown'])
@@ -131,6 +133,49 @@ test('the overview distinguishes ongoing access from trials in crawlable HTML an
     expect(markdown).toContain('https://uier.io/security');
     for (const slug of ['marker-io', 'bugherd', 'pastel', 'ruttl', 'usersnap', 'userback'])
         expect(markdown).toContain(`https://uier.io/compare/${slug}`);
+});
+
+test('the Marker.io comparison exposes the sidebar demo, transcript and tests to crawlers', async ({ request }) => {
+    const path = '/compare/marker-io';
+    const html = (await (await request.get(path, { headers: { 'User-Agent': 'Googlebot' } })).text())
+        .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '');
+    const markdown = await (await request.get(path, { headers: { Accept: 'text/markdown' } })).text();
+    const example = html.match(/<section id="sidebar-example"[\s\S]*?<\/section>/)?.[0] ?? '';
+    expect(html).toContain('href="#sidebar-example"');
+    expect(html.indexOf(example)).toBeLessThan(html.indexOf('<section id="example"'));
+    const video = example.match(/<video\b[^>]*>/)?.[0] ?? '';
+    expect(video).toMatch(/\bcontrols\b/);
+    expect(video).not.toMatch(/\bautoplay\b/i);
+    expect(video).toContain('poster="/compare/sidebar-counts.jpg"');
+    for (const asset of ['/compare/sidebar-counts.mp4', '/compare/sidebar-counts.vtt']) {
+        expect(example).toContain(`src="${asset}"`);
+        expect(markdown).toContain(`https://uier.io${asset}`);
+    }
+    for (const text of ['Video transcript', 'Make private', 'Make public', countSources.changes, countSources.fixture, countSources.browser]) {
+        expect(example).toContain(text);
+        expect(markdown).toContain(text);
+    }
+});
+
+test('the sidebar demo serves a silent 35-second video, poster and timed captions', async ({ request }) => {
+    const asset = async (extension: string, type: string) => {
+        const response = await request.get(`/compare/sidebar-counts.${extension}`);
+        expect(response.status(), extension).toBe(200);
+        expect(response.headers()['content-type']).toContain(type);
+        return response.body();
+    };
+    const input = new Input({ source: new BufferSource(await asset('mp4', 'video/mp4')), formats: [MP4] });
+    try {
+        expect(await input.getPrimaryVideoTrack()).not.toBeNull();
+        expect(await input.getAudioTracks()).toHaveLength(0);
+        expect(await input.computeDuration()).toBeCloseTo(35, 1);
+    } finally { input.dispose(); }
+    const poster = await asset('jpg', 'image/jpeg');
+    expect(poster.subarray(0, 3).toString('hex')).toBe('ffd8ff');
+    const captions = (await asset('vtt', 'text/vtt')).toString();
+    expect(captions).toMatch(/^WEBVTT/);
+    expect(captions).toMatch(/00:00\.000 --> /);
+    expect(captions).toMatch(/ --> (?:00:)?00:35\.000/);
 });
 
 test('each alternative publishes specific metadata, a worked example and dated monthly plan evidence', async ({ request }) => {

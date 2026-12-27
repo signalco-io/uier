@@ -6,6 +6,7 @@ export const pricingReview = { date: '2026-12-17', label: '17 December 2026' };
 export const overviewReview = { date: '2026-12-27', label: '27 December 2026' };
 const markerReview = { date: '2026-12-27', label: '27 December 2026' };
 const markerTeamMonthly = '$199';
+const recordingGuide = `${brand.repository}/blob/main/docs/recordings.md`;
 const demoReview = { date: '2026-12-17', label: '17 December 2026' };
 const editingReview = { date: '2026-11-19', label: '19 November 2026' };
 const proofingReview = { date: '2026-11-19', label: '19 November 2026' };
@@ -64,7 +65,7 @@ export const uier: Product = {
         website: fact('yes', 'Element, text, area and drawing', 'Review the actual page with anchored comments or draw a change on the page.', '/features/pinned-comments'),
         editing: fact('yes', 'On-page text and style previews', 'With Text rewrites available, propose replacement text, text and background colors, text size and weight, padding and corner radius on one eligible element. Switch between Original and Proposed on the page while the target matches. Copy the exact values from the thread for your team to implement in the site’s source.', '/features/pinned-comments#preview-a-change'),
         context: fact('limited', 'Screenshot and device details', 'Capture is attempted and can be omitted. Saved images can accompany original messages and replies; device details depend on browser support and are visible to project members.', '/features/screenshots'),
-        recording: fact('yes', 'Short screen recordings', 'Attach a recording up to 60 seconds and 25 MiB. Browser capture needs permission and a secure context; upload MP4 or WebM when capture is unavailable. Built-in capture has no audio and ends on full-page navigation.', `${brand.repository}/blob/main/docs/recordings.md`),
+        recording: fact('yes', 'Short screen recordings', 'Attach a recording up to 60 seconds and 25 MiB. Browser capture needs permission and a secure context; upload MP4 or WebM when capture is unavailable. Built-in capture has no audio and ends on full-page navigation.', recordingGuide),
         replay: fact('no', 'Not supported', 'No timeline of what happened before a report.'),
         diagnostics: fact('no', 'Not supported', 'Browser details are captured; console logs and network requests are not.'),
         assets: fact('limited', 'Six format families, enabled per project', `${uierProofFormats} PDF previews are sanitized. Authorized reviewers can download the original separately. Play and seek video in the browser. ProRes MOV is converted for playback. HTML runs on an isolated host. Email is upload-only. Inbound SMTP is unavailable.`, uierProofSources.formats),
@@ -90,7 +91,7 @@ export const uier: Product = {
     sources: [
         { label: 'uier review workflow and limits', url: `${brand.repository}/blob/main/docs/review-workflow.md` },
         { label: 'uier capture and device context', url: `${brand.repository}/blob/main/packages/toolbar/src/feedbackContext.ts` },
-        { label: 'uier recording scope and limits', url: `${brand.repository}/blob/main/docs/recordings.md` },
+        { label: 'uier recording scope and limits', url: recordingGuide },
         { label: 'Custom statuses and labels', url: `${brand.repository}/blob/main/apps/web/docs/project-settings.md#custom-statuses` },
         { label: 'Paged project search and bulk selection', url: `${brand.repository}/blob/main/apps/web/docs/comments-inbox.md#paged-project-comments` },
         { label: 'Drawings and protected reply images', url: `${brand.repository}/blob/main/docs/feedback-context.md` },
@@ -411,6 +412,39 @@ export const competitors = {
 } satisfies Record<string, Product>;
 
 export type CompetitorSlug = keyof typeof competitors;
+
+export const sidebarDemo = {
+    title: 'Who can see a private comment?',
+    decision: 'Only the author and workspace admins can see a private thread. Even a change in the count could reveal it to someone else.',
+    video: '/compare/sidebar-counts.mp4',
+    poster: '/compare/sidebar-counts.jpg',
+    captions: '/compare/sidebar-counts.vtt',
+    transcript: [
+        { time: '0:00', text: 'A reviewer asks to see open comment counts beside each project in the sidebar.' },
+        { time: '0:05', text: 'Two members of a test project each see four open comments. One adds a fifth shared comment, “Can we add Sunday hours?” Both sidebars show five after a reload.' },
+        { time: '0:13', text: 'A workspace admin chooses “Make private” on the fifth comment. Its author still sees five. The other member sees four.' },
+        { time: '0:22', text: 'The API test from pull request 809 uses four shared and two private threads. The unfiltered total is six, the author sees five and the reader sees four.' },
+        { time: '0:29', text: 'The admin chooses “Make public”. Both members see five again. The video ends with “Read the tests”.' }
+    ],
+    test: 'The API test uses different data. Four open threads are shared. Two people each wrote a private thread. The unfiltered total is six. One author sees five. A reader who wrote neither sees four.',
+    browser: 'A separate browser test starts with no badge. After the first comment, the badge shows 1 and the project link has the description “1 open comment”.'
+};
+
+export const markerBooking = {
+    title: 'A booking fails after the guest picks a table',
+    situation: 'A guest selects the terrace and submits the form. The page shows an error with no booking reference.',
+    alternative: 'On Team, with capture enabled, members can replay up to 2.5 minutes before the report. Follow the links in the task to inspect the network request and console logs in Marker.io. This helps when the failure is hard to repeat.',
+    review: 'Pin the error and describe the steps and expected confirmation. If you can repeat the failure, record a second attempt with test data. Built-in capture lasts up to 60 seconds without audio and stops on full-page navigation.',
+    limits: 'uier has no prior session replay, console logs or network capture. If fix verification is enabled, ask a named reviewer to try the booking again.',
+    sources: [
+        { label: 'Team pricing', url: markerSources.pricing },
+        { label: 'Session replay', url: markerSources.replay },
+        { label: 'What the task links to', url: markerSources.handoff }
+    ],
+    recordingGuide,
+    restaurantDemo: 'https://www.youtube.com/watch?v=IA-ZXCCg48A'
+};
+
 export const reviewQuestion = 'Can two people review two sites and return next month?';
 export const reviewAnswer = 'In uier, create a project for each site and invite both reviewers. Userback Free fits two sites and two seats, but you lose access to feedback after seven days.';
 
