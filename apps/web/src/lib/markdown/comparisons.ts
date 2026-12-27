@@ -51,6 +51,13 @@ ${competitorSlugs.map(slug => `- ${link(competitors[slug].name, KnownPageLinks.c
         ...comparisonMetadata(slug)!,
         // The full guide already includes both products in the seven-tool matrix.
         coveredByOverview: true,
-        body: () => [scope, productDetails(uier), productDetails(competitors[slug])].join('\n\n')
+        body: () => [
+            scope,
+            ...(slug === 'marker-io' ? [
+                link('Compare all seven tools', KnownPageLinks.comparison(overview)),
+                `A reviewer asked for open comment counts beside each project. See ${link('how we tested the sidebar change', KnownPages.PrivateCommentCountsGuide)} so each reviewer’s count includes only comments they can see.`
+            ] : []),
+            productDetails(uier), productDetails(competitors[slug])
+        ].join('\n\n')
     }))
 ];

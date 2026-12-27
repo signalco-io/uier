@@ -3,6 +3,8 @@ import type { WorkflowKind } from './WorkflowPicture';
 
 const currentReview = { date: '2026-12-10', label: '10 December 2026' };
 export const pricingReview = { date: '2026-12-17', label: '17 December 2026' };
+const markerReview = { date: '2026-12-27', label: '27 December 2026' };
+const markerTeamMonthly = '$199';
 const demoReview = { date: '2026-12-17', label: '17 December 2026' };
 const editingReview = { date: '2026-11-19', label: '19 November 2026' };
 const proofingReview = { date: '2026-11-19', label: '19 November 2026' };
@@ -110,7 +112,7 @@ const markerSources = {
     pricing: 'https://marker.io/pricing', integrations: 'https://marker.io/integrations',
     annotation: 'https://marker.io/website-design-feedback',
     replay: 'https://help.marker.io/en/articles/6673880-session-replay-videos',
-    handoff: 'https://help.marker.io/en/articles/14430683-why-are-console-logs-network-requests-and-replays-linked-instead-of-attached',
+    handoff: 'https://help.marker.io/en/articles/1669763-console-logs',
     statuses: 'https://help.marker.io/en/articles/13645268-issue-statuses',
     recording: 'https://help.marker.io/en/articles/952693-how-to-record-videos-or-gifs',
     extension: 'https://help.marker.io/en/articles/6495644-browser-extensions',
@@ -214,29 +216,29 @@ export const competitors = {
                 additionalSource: { label: 'MCP availability', url: markerSources.mcpPlans }
             },
             checks: {
-                ...fact('limited', 'Scheduled monitoring', 'Accessibility and content checks run on monitored pages. Help and the pricing FAQ describe broken-link detection as available, while the pricing table marks it coming soon. Dedicated SEO and GEO checks are listed as coming soon.', markerSources.checks),
+                ...fact('limited', 'Scheduled monitoring', 'Marker.io checks monitored pages for accessibility issues, content errors and broken links. Dedicated SEO and GEO checks are listed as coming soon.', markerSources.checks),
                 additionalSource: { label: 'Pricing table and FAQ', url: markerSources.pricing }
             }
         },
         setup: 'Embed the widget with the JavaScript snippet or WordPress plugin for account-free guest reporting. The desktop extension requires each reporter to install it, sign in and have project access. Check the capture route on private or authenticated pages.',
         pricing: 'Paid plans. Session replay, console/network diagnostics and Jira are included in Team, Business and eligible Agency plans. Reporting and internal team access have different roles.',
-        monthlyPlan: 'Starter costs $59 a month for three team members. Team costs $199 a month for 15 and includes replay and developer tools.',
+        monthlyPlan: `Starter costs $59 a month for three team members. Team costs ${markerTeamMonthly} a month for 15 and includes session replay, console logs and network requests.`,
         pricingUrl: markerSources.pricing,
         integrations: 'Includes Jira, GitHub, GitLab, Linear, Azure DevOps, Asana, Trello, ClickUp, Notion and Slack. Some marketplace entries are coming soon; verify your destination and plan.',
         integrationUrl: markerSources.integrations,
         sources: [
-            { label: 'Current plans, capture, MCP and monitoring', url: markerSources.pricing },
+            { label: 'Current plans, capture, MCP and monitoring', url: markerSources.pricing, reviewed: markerReview },
             { label: 'Session replay and capture limits', url: markerSources.replay },
             { label: 'Video attachments and recording alternatives', url: markerSources.recording },
             { label: 'Browser extension requirements', url: markerSources.extension },
             { label: 'Widget and reporter roles', url: markerSources.widget },
             { label: 'Integration marketplace', url: markerSources.integrations },
-            { label: 'What stays linked in Marker.io', url: markerSources.handoff },
+            { label: 'What stays linked in Marker.io', url: markerSources.handoff, reviewed: markerReview },
             { label: 'Screenshot annotations for website design feedback', url: markerSources.annotation, reviewed: editingReview },
             { label: 'Issue review statuses', url: markerSources.statuses },
             { label: 'MCP issue and monitoring tools', url: markerSources.mcp },
             { label: 'MCP availability', url: markerSources.mcpPlans },
-            { label: 'Content quality and broken-link checks', url: markerSources.checks }
+            { label: 'Content quality and broken-link checks', url: markerSources.checks, reviewed: markerReview }
         ]
     },
     usersnap: {
@@ -413,7 +415,8 @@ export const pairMetadata = {
     },
     'marker-io': {
         title: 'Free Marker.io alternative for website feedback',
-        description: 'Compare Marker.io replay and developer logs with pinned bug reports and short recordings in uier. Check pricing and what reaches your issue tracker.'
+        searchTitle: { absolute: 'Marker.io vs uier — pricing, bug reports and session replay' },
+        description: `uier is free for pinned feedback and fix verification. Marker.io Team includes session replay and network logs for ${markerTeamMonthly}/month billed monthly.`
     },
     usersnap: {
         title: 'Free Usersnap alternative for visual bug reports',
@@ -431,7 +434,7 @@ export const pairMetadata = {
         title: 'Free ruttl alternative for visual feedback',
         description: 'Compare ruttl and uier for on-page design changes, client feedback and PDF reviews. Check costs and how developers get the proposed text and styles.'
     }
-} satisfies Record<CompetitorSlug, { title: string; description: string }>;
+} satisfies Record<CompetitorSlug, { title: string; description: string; searchTitle?: { absolute: string } }>;
 
 export function comparisonMetadata(slug: string) {
     if (slug === 'website-feedback-tools') return {

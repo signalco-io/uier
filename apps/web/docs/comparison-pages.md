@@ -41,6 +41,15 @@ Usersnap’s EUR monthly rate and ruttl’s per-user rate follow their monthly s
 Avoid annual discounts, promotional offers and extrapolated team totals. The 10 December
 general source dates remain separate from this pricing review.
 
+On 27 December 2026 we rechecked [Marker.io pricing](https://marker.io/pricing),
+[diagnostic links](https://help.marker.io/en/articles/1669763-console-logs) and
+[content quality checks](https://help.marker.io/en/articles/18692134-content-quality-checks).
+The three sources carry their own dates. Keep the Team monthly rate in `markerTeamMonthly`
+so the summary and the plan example agree. The pair uses an absolute search title because
+it already names uier. The social card keeps the shorter alternative title.
+The header links the seven-tool matrix. The [sidebar walkthrough](https://uier.io/guides/private-comment-counts)
+precedes the fictional booking report. Keep both links in the Markdown response too.
+
 Pastel's [HTML upload guide](https://help.usepastel.com/en/articles/17629923-get-feedback-on-html-files-upload-directly-from-your-ai-agent)
 documents single files and folders or ZIPs with bundled assets. An agent can upload a revision to the same
 canvas using the CLI or MCP. The [MCP reference](https://help.usepastel.com/en/articles/16399713-connect-your-ai-agent-to-pastel-mcp-server)
@@ -162,8 +171,8 @@ competitor account or a performance benchmark.
   for Premium and higher plans. Network request capture remains unverified. Keep general MCP
   availability and released design versions distinct from the interactive HTML prototype beta.
 - Marker.io documents account-free guest widget reporting and project access for extension users.
-  Its guide and pricing FAQ describe broken-link detection as available, while the pricing table
-  says coming soon. Dedicated SEO and GEO checks are still announced. Its optional issue review
+  Its monitored pages include broken-link detection. Dedicated SEO and GEO checks are still
+  announced. Its optional issue review
   status is a handoff, with named reviewer decisions unverified.
 - Usersnap lists console capture on every published tier. Help calls the widget recorder gated
   and directs customers to support. Keep both statements and the widget's capture limits visible.
