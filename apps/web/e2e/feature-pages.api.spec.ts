@@ -75,7 +75,7 @@ test('the page checks page publishes its own canonical, description and social c
 
 // The pages behind the landing's feature tiles: title, a phrase of the description, and their own card
 const overviewPages = [
-    { path: '/features/pinned-comments', title: 'Pinned comments', description: /an element, an area or a few words/ },
+    { path: '/features/pinned-comments', title: 'Pinned comments', description: /Try a draft here without an account and discard it without posting/ },
     { path: '/features/screenshots', title: 'Website screenshots and annotation tool', description: /attempts a screenshot of the spot/ },
     { path: '/features/threads', title: 'Threads, mentions and assignees', description: /mention teammates, assign the people who fix it/ },
     { path: '/features/inbox', title: 'Website feedback inbox', description: /pick a page or an environment/ },
