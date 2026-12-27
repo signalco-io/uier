@@ -1,13 +1,13 @@
 import {
-    comparisonMetadata, competitorSlugs, competitors, dimensions, hubMetadata, markerBooking, overviewReview, pricingReview,
+    comparisonMetadata, competitorSlugs, competitors, dimensions, hubMetadata, markerBooking, matrixPrompts, overviewReview,
+    pastelEmail, pastelSites, pricingReview,
     reviewAnswer, reviewQuestion, sidebarDemo, uier, workflowChoices, type Product
 } from '../../components/marketing/comparisons/content';
 import { KnownPageLinks, KnownPages } from '../../knownPages';
 import { countSources } from '../guides/privateCommentCounts';
 import { link, type DocumentPage } from './document';
 
-function productDetails(product: Product, overview = false) {
-    const review = overview ? overviewReview : pricingReview;
+function productDetails(product: Product, overview = false, review = overview ? overviewReview : pricingReview) {
     const { label, detail, source } = product.access;
     const limits = overview ? ` ${detail}${source ? ' ' + link(source.label, source.url) + '.' : ''}` : '';
     const facts = dimensions.map(({ id, name }) => {
@@ -31,6 +31,28 @@ ${facts.join('\n')}
 ### Sources checked on ${product.reviewed.label} unless dated separately
 
 ${product.sources.map(source => `- ${link(source.label, source.url)}${source.reviewed ? ' (' + source.reviewed.label + ')' : ''}`).join('\n')}`;
+}
+
+function pastelExamples() {
+    return `## Reviewing two client websites
+
+${pastelSites.situation}
+
+**In uier.** ${pastelSites.review}
+
+**In Pastel.** ${pastelSites.alternative}
+
+${pastelSites.guests} We checked ${link('Pastel plans', pastelSites.plans)} and the ${link('Pastel FAQ', pastelSites.faq)} on ${pastelSites.reviewed.label}.
+
+${link('See the Gredice website review', KnownPages.GrediceReviewGuide)}. ${pastelSites.garden}
+
+## ${pastelEmail.title}
+
+A fictional example based on published capabilities. ${pastelEmail.situation}
+
+**In Pastel.** ${pastelEmail.alternative}
+
+**In uier.** ${pastelEmail.review}`;
 }
 
 function markerExamples() {
@@ -94,11 +116,10 @@ ${competitorSlugs.map(slug => `- ${link(competitors[slug].name, KnownPageLinks.c
         coveredByOverview: true,
         body: () => [
             scope,
-            ...(slug === 'marker-io' ? [
-                link('Compare all seven tools', KnownPageLinks.comparison(overview)),
-                markerExamples()
-            ] : []),
-            productDetails(uier), productDetails(competitors[slug])
+            ...(matrixPrompts[slug] ? [link('Compare all seven tools', KnownPageLinks.comparison(overview))] : []),
+            ...(slug === 'marker-io' ? [markerExamples()] : []),
+            ...(slug === 'pastel' ? [pastelExamples()] : []),
+            ...[uier, competitors[slug]].map(product => productDetails(product, false, slug === 'pastel' ? pastelSites.reviewed : pricingReview))
         ].join('\n\n')
     }))
 ];

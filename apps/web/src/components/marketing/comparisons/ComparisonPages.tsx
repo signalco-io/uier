@@ -6,7 +6,8 @@ import { ComparisonCover } from './ComparisonCover';
 import { MarkerSidebarExample } from './MarkerSidebarExample';
 import { WorkflowPicture } from './WorkflowPicture';
 import {
-    competitors, competitorSlugs, dimensions, markerBooking, overviewReview, pairMetadata, pricingReview, reviewAnswer, reviewQuestion,
+    competitors, competitorSlugs, dimensions, markerBooking, matrixPrompts, overviewReview, pairMetadata, pastelEmail, pastelSites,
+    pricingReview, reviewAnswer, reviewQuestion,
     uier, uierHtmlGuestReview, uierProofFormats, uierProofSources, walkthroughs, workflowChoices,
     type CompetitorSlug, type Fact, type Product, type Support
 } from './content';
@@ -17,7 +18,7 @@ const choiceTitles: Record<CompetitorSlug, string> = {
     bugherd: 'Choose BugHerd for custom task workflows',
     'marker-io': 'Choose Marker.io for bug reproduction',
     usersnap: 'Choose Usersnap for product research',
-    pastel: 'Choose Pastel for agent-uploaded prototypes',
+    pastel: 'Share a website canvas in Pastel',
     userback: 'Choose Userback for product-feedback evidence',
     ruttl: 'Choose ruttl for website projects and file review'
 };
@@ -66,19 +67,20 @@ function MethodNote() {
     return <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">Written by uier. Dates beside individual sources apply to those sources. We compared documented capabilities. The examples illustrate workflows. Check current plan details at the linked sources. MCP access is available in several tools and does not automatically fix code.</p>;
 }
 
-function ProductChoice({ product, title }: { product: Product; title: string }) {
+function ProductChoice({ product, title, detail = product.bestFor }: { product: Product; title: string; detail?: string }) {
     return <div className="flex min-w-0 flex-col">
         <WorkflowPicture kind={product.kind} />
         <div className="flex flex-col gap-3 p-6">
             <span className="text-xs font-medium text-muted-foreground">{product.focus}</span>
             <h3 className="text-xl font-semibold tracking-tight">{title}</h3>
-            <p className="text-sm leading-relaxed text-muted-foreground">{product.bestFor}</p>
+            <p className="text-sm leading-relaxed text-muted-foreground">{detail}</p>
         </div>
     </div>;
 }
 
-function MonthlyPlans({ products, overview, uierSummary }: { products: Product[]; overview?: boolean; uierSummary?: string }) {
-    const review = overview ? overviewReview : pricingReview;
+function MonthlyPlans({ products, overview, uierSummary, review = overview ? overviewReview : pricingReview }: {
+    products: Product[]; overview?: boolean; uierSummary?: string; review?: Product['reviewed'];
+}) {
     return <PageSection id="pricing" title="Free plans and monthly prices" lead={
         <>
             {overview && <><span className="mb-2 block font-medium text-foreground">{reviewQuestion}</span>{reviewAnswer} </>}
@@ -135,7 +137,7 @@ function RelatedComparisons({ except }: { except?: CompetitorSlug }) {
             <h3 className="text-base font-semibold"><InlineLink href={KnownPageLinks.comparison(slug)}>uier vs {competitors[slug].name}</InlineLink></h3>
             <p className="text-sm leading-relaxed text-muted-foreground">{competitors[slug].bestFor}</p>
         </div>)}
-        {except && except !== 'marker-io' && <div className="flex flex-col gap-2 p-6"><h3 className="text-base font-semibold"><InlineLink href={KnownPageLinks.comparison('website-feedback-tools')}>Compare all seven tools</InlineLink></h3><p className="text-sm leading-relaxed text-muted-foreground">See capture, editing, proofing, workflow and research capabilities in one matrix.</p></div>}
+        {except && !matrixPrompts[except] && <div className="flex flex-col gap-2 p-6"><h3 className="text-base font-semibold"><InlineLink href={KnownPageLinks.comparison('website-feedback-tools')}>Compare all seven tools</InlineLink></h3><p className="text-sm leading-relaxed text-muted-foreground">See capture, editing, proofing, workflow and research capabilities in one matrix.</p></div>}
     </Panel>;
 }
 
@@ -186,12 +188,7 @@ const examples: Record<CompetitorSlug, { title: string; situation: string; alter
         alternative: 'Collect survey responses and ask for an annotated screenshot. Use the reports to decide whether to change the filter for everyone.',
         review: 'Pin the overlap on the mobile page. Assign the layout fix, then repeat the same menu search at the original width. Keep the survey in your research tool to measure whether customers can find the filter.'
     },
-    pastel: {
-        title: 'The launch email needs a second approval',
-        situation: 'A restaurant changes the discount after the client approves the first email. The team needs a decision on the revised offer.',
-        alternative: 'Send a test email to the Pastel address or upload an EML file. Add the revision and ask the client to approve the new canvas version.',
-        review: 'Enable email review and upload the EML file. Add the revised file as a new version, start a fresh approval round and check the named reviewers’ decisions before sending.'
-    },
+    pastel: pastelEmail,
     userback: {
         title: 'A checkout report needs reproduction evidence',
         situation: 'On a fictional restaurant’s ordering app, a customer reports that changing the collection time clears the basket. A screenshot alone does not show the sequence.',
@@ -212,23 +209,35 @@ export function PairComparisonPage({ slug }: { slug: CompetitorSlug }) {
     const example = examples[slug];
     const walkthrough = walkthroughs[slug];
     const isMarker = slug === 'marker-io';
+    const sites = slug === 'pastel' ? pastelSites : undefined;
     return <main className="flex min-w-0 flex-col pb-16">
         <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-16">
             <PageHeader title={`uier vs ${competitor.name}`} lead={pairMetadata[slug].description}>
                 <div className="flex flex-wrap gap-2.5"><Button variant="solid" size="lg" href="#pricing">Compare pricing</Button><Button variant="outlined" size="lg" href="#features">Compare features</Button></div>
-                {isMarker && <p className="text-sm text-muted-foreground">Considering BugHerd or another alternative? <InlineLink href={KnownPageLinks.comparison('website-feedback-tools')}>Compare all seven tools</InlineLink>.</p>}
+                {matrixPrompts[slug] && <p className="text-sm text-muted-foreground">{`${matrixPrompts[slug]} `}<InlineLink href={KnownPageLinks.comparison('website-feedback-tools')}>Compare all seven tools</InlineLink>.</p>}
             </PageHeader>
             <ComparisonCover slug={slug} />
         </div>
 
-        <PageSection id="choose" title="Choose by the work you need to finish" wide>
-            <Panel className="md:grid-cols-2"><ProductChoice product={uier} title="Choose uier for page and file review" /><ProductChoice product={competitor} title={choiceTitles[slug]} /></Panel>
+        <PageSection id="choose" title="Choose by the work you need to finish" lead={sites?.situation} wide>
+            <Panel className="md:grid-cols-2">
+                <ProductChoice product={uier} title={sites ? 'Keep both sites open in uier' : 'Choose uier for page and file review'} detail={sites?.review} />
+                <ProductChoice product={competitor} title={choiceTitles[slug]} detail={sites?.alternative} />
+            </Panel>
+            {sites && <>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                    {sites.guests} We checked <InlineLink href={sites.plans}>Pastel plans</InlineLink> and the <InlineLink href={sites.faq}>Pastel FAQ</InlineLink> on <time dateTime={sites.reviewed.date}>{sites.reviewed.label}</time>.
+                </p>
+                <p className="max-w-3xl leading-relaxed text-muted-foreground">
+                    <InlineLink href={KnownPages.GrediceReviewGuide}>See the Gredice website review</InlineLink>. {sites.garden}
+                </p>
+            </>}
             {isMarker && <p className="max-w-3xl leading-relaxed text-muted-foreground">
                 A reviewer pinned a request to the uier sidebar. Could each project show its open comment count? <InlineLink href="#sidebar-example">Watch the 35-second demo</InlineLink> or see <InlineLink href={KnownPages.PrivateCommentCountsGuide}>how we tested the sidebar change</InlineLink>.
             </p>}
         </PageSection>
 
-        <MonthlyPlans products={[uier, competitor]} uierSummary={isMarker
+        <MonthlyPlans products={[uier, competitor]} review={sites?.reviewed} uierSummary={isMarker
             ? 'Pin a report to the page, attach a screenshot or short recording and ask a reviewer to verify the fix. uier cannot replay events from before the report.'
             : undefined} />
 
