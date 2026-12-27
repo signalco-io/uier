@@ -208,6 +208,27 @@ test('each alternative publishes specific metadata, a worked example and dated m
             expect(beforeExample).toContain('Team costs $199 a month for 15');
             for (const page of [html, matrix])
                 expect(page).not.toContain('pricing table marks it coming soon');
+        } else if (slug === 'pastel') {
+            const title = 'Pastel (UsePastel) alternative for client website reviews · uier';
+            expect(html).toContain(`<title>${title}</title>`);
+            expect(html).toContain(`property="og:title" content="${title}"`);
+            expect(description).toContain('one active canvas for a whole site');
+            const choice = html.match(/<section id="choose"[\s\S]*?<\/section>/)?.[0];
+            expect(choice).toMatch(/<time\b[^>]*datetime="2026-12-27"/i);
+            const response = await request.get('/compare/pastel', { headers: { Accept: 'text/markdown' } });
+            expect(response.headers()['content-type']).toContain('text/markdown');
+            const markdown = await response.text();
+            expect(markdown.match(/checked on 27 December 2026/g)).toHaveLength(2);
+            for (const page of [html, markdown]) {
+                expect(page).toContain(example);
+                const decision = page.split(example)[0];
+                for (const text of [
+                    'Create a project for each website', 'One canvas covers both restaurant pages',
+                    'archive that canvas before opening one for the hotel', 'Pastel Free includes approvals',
+                    'The reply and checks are proposals.', '/guides/gredice-website-review',
+                    '/compare/website-feedback-tools', 'https://usepastel.com/faq', url
+                ]) expect(decision).toContain(text);
+            }
         } else {
             expect(html).toContain(`<title>Free ${name} alternative for `);
         }
@@ -220,7 +241,7 @@ test('each alternative publishes specific metadata, a worked example and dated m
         else expect(html).not.toContain('In the public tour');
         for (const page of [html, matrix]) {
             const pricing = page.match(/<section id="pricing"[\s\S]*?<\/section>/)?.[0];
-            expect(pricing).toMatch(page === matrix ? /<time\b[^>]*datetime="2026-12-27"/i : /<time\b[^>]*datetime="2026-12-17"/i);
+            expect(pricing).toMatch(page === matrix || slug === 'pastel' ? /<time\b[^>]*datetime="2026-12-27"/i : /<time\b[^>]*datetime="2026-12-17"/i);
             expect(pricing).toContain(brand.pricing);
             expect(pricing).toContain(plan);
             expect(pricing).toContain(`href="${url}"`);

@@ -71,6 +71,12 @@ for (const pair of pairs) {
             await expect(vendorSources.getByRole('listitem').filter({ hasText: 'Content quality and broken-link checks' }).locator('time')).toHaveAttribute('datetime', '2026-12-27');
             await expect(main.locator('header').getByRole('link', { name: 'Compare all seven tools' })).toBeVisible();
             await expect(main.locator('#choose').getByRole('link', { name: 'how we tested the sidebar change' })).toHaveAttribute('href', '/guides/private-comment-counts');
+        } else if (pair.slug === 'pastel') {
+            await expect(main.locator('header').getByRole('link', { name: 'Compare all seven tools' })).toBeVisible();
+            const decision = main.locator('#choose');
+            await expect(decision.getByRole('link', { name: 'See the Gredice website review' })).toHaveAttribute('href', '/guides/gredice-website-review');
+            await expect(decision).toContainText('Restore it later or use Pro to keep both active.');
+            await expect(decision).toContainText('The reply and checks are proposals.');
         }
         await expect(table.getByRole('link', { name: new RegExp(`^${pair.name.replace('.', '\\.')}: source`) }).first()).toHaveAttribute('href', /^https:\/\//);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

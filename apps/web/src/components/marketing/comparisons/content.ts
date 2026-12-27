@@ -413,6 +413,29 @@ export const competitors = {
 
 export type CompetitorSlug = keyof typeof competitors;
 
+export const matrixPrompts: Partial<Record<CompetitorSlug, string>> = {
+    'marker-io': 'Considering BugHerd or another alternative?',
+    pastel: 'Need more options for client reviews?'
+};
+
+export const pastelSites = {
+    reviewed: { date: '2026-12-27', label: '27 December 2026' },
+    situation: 'A restaurant wants feedback on its menu and booking pages. A hotel needs a review of its own site the same week.',
+    review: 'Create a project for each website and invite each client to their own project. Both reviews can stay open while you check the new menu and the hotel’s room rates.',
+    alternative: 'One canvas covers both restaurant pages. On Free, archive that canvas before opening one for the hotel. Restore it later or use Pro to keep both active.',
+    guests: 'Pastel Free includes approvals. Any number of guests can comment without an account.',
+    plans: pastelSources.pricing,
+    faq: pastelSources.faq,
+    garden: 'The screenshot shows a reviewer asking for a “Drag to rotate” hint above the garden. The reply and checks are proposals.'
+};
+
+export const pastelEmail = {
+    title: 'The launch email needs a second approval',
+    situation: 'A restaurant changes the discount after the client approves the first email. The team needs a decision on the revised offer.',
+    alternative: 'Send a test email to the Pastel address or upload an EML file. Add the revision and ask the client to approve the new canvas version.',
+    review: 'Enable email review and upload the EML file. Add the revised file as a new version, start a fresh approval round and check the named reviewers’ decisions before sending.'
+};
+
 export const sidebarDemo = {
     title: 'Who can see a private comment?',
     decision: 'Only the author and workspace admins can see a private thread. Even a change in the count could reveal it to someone else.',
@@ -502,8 +525,8 @@ export const pairMetadata = {
         description: 'Compare Usersnap and uier for annotated screenshots and bug reports. See when to keep surveys and voting alongside website review.'
     },
     pastel: {
-        title: 'Free Pastel alternative for client website reviews',
-        description: 'Compare Pastel and uier for website comments, email proofs and file approvals. Check free plan limits and how reviewers sign off on a revision.'
+        title: 'Pastel (UsePastel) alternative for client website reviews',
+        description: 'Review two client websites at once for free with uier. Pastel Free covers one active canvas for a whole site. Compare costs and approvals.'
     },
     userback: {
         title: 'Free Userback alternative for website feedback',

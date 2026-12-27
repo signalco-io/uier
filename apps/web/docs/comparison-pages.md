@@ -77,6 +77,16 @@ scripts. The three files in `public/compare/sidebar-counts.*` and the transcript
 The booking scenario compares documented capabilities. The separate restaurant video
 opens on YouTube. Keep third-party frames out of the comparison page.
 
+On 27 December 2026 we checked [Pastel plans](https://usepastel.com/plans) and the
+[FAQ](https://usepastel.com/faq) for the two-client example on `/compare/pastel`.
+One active canvas on Free covers multiple pages of one website. Archive it to review
+the second site, then restore it later. Pro covers both at once. Free includes approvals
+and unlimited guest reviewers. Use `pastelSites.reviewed` for this example and both
+prices on this pair. Keep the shared `pricingReview` for the other pairs.
+In both HTML and Markdown, link the seven-tool matrix early and show the two-site choice
+before the email approval example. The [Gredice review](https://uier.io/guides/gredice-website-review)
+shows one pinned request. The reply and checks are proposals. Avoid implying an endorsement.
+
 Pastel's [HTML upload guide](https://help.usepastel.com/en/articles/17629923-get-feedback-on-html-files-upload-directly-from-your-ai-agent)
 documents single files and folders or ZIPs with bundled assets. An agent can upload a revision to the same
 canvas using the CLI or MCP. The [MCP reference](https://help.usepastel.com/en/articles/16399713-connect-your-ai-agent-to-pastel-mcp-server)
