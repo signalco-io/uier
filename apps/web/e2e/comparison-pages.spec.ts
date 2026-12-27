@@ -104,6 +104,12 @@ test('the full matrix retains caveats and source links behind keyboard disclosur
     await expect(main).toContainText('uier supports short screen recordings with explicit permission.');
     await expect(main).toContainText('Built-in capture has no audio and ends on full-page navigation.');
     const overview = main.getByRole('region', { name: 'Where the workflows differ' });
+    for (const pair of pairs)
+        await expect(overview.getByRole('link', { name: `uier vs ${pair.name}`, exact: true })).toHaveAttribute('href', `/compare/${pair.slug}`);
+    await expect(overview.getByRole('heading', { name: 'Replay the steps before a bug' })).toBeVisible();
+    await expect(pricing.getByText('Free', { exact: true })).toHaveCount(4);
+    await expect(pricing.getByText('Free trial', { exact: true })).toHaveCount(3);
+    await expect(pricing.getByRole('link', { name: 'Feedback retention' })).toHaveAttribute('href', '/security');
     await expect(overview).toContainText(proofFormats);
     await expect(overview).toContainText('Enable the formats you need per project. Email is EML upload only.');
     await expect(overview).toContainText('Named reviewers approve a whole version. Fix verification checks one thread.');

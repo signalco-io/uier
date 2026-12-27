@@ -1,8 +1,14 @@
-import { comparisonMetadata, competitorSlugs, competitors, dimensions, hubMetadata, pricingReview, uier, type Product } from '../../components/marketing/comparisons/content';
+import {
+    comparisonMetadata, competitorSlugs, competitors, dimensions, hubMetadata, overviewReview, pricingReview,
+    reviewAnswer, reviewQuestion, uier, workflowChoices, type Product
+} from '../../components/marketing/comparisons/content';
 import { KnownPageLinks, KnownPages } from '../../knownPages';
 import { link, type DocumentPage } from './document';
 
-function productDetails(product: Product) {
+function productDetails(product: Product, overview = false) {
+    const review = overview ? overviewReview : pricingReview;
+    const { label, detail, source } = product.access;
+    const limits = overview ? ` ${detail}${source ? ' ' + link(source.label, source.url) + '.' : ''}` : '';
     const facts = dimensions.map(({ id, name }) => {
         const fact = product.facts[id];
         const label = fact.source ? link(fact.label, fact.source) : fact.label;
@@ -15,7 +21,7 @@ ${product.bestFor}
 
 ${product.setup}
 
-${link('Monthly pricing', product.pricingUrl)} checked on ${pricingReview.label}. ${product.monthlyPlan} ${product.pricing}
+${overview ? '**' + label + '** · ' : ''}${link('Monthly pricing', product.pricingUrl)} checked on ${review.label}. ${product.monthlyPlan}${limits} ${product.pricing}
 
 ${link('Integrations', product.integrationUrl)}. ${product.integrations}
 
@@ -42,9 +48,15 @@ ${competitorSlugs.map(slug => `- ${link(competitors[slug].name, KnownPageLinks.c
     {
         path: KnownPageLinks.comparison(overview),
         ...comparisonMetadata(overview)!,
-        body: () => [scope, productDetails(uier),
+        body: () => [scope,
+            ...workflowChoices.map(choice => {
+                const links = choice.comparisons.map(slug => link(`uier vs ${competitors[slug].name}`, KnownPageLinks.comparison(slug)));
+                return `## ${choice.title}\n\n${choice.detail}\n\n${links.join(' · ')}`;
+            }),
+            `## ${reviewQuestion}\n\n${reviewAnswer}`,
+            productDetails(uier, true),
             `Before self-hosting, check ${link('uier’s licenses and local sandbox limits', KnownPages.OpenSource)}.`,
-            ...alternatives.map(productDetails)].join('\n\n')
+            ...alternatives.map(product => productDetails(product, true))].join('\n\n')
     },
     ...competitorSlugs.map(slug => ({
         path: KnownPageLinks.comparison(slug),

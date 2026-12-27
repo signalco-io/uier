@@ -3,6 +3,7 @@ import type { WorkflowKind } from './WorkflowPicture';
 
 const currentReview = { date: '2026-12-10', label: '10 December 2026' };
 export const pricingReview = { date: '2026-12-17', label: '17 December 2026' };
+export const overviewReview = { date: '2026-12-27', label: '27 December 2026' };
 const markerReview = { date: '2026-12-27', label: '27 December 2026' };
 const markerTeamMonthly = '$199';
 const demoReview = { date: '2026-12-17', label: '17 December 2026' };
@@ -36,6 +37,7 @@ export type Product = {
     bestFor: string;
     facts: Record<Dimension, Fact>;
     setup: string;
+    access: { label: 'Free' | 'Free trial'; detail: string; source?: Source };
     monthlyPlan: string;
     pricing: string;
     pricingUrl: string;
@@ -77,6 +79,10 @@ export const uier: Product = {
         }
     },
     setup: 'Create a project and use the script, a review link or the desktop extension. Guest commenting depends on the project’s access settings. Test the chosen route on your site, including its login and content security policy.',
+    access: {
+        label: 'Free', detail: 'Feedback in customer projects stays until deleted. Guest commenting depends on your project settings.',
+        source: { label: 'Feedback retention', url: '/security' }
+    },
     monthlyPlan: brand.pricing,
     pricing: 'Reviewing a fix requires project opt-in. Enable the file formats you need in project settings.', pricingUrl: '/#pricing',
     integrations: 'Send shared feedback to GitHub, Linear, Notion or Slack. Hosted Azure DevOps delivery still needs verification. Connect Claude Code, Codex or Grok Build (formerly Cursor) through MCP, or use the project-scoped REST API for a custom integration.',
@@ -106,7 +112,8 @@ const bugherdSources = {
     prototypes: 'https://support.bugherd.com/en/articles/18708047-create-and-share-prototypes-with-ai-agents-beta',
     versionRelease: 'https://updates.bugherd.com/release/v0F4U-introducing-design-versions',
     replayRelease: 'https://updates.bugherd.com/release/CbDGX-session-replays-console-logs-are-here',
-    replay: 'https://support.bugherd.com/en/articles/18485901-session-replay'
+    replay: 'https://support.bugherd.com/en/articles/18485901-session-replay',
+    replayFeature: 'https://bugherd.com/feature/session-replay'
 };
 const markerSources = {
     pricing: 'https://marker.io/pricing', integrations: 'https://marker.io/integrations',
@@ -165,7 +172,10 @@ export const competitors = {
             editing: fact('limited', 'Text replacement in a pinned task', 'Select text on the page and propose a replacement. The pinned task saves both the original and the replacement. On-page previews of the new text or CSS are unverified.', bugherdSources.editing),
             context: fact('yes', 'Screenshot and metadata', 'Browser, OS, resolution and element context.', bugherdSources.features),
             recording: fact('yes', 'Video with audio', 'Short screen recordings; the video guide describes a one-minute timer.', bugherdSources.video),
-            replay: fact('limited', 'Replay on Premium and above', 'Up to 20 seconds of activity leading up to a report, retained for 30 days. Capture requires the site snippet or browser extension.', bugherdSources.replay),
+            replay: {
+                ...fact('limited', 'Replay on Premium and above', 'The snippet or extension captures activity automatically. BugHerd keeps replays for 30 days. Its help guide says up to 20 seconds per replay. Its feature page says up to 40 seconds before a report.', bugherdSources.replay),
+                additionalSource: { label: 'Replay feature page', url: bugherdSources.replayFeature }
+            },
             diagnostics: fact('limited', 'Console logs on Premium and above', 'BugHerd documents console logs for Premium and higher plans. Network request capture remains unverified.', bugherdSources.pricing),
             assets: {
                 ...fact('yes', 'Files, Figma and design versions', 'PDFs, images and Figma designs support versions on all plans. A separate beta lets selected organizations publish interactive HTML prototypes through MCP, collect pinned feedback and retain earlier versions.', bugherdSources.versions),
@@ -180,6 +190,10 @@ export const competitors = {
         },
         setup: 'Install the site script, browser extension or WordPress plugin. With extension-only setup, reviewers also need the extension. Shared-link feedback asks for a name and email on first submission and creates a guest account.',
         pricing: 'Paid plans bundle member seats with unlimited clients and projects. Replay and console logs start at Premium. Integration access varies by plan.',
+        access: {
+            label: 'Free trial', detail: 'The trial lasts seven days. Standard includes unlimited clients and projects. Premium includes 25 members.',
+            source: { label: 'BugHerd trial FAQ', url: 'https://bugherd.com/' }
+        },
         monthlyPlan: 'Standard costs $50 a month for five members. Premium costs $150 a month and includes session replay.',
         pricingUrl: bugherdSources.pricing,
         integrations: 'Slack, Trello and GitHub on Standard. Jira, Asana, Linear, ClickUp and Monday.com are listed as Premium integrations.',
@@ -192,7 +206,8 @@ export const competitors = {
             { label: 'Design versions', url: bugherdSources.versions },
             { label: 'Design version release and plan availability', url: bugherdSources.versionRelease },
             { label: 'Prototype beta and version history', url: bugherdSources.prototypes },
-            { label: 'Replay capture, retention and scope', url: bugherdSources.replay },
+            { label: 'Replay capture, retention and scope', url: bugherdSources.replay, reviewed: overviewReview },
+            { label: 'Replay feature page', url: bugherdSources.replayFeature, reviewed: overviewReview },
             { label: 'Replay and console logs release', url: bugherdSources.replayRelease }
         ]
     },
@@ -223,6 +238,7 @@ export const competitors = {
         setup: 'Embed the widget with the JavaScript snippet or WordPress plugin for account-free guest reporting. The desktop extension requires each reporter to install it, sign in and have project access. Check the capture route on private or authenticated pages.',
         pricing: 'Paid plans. Session replay, console/network diagnostics and Jira are included in Team, Business and eligible Agency plans. Reporting and internal team access have different roles.',
         monthlyPlan: `Starter costs $59 a month for three team members. Team costs ${markerTeamMonthly} a month for 15 and includes session replay, console logs and network requests.`,
+        access: { label: 'Free trial', detail: 'The trial lasts 15 days. Clients can report through the widget without a paid seat. Only members can watch replays.' },
         pricingUrl: markerSources.pricing,
         integrations: 'Includes Jira, GitHub, GitLab, Linear, Azure DevOps, Asana, Trello, ClickUp, Notion and Slack. Some marketplace entries are coming soon; verify your destination and plan.',
         integrationUrl: markerSources.integrations,
@@ -264,6 +280,7 @@ export const competitors = {
         },
         setup: 'Install a feedback widget or use a browser extension. Screen recording and native screenshot modes need browser permission and have browser-specific restrictions. Native mobile SDKs are a separate offering.',
         pricing: 'Paid plans with project, channel and seat entitlements. Public boards vary by plan. Console capture is listed across tiers, and the widget recorder guide directs customers to support about access.',
+        access: { label: 'Free trial', detail: 'After the trial, budget for dashboard seats. People who respond through a widget or survey do not need a seat.' },
         monthlyPlan: 'Starter costs €49 a month for two dashboard seats and two projects.',
         pricingUrl: usersnapSources.pricing,
         integrations: 'Includes Jira, Slack, Zendesk and Salesforce. Opportunity status sync is documented for Jira, Azure DevOps and Asana; do not assume every integration syncs all feedback both ways.',
@@ -300,6 +317,7 @@ export const competitors = {
         },
         setup: 'Paste a website URL or upload an asset and share a canvas link. Reviewers need no software installation or account. Private-site guidance uses Browse mode to sign in; test your particular authentication setup.',
         pricing: 'Team includes project-management integrations and webhook export. Reviewers, comments and views are unlimited across plans.',
+        access: { label: 'Free', detail: 'Invite unlimited guest reviewers. To review a second site on Free, archive the active canvas first.' },
         monthlyPlan: 'Free covers one user and one canvas. Pro costs $35 a month for two users and three canvases.',
         pricingUrl: pastelSources.pricing,
         integrations: 'Team includes project-management integrations and webhooks. Listed destinations include Trello, Asana, Jira, ClickUp, Monday and Zapier.',
@@ -332,6 +350,7 @@ export const competitors = {
         },
         setup: 'Install a widget for in-app collection and feedback replay, or use the browser extension for visual reports. Replay requires site code and its own settings; an extension report alone does not establish replay coverage.',
         pricing: 'MCP starts at Team, where the Feature Portal is a paid add-on. Business includes the portal, diagnostics, feedback replay, surveys and project-management integrations. Extra seats and full-session replay have separate terms.',
+        access: { label: 'Free', detail: 'Team removes the time limit on feedback access. Business adds feedback replay at $119 a month for 25 sites and 15 seats.' },
         monthlyPlan: 'Free covers two sites and two seats with seven days of feedback history. Team costs $49 a month for five sites and five seats.',
         pricingUrl: userbackSources.pricing,
         integrations: 'Project-management and customer-support integrations have different entitlements. The pricing page names two-way sync for Jira and ClickUp; do not assume every destination or attachment syncs both ways.',
@@ -371,6 +390,7 @@ export const competitors = {
         },
         setup: 'Use a URL-based website project and a shareable guest link. Web-application review separately documents a script before the closing body tag. Test login-protected pages and the chosen mode; neither route guarantees every authentication or iframe setup works.',
         pricing: 'Cards and the detailed table differ on some free user/guest allowances, so confirm the applicable limits before choosing. Projects, pages, storage and integration access vary by plan.',
+        access: { label: 'Free', detail: 'Basic allows five pages. Check user and guest limits before inviting clients. The pricing card and table disagree.' },
         monthlyPlan: 'Free covers one project. Pro costs $18 per user per month and includes unlimited projects.',
         pricingUrl: ruttlSources.pricing,
         integrations: 'The catalog includes Jira, Trello, Asana, Slack, ClickUp and Zapier. Verify the destination, plan and actual sync behavior; a catalog listing does not establish two-way thread or attachment synchronization.',
@@ -391,6 +411,31 @@ export const competitors = {
 } satisfies Record<string, Product>;
 
 export type CompetitorSlug = keyof typeof competitors;
+export const reviewQuestion = 'Can two people review two sites and return next month?';
+export const reviewAnswer = 'In uier, create a project for each site and invite both reviewers. Userback Free fits two sites and two seats, but you lose access to feedback after seven days.';
+
+export const workflowChoices: { title: string; detail: string; comparisons: CompetitorSlug[] }[] = [
+    {
+        title: 'Replay the steps before a bug',
+        detail: 'With replay enabled, Marker.io Team shows members up to 2.5 minutes before a report and links to network requests. For automatic replay with console logs, compare BugHerd Premium and Userback Business. Userback needs its widget installed and replay enabled.',
+        comparisons: ['marker-io', 'bugherd']
+    },
+    {
+        title: 'Review a live site with a client',
+        detail: 'Use uier to preview a text or style change and ask a reviewer to verify the fix. In a ruttl website project, share a guest link for comments and use edit mode to show design changes.',
+        comparisons: ['ruttl']
+    },
+    {
+        title: 'Approve a file version',
+        detail: 'Choose Pastel for approvals on a shared canvas, even on Free. In uier, name the reviewers and set a deadline. Both tools start a fresh review for each new version.',
+        comparisons: ['pastel']
+    },
+    {
+        title: 'Run product research',
+        detail: 'For surveys alongside visual feedback, compare Usersnap and Userback Business. uier has no satisfaction surveys, public voting or roadmap.',
+        comparisons: ['usersnap', 'userback']
+    }
+];
 export const competitorSlugs = Object.keys(competitors) as CompetitorSlug[];
 export const comparisonSlugs = ['website-feedback-tools', ...competitorSlugs];
 export function isCompetitorSlug(value: string): value is CompetitorSlug { return Object.hasOwn(competitors, value); }
@@ -439,7 +484,7 @@ export const pairMetadata = {
 export function comparisonMetadata(slug: string) {
     if (slug === 'website-feedback-tools') return {
         title: '7 website feedback tools compared by price and features',
-        description: 'Compare free plans, monthly prices, bug capture and file approvals across uier, BugHerd, Marker.io, Usersnap, Pastel, Userback and ruttl.'
+        description: 'Compare seven website feedback tools by free plan limits, monthly price and automatic session replay. See which tools fit client reviews and file approvals.'
     };
     return isCompetitorSlug(slug) ? pairMetadata[slug] : undefined;
 }

@@ -50,7 +50,7 @@ above and the inventory review date above; the last column records additional cl
 | `/guides/browser-extension` | Set up a supported released extension | P1 | Guide catalog; [extension release record](browser-extension.md) | New browser claims need their own acceptance |
 | `/browser-extension` | Evaluate reviewing without a script embed | P1 | `BrowserExtension`; release source and extension record | Preserve per-browser store/hosted gates |
 | `/compare` | Choose which feedback workflow to evaluate | P1 | `Compare`; comparison ledger and [comparison note](../apps/web/docs/comparison-pages.md) | None; no links to unpublished tools |
-| `/compare/website-feedback-tools` | Compare documented capabilities and find uier’s licensing terms | P1 | `KnownPageLinks.comparison`, comparison ledger | Dated first-party source review |
+| `/compare/website-feedback-tools` | Compare free limits, monthly prices, replay and approvals, and find uier’s licensing terms | P1 | `KnownPageLinks.comparison`, [comparison ledger](../apps/web/src/components/marketing/comparisons/content.ts) | [Dated pricing and replay evidence](../apps/web/docs/comparison-pages.md#comparing-monthly-costs) |
 | `/compare/bugherd` | Evaluate uier against BugHerd's workflow | P1 | `KnownPageLinks.comparison('bugherd')`; comparison ledger | Dated first-party source review |
 | `/compare/marker-io` | Evaluate capture and developer handoff differences | P1 | `KnownPageLinks.comparison('marker-io')`; comparison ledger | Dated first-party source review |
 | `/compare/usersnap` | Distinguish page review from broader product feedback | P2 | `KnownPageLinks.comparison('usersnap')`; comparison ledger | Dated first-party source review |
