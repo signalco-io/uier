@@ -18,8 +18,8 @@ const brandCard = { url: '/opengraph-image', ...socialCardSize, alt: `${brand.na
  */
 export function publicPageMetadata(path: string, { title, searchTitle = title, description = brand.shortDescription }: {
     title?: string;
-    /** A more descriptive document title when the shorter title also labels a social card. */
-    searchTitle?: string;
+    /** Use an absolute document title when it already names uier. The card keeps its own title. */
+    searchTitle?: string | { absolute: string };
     description?: string;
 } = {}): Metadata {
     const socialTitle = title ? `${title} · ${brand.name}` : `${brand.name} · ${brand.tagline}`;

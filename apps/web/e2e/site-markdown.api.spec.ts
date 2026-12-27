@@ -195,6 +195,7 @@ test('public Markdown keeps capabilities, limitations, sources and setup example
         ['/integrations/azure-devops', 'pending verification', 'Setup'],
         ['/integrations/%67ithub', 'GitHub App', 'https://uier.io/integrations/github'],
         ['/compare/pastel', 'Monthly pricing', 'usepastel.com', 'in preview'],
+        ['/compare/marker-io', 'https://uier.io/compare/website-feedback-tools', 'https://uier.io/guides/private-comment-counts', 'content errors and broken links'],
         ['/compare/website-feedback-tools', 'https://uier.io/open-source'],
         ['/developers/api', 'Idempotency-Key', 'POST /api/v1/projects/{projectId}/feedback/{feedbackId}/replies'],
         ['/mcp', 'tools/list', 'proofs:read', 'https://uier.io/.well-known/mcp.json', 'feedback:read', 'screenshots:read', '#book-table', 'https://uier.io/guides/feedback-to-pull-request'],

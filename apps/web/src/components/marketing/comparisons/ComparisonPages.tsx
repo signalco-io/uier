@@ -72,7 +72,7 @@ function ProductChoice({ product, title }: { product: Product; title: string }) 
     </div>;
 }
 
-function MonthlyPlans({ products, showLicenses }: { products: Product[]; showLicenses?: boolean }) {
+function MonthlyPlans({ products, showLicenses, uierSummary }: { products: Product[]; showLicenses?: boolean; uierSummary?: string }) {
     return <PageSection id="pricing" title="Free plans and monthly prices" lead={
         <>We checked these examples on <time dateTime={pricingReview.date}>{pricingReview.label}</time> using monthly billing. Check each plan for extra seats, add-ons and regional pricing.</>
     }>
@@ -80,6 +80,7 @@ function MonthlyPlans({ products, showLicenses }: { products: Product[]; showLic
             {products.map(product => <div key={product.name} className="grid gap-2 p-6 sm:grid-cols-[8rem_1fr]">
                 <dt className="font-medium">{product.name}</dt>
                 <dd className="text-sm leading-relaxed tabular-nums text-muted-foreground">
+                    {product === uier && uierSummary && <p className="mb-2">{uierSummary}</p>}
                     {product.monthlyPlan} <InlineLink href={product.pricingUrl}>Current {product.name} pricing</InlineLink>
                     {showLicenses && product === uier && (
                         <p className="mt-2">Before self-hosting, check <InlineLink href={KnownPages.OpenSource}>uier’s licenses and local sandbox limits</InlineLink>.</p>
@@ -120,7 +121,7 @@ function RelatedComparisons({ except }: { except?: CompetitorSlug }) {
             <h3 className="text-base font-semibold"><InlineLink href={KnownPageLinks.comparison(slug)}>uier vs {competitors[slug].name}</InlineLink></h3>
             <p className="text-sm leading-relaxed text-muted-foreground">{competitors[slug].bestFor}</p>
         </div>)}
-        {except && <div className="flex flex-col gap-2 p-6"><h3 className="text-base font-semibold"><InlineLink href={KnownPageLinks.comparison('website-feedback-tools')}>Compare all seven tools</InlineLink></h3><p className="text-sm leading-relaxed text-muted-foreground">See capture, editing, proofing, workflow and research capabilities in one matrix.</p></div>}
+        {except && except !== 'marker-io' && <div className="flex flex-col gap-2 p-6"><h3 className="text-base font-semibold"><InlineLink href={KnownPageLinks.comparison('website-feedback-tools')}>Compare all seven tools</InlineLink></h3><p className="text-sm leading-relaxed text-muted-foreground">See capture, editing, proofing, workflow and research capabilities in one matrix.</p></div>}
     </Panel>;
 }
 
@@ -201,19 +202,26 @@ export function PairComparisonPage({ slug }: { slug: CompetitorSlug }) {
     const tradeoff = tradeoffs[slug];
     const example = examples[slug];
     const walkthrough = walkthroughs[slug];
+    const isMarker = slug === 'marker-io';
     return <main className="flex min-w-0 flex-col pb-16">
         <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-16">
             <PageHeader title={`uier vs ${competitor.name}`} lead={pairMetadata[slug].description}>
                 <div className="flex flex-wrap gap-2.5"><Button variant="solid" size="lg" href="#pricing">Compare pricing</Button><Button variant="outlined" size="lg" href="#features">Compare features</Button></div>
+                {isMarker && <p className="text-sm text-muted-foreground">Considering BugHerd or another alternative? <InlineLink href={KnownPageLinks.comparison('website-feedback-tools')}>Compare all seven tools</InlineLink>.</p>}
             </PageHeader>
             <ComparisonCover slug={slug} />
         </div>
 
         <PageSection id="choose" title="Choose by the work you need to finish" wide>
             <Panel className="md:grid-cols-2"><ProductChoice product={uier} title="Choose uier for page and file review" /><ProductChoice product={competitor} title={choiceTitles[slug]} /></Panel>
+            {isMarker && <p className="max-w-3xl leading-relaxed text-muted-foreground">
+                A reviewer asked for open comment counts beside each project in the uier sidebar. See <InlineLink href={KnownPages.PrivateCommentCountsGuide}>how we tested the sidebar change</InlineLink> so a private comment only changes the count for people who can see it.
+            </p>}
         </PageSection>
 
-        <MonthlyPlans products={[uier, competitor]} />
+        <MonthlyPlans products={[uier, competitor]} uierSummary={isMarker
+            ? 'Pin a report to the page, attach a screenshot or short recording and ask a reviewer to verify the fix. uier cannot replay events from before the report.'
+            : undefined} />
 
         <PageSection id="example" title={example.title} lead={example.situation}>
             <Panel><Tile title={`In ${competitor.name}`}><p>{example.alternative}</p></Tile><Tile title="In uier"><p>{example.review}</p></Tile></Panel>

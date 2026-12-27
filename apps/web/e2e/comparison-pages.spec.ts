@@ -66,7 +66,12 @@ for (const pair of pairs) {
         await expect(main.getByRole('region', { name: 'Sources and scope' }).getByRole('link').first()).toHaveAttribute('href', /^https:\/\/github.com\//);
         const vendorSources = main.getByRole('region', { name: 'Sources and scope' }).getByRole('heading', { name: pair.name, exact: true }).locator('..');
         await expect(vendorSources.locator(':scope > p time')).toHaveAttribute('datetime', '2026-12-10');
-        await expect(vendorSources.locator('li time').first()).toHaveAttribute('datetime', '2026-11-19');
+        await expect(vendorSources.locator('li time[datetime="2026-11-19"]').first()).toBeVisible();
+        if (pair.slug === 'marker-io') {
+            await expect(vendorSources.getByRole('listitem').filter({ hasText: 'Content quality and broken-link checks' }).locator('time')).toHaveAttribute('datetime', '2026-12-27');
+            await expect(main.locator('header').getByRole('link', { name: 'Compare all seven tools' })).toBeVisible();
+            await expect(main.locator('#choose').getByRole('link', { name: 'how we tested the sidebar change' })).toHaveAttribute('href', '/guides/private-comment-counts');
+        }
         await expect(table.getByRole('link', { name: new RegExp(`^${pair.name.replace('.', '\\.')}: source`) }).first()).toHaveAttribute('href', /^https:\/\//);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         await expect(main.getByRole('link', { name: 'Create a project' })).toHaveAttribute('href', '/app');

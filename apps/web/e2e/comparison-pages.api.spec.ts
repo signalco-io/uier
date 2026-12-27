@@ -83,7 +83,7 @@ test('refreshed competitor claims retain their availability limits in the pair a
     const matrix = await (await request.get('/compare/website-feedback-tools')).text();
     const claims = {
         bugherd: ['Up to 20 seconds of activity leading up to a report, retained for 30 days.', 'Console logs on Premium and above', 'Network request capture remains unverified.', 'A separate beta lets selected organizations publish interactive HTML prototypes through MCP'],
-        'marker-io': ['No built-in screen recording', 'All customers can use MCP', 'pricing table marks it coming soon'],
+        'marker-io': ['No built-in screen recording', 'All customers can use MCP', 'content errors and broken links', 'Dedicated SEO and GEO checks are listed as coming soon'],
         usersnap: ['The pricing table lists console capture on every tier.', 'Help calls the widget recorder gated'],
         pastel: ['sending a test email to a unique address or uploading an EML file', 'per canvas version on any plan, including Free'],
         userback: ['The Feature Portal, including voting, is a paid Team add-on'],
@@ -117,8 +117,22 @@ test('each alternative publishes specific metadata, a worked example and dated m
         ['ruttl', 'ruttl', 'Pro costs $18 per user per month', 'A client wants to show a layout change', 'https://www.ruttl.com/pricing']
     ] as const) {
         const html = await crawl(slug);
-        expect(html).toContain(`<title>Free ${name} alternative for `);
         const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+        if (slug === 'marker-io') {
+            expect(html).toContain('<title>Marker.io vs uier — pricing, bug reports and session replay</title>');
+            expect(description).toContain('free for pinned feedback and fix verification');
+            expect(description).toContain('session replay and network logs for $199/month billed monthly');
+            const header = html.match(/<main\b[^>]*>[\s\S]*?<\/header>/)?.[0];
+            expect(header).toContain('href="/compare/website-feedback-tools"');
+            const beforeExample = html.split('<section id="example"')[0];
+            expect(beforeExample).toContain('href="/guides/private-comment-counts"');
+            expect(beforeExample).toContain('uier cannot replay events from before the report');
+            expect(beforeExample).toContain('Team costs $199 a month for 15');
+            for (const page of [html, matrix])
+                expect(page).not.toContain('pricing table marks it coming soon');
+        } else {
+            expect(html).toContain(`<title>Free ${name} alternative for `);
+        }
         expect(description).toContain(name);
         descriptions.add(description!);
         expect(html).toContain(example);
