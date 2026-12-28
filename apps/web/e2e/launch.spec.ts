@@ -24,10 +24,11 @@ const imageLabel = 'Screenshot of the commented part of the page';
 async function startPoint(page: Page) {
     const add = page.getByRole('button', { name: 'Add comment', exact: true });
     await add.focus();
-    await add.press('Enter');
-    // The advertised keyboard alternative targets the page's first visible element.
+    // Keyboard activation opens the draft on main. Another Enter can activate a draft action.
     await page.keyboard.press('Enter');
-    return page.getByRole('dialog', { name: 'New comment', exact: true });
+    const draft = page.getByRole('dialog', { name: 'New comment', exact: true });
+    await expect(draft).toBeVisible();
+    return draft;
 }
 
 async function post(page: Page, action: () => Promise<unknown>, projectId: string) {
