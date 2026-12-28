@@ -3,6 +3,30 @@ import { brand } from '@uier/brand';
 import { BufferSource, Input, MP4 } from 'mediabunny';
 import { countSources } from '../src/lib/guides/privateCommentCounts';
 
+test('report access and survey examples keep their scope and sources in HTML and Markdown', async ({ request }) => {
+    for (const [slug, phrases] of Object.entries({
+        userback: [
+            'May 3', 'collection time empties the basket', 'June 3', 'locks each one after seven days', 'upgrade to Team',
+            'Feedback in customer projects stays until deleted', 'https://userback.io/pricing/', '/security'
+        ],
+        usersnap: [
+            'If your plan includes conditional surveys', 'Did you find the allergy filter?', 'Where did you look?',
+            '375 pixels wide', 'With fix verification enabled', 'Confirm fix', 'Still needs work',
+            'https://help.usersnap.com/docs/survey', '/features/fix-verification'
+        ]
+    })) {
+        for (const accept of ['text/html', 'text/markdown']) {
+            const response = await request.get(`/compare/${slug}`, { headers: { Accept: accept, 'User-Agent': 'Googlebot' } });
+            expect(response.headers()['content-type']).toContain(accept);
+            const body = await response.text();
+            const choice = accept === 'text/html'
+                ? body.match(/<section id="choose"[\s\S]*?<\/section>/)?.[0]
+                : body.split('\n## uier\n')[0];
+            for (const phrase of [...phrases, '28 December 2026']) expect(choice, slug).toContain(phrase);
+        }
+    }
+});
+
 test('unknown comparison slugs return a real 404', async ({ request }) => {
     for (const path of ['/compare/unknown', '/compare/bugherd-alternative', '/compare/pastel/unknown'])
         expect((await request.get(path)).status(), path).toBe(404);

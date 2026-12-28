@@ -1,4 +1,5 @@
 import { brand } from '@uier/brand';
+import { KnownPages } from '../../../knownPages';
 import type { WorkflowKind } from './WorkflowPicture';
 
 const currentReview = { date: '2026-12-10', label: '10 December 2026' };
@@ -453,6 +454,17 @@ export const matrixPrompts: Partial<Record<CompetitorSlug, string>> = {
     ruttl: 'Looking at other ruttl alternatives?'
 };
 
+const usersnapSurvey = {
+    title: 'Verify the menu fix in uier',
+    heading: 'Can diners find the allergy filter?',
+    reviewed: { date: '2026-12-28', label: '28 December 2026' },
+    situation: 'The opening hours cover the allergy filter on a phone. How many diners struggle to find it? Can a reviewer use it after the fix?',
+    review: 'Pin the overlap at 375 pixels wide. With fix verification enabled, ask a reviewer to check the published menu at that width. The reviewer chooses Confirm fix if the filter is visible and opens, or Still needs work if it fails either check.',
+    alternative: 'If your plan includes conditional surveys, ask “Did you find the allergy filter?” Show “Where did you look?” only to diners who answer “No”. Compare the share of “No” responses before and after the change.',
+    vendorSource: { label: 'Usersnap conditional surveys', url: 'https://help.usersnap.com/docs/survey' },
+    uierSource: { label: 'uier fix verification', url: KnownPages.FixVerification }
+};
+
 export const pastelSites = {
     title: 'Keep both sites open in uier',
     reviewed: { date: '2026-12-27', label: '27 December 2026' },
@@ -463,6 +475,23 @@ export const pastelSites = {
     plans: pastelSources.pricing,
     faq: pastelSources.faq,
     garden: 'The screenshot shows a reviewer asking for a “Drag to rotate” hint above the garden. The reply and checks are proposals.'
+};
+
+const userbackReport = {
+    title: 'Recheck the same report in uier',
+    heading: 'Can you reopen a report a month later?',
+    reviewed: { date: '2026-12-28', label: '28 December 2026' },
+    situation: 'On May 3, a restaurant tells your agency that changing the collection time empties the basket. At the June 3 review, you need the original steps and screenshot.',
+    review: 'Feedback in customer projects stays until deleted. Open the original thread, change the collection time and check that the items stay in the basket.',
+    alternative: 'Userback Free lets you collect unlimited reports but locks each one after seven days. To read the May report in June, upgrade to Team or another paid plan.',
+    vendorSource: { label: 'Userback plans and feedback access', url: userbackSources.pricing },
+    uierSource: { label: 'uier feedback retention', url: KnownPages.Security }
+};
+
+// These examples have their own source checks, independent of monthly pricing.
+export const reviewCases: Partial<Record<CompetitorSlug, typeof usersnapSurvey | typeof userbackReport>> = {
+    usersnap: usersnapSurvey,
+    userback: userbackReport
 };
 
 export const ruttlSite = {
