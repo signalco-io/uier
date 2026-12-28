@@ -415,10 +415,12 @@ export type CompetitorSlug = keyof typeof competitors;
 
 export const matrixPrompts: Partial<Record<CompetitorSlug, string>> = {
     'marker-io': 'Considering BugHerd or another alternative?',
-    pastel: 'Need more options for client reviews?'
+    pastel: 'Need more options for client reviews?',
+    ruttl: 'Looking at other ruttl alternatives?'
 };
 
 export const pastelSites = {
+    title: 'Keep both sites open in uier',
     reviewed: { date: '2026-12-27', label: '27 December 2026' },
     situation: 'A restaurant wants feedback on its menu and booking pages. A hotel needs a review of its own site the same week.',
     review: 'Create a project for each website and invite each client to their own project. Both reviews can stay open while you check the new menu and the hotel’s room rates.',
@@ -427,6 +429,28 @@ export const pastelSites = {
     plans: pastelSources.pricing,
     faq: pastelSources.faq,
     garden: 'The screenshot shows a reviewer asking for a “Drag to rotate” hint above the garden. The reply and checks are proposals.'
+};
+
+export const ruttlSite = {
+    title: 'Review all six pages in uier',
+    reviewed: { date: '2026-12-28', label: '28 December 2026' },
+    situation: 'Your client runs a restaurant. They want to check Home, Menu, Booking, Events, About and Contact before launch. Can they review all six pages for free?',
+    review: 'Yes. Add the website to one project and invite the client. They can pin comments on all six pages. Open a thread in the project inbox to return to the page that needs work.',
+    alternative: 'Basic covers one project with five pages. Adding Contact as the sixth page takes this review over the free limit. Pro covers all six for $18 per user per month.',
+    website: ruttlSources.comments,
+    webApp: ruttlSources.webApps
+};
+
+export const siteChoices: Partial<Record<CompetitorSlug, typeof pastelSites | typeof ruttlSite>> = {
+    pastel: pastelSites,
+    ruttl: ruttlSite
+};
+
+export const ruttlBooking = {
+    title: 'A client wants to show a layout change',
+    situation: 'On the Booking page, “Reserve a table” wraps on a phone. The client wants to try “Book now” with more space on each side. The team also needs feedback on a separate PDF menu.',
+    alternative: 'In a ruttl website project, demonstrate the shorter label and padding on the button. Assign the task to a developer. Collect PDF comments in a separate file review.',
+    review: 'Select the button and choose Suggest a change. Preview “Book now” and the side padding at the same phone width. The developer can copy the values into the site’s code. If verification is enabled, ask the client to check the published fix. Once PDF review is enabled, upload the menu and collect feedback in the file viewer.'
 };
 
 export const pastelEmail = {
@@ -533,8 +557,8 @@ export const pairMetadata = {
         description: 'Compare Userback and uier for visual feedback, recordings and handoff to developers. Check plan limits for feedback history, diagnostics and MCP.'
     },
     ruttl: {
-        title: 'Free ruttl alternative for visual feedback',
-        description: 'Compare ruttl and uier for on-page design changes, client feedback and PDF reviews. Check costs and how developers get the proposed text and styles.'
+        title: 'Free ruttl alternative for client website feedback',
+        description: 'Reviewing six pages? Compare ruttl Basic’s five-page limit with uier’s free website feedback, on-page previews and optional fix checks.'
     }
 } satisfies Record<CompetitorSlug, { title: string; description: string; searchTitle?: { absolute: string } }>;
 

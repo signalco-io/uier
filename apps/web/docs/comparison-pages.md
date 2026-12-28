@@ -77,6 +77,16 @@ scripts. The three files in `public/compare/sidebar-counts.*` and the transcript
 The booking scenario compares documented capabilities. The separate restaurant video
 opens on YouTube. Keep third-party frames out of the comparison page.
 
+On 28 December 2026 we checked [ruttl pricing](https://www.ruttl.com/pricing) for the
+six-page restaurant example on `/compare/ruttl`. Basic lists one project and five pages.
+Contact is the sixth. Pro lists unlimited pages at $18 per user per month. Keep the warning
+about conflicting user and guest counts in the pricing section and Markdown. These are
+published limits. We did not test how ruttl enforces them. Distinguish a
+[URL-based website review](https://www.ruttl.com/features/comment-on-website) from a
+[web app review with a script](https://www.ruttl.com/features/review-web-applications).
+The uier example uses one project for six paths, a proposed change to the booking button,
+optional fix verification and a separate PDF review. Keep the matrix review date independent.
+
 On 27 December 2026 we checked [Pastel plans](https://usepastel.com/plans) and the
 [FAQ](https://usepastel.com/faq) for the two-client example on `/compare/pastel`.
 One active canvas on Free covers multiple pages of one website. Archive it to review
