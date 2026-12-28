@@ -6,6 +6,7 @@ import { ComparisonCover } from './ComparisonCover';
 import { MarkerSidebarExample } from './MarkerSidebarExample';
 import { WorkflowPicture } from './WorkflowPicture';
 import {
+    bugherdCheckout,
     competitors, competitorSlugs, dimensions, markerBooking, matrixPrompts, overviewReview, pairMetadata, pastelEmail, pastelSites,
     pricingReview, reviewAnswer, reviewQuestion, ruttlBooking, ruttlSite, siteChoices,
     uier, uierHtmlGuestReview, uierProofFormats, uierProofSources, walkthroughs, workflowChoices,
@@ -141,6 +142,26 @@ function RelatedComparisons({ except }: { except?: CompetitorSlug }) {
     </Panel>;
 }
 
+function CheckoutReport() {
+    const { title, situation, reviewed, questions, recording, review, recordingGuide } = bugherdCheckout;
+    return <PageSection id="bugherd-vs-ybug" title={title} lead={situation} wide>
+        <Panel className="md:grid-cols-2">
+            {questions.map(question => <Tile key={question.title} title={question.title}>
+                <p>{question.plan}</p>
+                <p>{question.evidence}</p>
+                <div className="flex flex-wrap gap-x-4 gap-y-2">
+                    {question.sources.map(source => <InlineLink key={source.url} href={source.url}>{source.label}</InlineLink>)}
+                </div>
+            </Tile>)}
+        </Panel>
+        <div className="flex max-w-3xl flex-col gap-3 text-sm leading-relaxed text-muted-foreground">
+            <p>{recording}</p>
+            <p>{review} A project admin can enable <InlineLink href={KnownPages.FixVerification}>fix verification</InlineLink> so a named reviewer can check the deployed change.</p>
+            <p>We checked monthly plans, capture guides and <InlineLink href={recordingGuide}>uier recording limits</InlineLink> on <time dateTime={reviewed.date}>{reviewed.label}</time>.</p>
+        </div>
+    </PageSection>;
+}
+
 const tradeoffs: Record<CompetitorSlug, { keep: string; withUier: string; test: string }> = {
     bugherd: {
         keep: 'Use BugHerd if your team depends on recorded audio, task due dates or custom Kanban columns. Premium and above add pre-report replay and console logs.',
@@ -233,6 +254,9 @@ export function PairComparisonPage({ slug }: { slug: CompetitorSlug }) {
             {isMarker && <p className="max-w-3xl leading-relaxed text-muted-foreground">
                 A reviewer pinned a request to the uier sidebar. Could each project show its open comment count? <InlineLink href="#sidebar-example">Watch the 35-second demo</InlineLink> or see <InlineLink href={KnownPages.PrivateCommentCountsGuide}>how we tested the sidebar change</InlineLink>.
             </p>}
+            {slug === 'bugherd' && <p className="text-sm text-muted-foreground">
+                Also considering Ybug? <InlineLink href="#bugherd-vs-ybug">Compare checkout reports in BugHerd and Ybug</InlineLink>.
+            </p>}
         </PageSection>
 
         <MonthlyPlans products={[uier, competitor]} review={sites?.reviewed} uierSummary={isMarker
@@ -275,6 +299,8 @@ export function PairComparisonPage({ slug }: { slug: CompetitorSlug }) {
             <Panel><Tile title={`Reasons to keep ${competitor.name}`}><p>{tradeoff.keep}</p></Tile><Tile title="How the work changes in uier"><p>{tradeoff.withUier}</p></Tile><Tile title="What to try before deciding"><p>{tradeoff.test}</p></Tile></Panel>
             <p className="text-sm leading-relaxed text-muted-foreground">There is no built-in importer for {competitor.name}. Keep the original feedback and attachments accessible to the people who need them.</p>
         </PageSection>
+
+        {slug === 'bugherd' && <CheckoutReport />}
 
         <PageSection id="practicalities" title="Setup, integrations and cost" lead="Check the reviewer’s experience and the destination for feedback before choosing." wide>
             <Panel className="md:grid-cols-2"><ProductPracticalities product={uier} /><ProductPracticalities product={competitor} /></Panel>
