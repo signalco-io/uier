@@ -4,14 +4,12 @@ import { Button } from '@uier/ui-primitives/Button';
 import { kitLicense, kitPackages } from '@uier/ui-primitives/notice';
 import { brand } from '@uier/brand';
 import { InlineLink, PageHeader, PageSection, Panel, Tile } from '../../../../src/components/marketing/ContentPage';
+import { openSourcePage } from './summary';
+
+export const metadata = publicPageMetadata(openSourcePage.path, openSourcePage);
 
 // Licenses as declared in each package.json and the root LICENSE. Keep this table in step with them
 // (and with the README "License" section).
-
-export const metadata = publicPageMetadata('/open-source', {
-    title: 'Open source', searchTitle: 'Open-source website feedback tool',
-    description: `Explore the source code for the ${brand.name} website feedback toolbar, browser extensions and comments API. Check the licenses and run the app locally.`
-});
 
 const blob = (path: string) => `${brand.repository}/blob/main/${path}`;
 const tree = (path: string) => `${brand.repository}/tree/main/${path}`;
@@ -71,16 +69,27 @@ export default function OpenSourcePage() {
     return (
         <main className="flex flex-col pb-16">
             <PageHeader
-                title="Open source"
+                title={openSourcePage.title}
                 lead={<>{brand.name} is an open-source website feedback tool that lets you <InlineLink href={KnownPages.PinnedComments}>pin a comment</InlineLink> to a button or selected text on a live page.</>}>
                 <p className="text-base leading-relaxed text-muted-foreground">
-                    The <InlineLink href={`${KnownPages.DeveloperTools}#sandbox`}>local sandbox</InlineLink> keeps test projects and comments in memory. Restarting the server clears them. The web app requires Cosmos DB in production.
+                    Try a draft without an account. Choose <strong className="font-medium">Discard</strong> to close it without posting. Guest comments posted on the demo page are public.
                 </p>
                 <div className="flex flex-wrap items-center gap-2.5">
                     <Button variant="solid" size="lg" href={brand.repository}>View on GitHub</Button>
-                    <Button variant="outlined" size="lg" href={blob('CONTRIBUTING.md')}>How to contribute</Button>
+                    <Button variant="outlined" size="lg" href={`${KnownPages.PinnedComments}#try-it`}>Try a draft</Button>
                 </div>
             </PageHeader>
+
+            <PageSection
+                id="run-locally"
+                title="Run it locally"
+                lead={<>Try the <InlineLink href={`${KnownPages.DeveloperTools}#sandbox`}>local sandbox</InlineLink> without database or email credentials.</>}>
+                <div className="flex flex-col gap-3 leading-relaxed">
+                    <p>Follow the <InlineLink href={`${brand.repository}#run-locally`}>setup commands</InlineLink> for the Node.js 26 release in <InlineLink href={blob('.nvmrc')}>.nvmrc</InlineLink> and pnpm through Corepack. Run <code className="font-mono text-sm">pnpm install</code> and <code className="font-mono text-sm">pnpm dev</code> from the repository root, then open <code className="font-mono text-sm">localhost:4004</code>.</p>
+                    <p>The sandbox keeps test projects and comments in memory. Restarting the server clears them. The web app requires Cosmos DB in production.</p>
+                    <p className="text-sm text-muted-foreground">Read the <InlineLink href={KnownPages.DeveloperTools}>developer guide</InlineLink> or try the <InlineLink href={KnownPages.McpServer}>MCP server</InlineLink> with a coding agent.</p>
+                </div>
+            </PageSection>
 
             <PageSection
                 id="licenses"
@@ -124,12 +133,9 @@ export default function OpenSourcePage() {
                 id="contribute"
                 title="Contribute"
                 lead={<>Bug reports, ideas and pull requests are welcome. The <InlineLink href={blob('CONTRIBUTING.md')}>contributing guide</InlineLink> covers setup, conventions and what a pull request needs.</>}>
-                <Panel className="md:grid-cols-3">
+                <Panel className="md:grid-cols-2">
                     <Tile title="Report a problem">
                         <p>Open an <InlineLink href={brand.issues}>issue on GitHub</InlineLink>. Security problems go to <InlineLink href={`mailto:${brand.contact.security}`}>{brand.contact.security}</InlineLink> instead.</p>
-                    </Tile>
-                    <Tile title="Run it locally">
-                        <p>With Node.js 26 and pnpm, run <code className="font-mono">pnpm install</code> and <code className="font-mono">pnpm dev</code> from the repository root. See the <InlineLink href={KnownPages.DeveloperTools}>developer guide</InlineLink> or try the <InlineLink href={KnownPages.McpServer}>MCP server</InlineLink> with a coding agent.</p>
                     </Tile>
                     <Tile title="Open a pull request">
                         <p>Against <code className="font-mono">main</code>, with Conventional Commits. Typecheck, build and end-to-end tests run on every pull request.</p>

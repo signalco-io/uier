@@ -17,9 +17,14 @@ from the MIT toolbar package. Its
 repository's `SECURITY.md` and `CONTRIBUTING.md` as counterparts; keep them saying the same thing.
 `e2e/pages.spec.ts` checks them.
 
-The open-source introduction links to pinned comments and the local sandbox before the license list.
-Keep the distinction between temporary in-memory test data and production storage aligned with
-[local development](../../../docs/development.md) and `src/lib/app/store.ts`.
+The open-source header links to GitHub and the [draft exercise](https://uier.io/features/pinned-comments#try-it).
+Keep the Discard instruction and public guest comment warning beside the draft link.
+`#run-locally` puts the sandbox, [setup commands](../../../README.md#run-locally) and
+[Node.js version](../../../.nvmrc) before the license list. Keep the distinction between temporary
+in-memory test data and production storage aligned with [local development](../../../docs/development.md)
+and `src/lib/app/store.ts`. The contributing guide stays in `#contribute`. The page and social image
+share `open-source/summary.ts`. The links and exercise instructions work without page scripts.
+Drafting a comment requires the toolbar.
 
 `/security` has a cover beside its header (under it below `lg`): `security/SecurityCover.tsx`, the
 mark inside a large shield with fading outlines over a dot grid. It is static inline SVG and CSS
