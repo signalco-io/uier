@@ -138,6 +138,22 @@ threads. In-browser checks cover the reviewed page. The manual
 has separate public-hostname eligibility. No competitor-history importer is provided.
 Change these entries with the product.
 
+## Checking a report after a change
+
+The Userback and Usersnap pages use `reviewCases` for the opening decision in HTML and
+Markdown. The December 28, 2026 date applies to the example sources. Keep the monthly
+pricing and wider product review dates separate.
+
+- [Userback’s feedback availability FAQ](https://userback.io/pricing/) describes a lock
+  after seven days on Free. The client needs paid access to read the report a month
+  later. Avoid inferring deletion or how long a replay lasts. In uier, feedback in
+  [customer projects](https://uier.io/security) stays until deleted. The policy for
+  uier’s own feedback projects differs.
+- [Usersnap conditional surveys](https://help.usersnap.com/docs/survey) can ask diners
+  where they looked if they missed the menu filter. Check the plan first. Keep survey
+  responses separate from a named reviewer’s [fix verification](fix-verification.md)
+  of the original overlap at the reported width. Verification needs project opt-in.
+
 ## File review and approval scope
 
 The hub, overview and tables describe six file format families. Each project enables the families

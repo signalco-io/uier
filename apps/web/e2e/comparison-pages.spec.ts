@@ -120,7 +120,15 @@ for (const pair of pairs) {
         await expect(main.getByRole('link', { name: 'Compare all seven tools' })).toHaveAttribute('href', '/compare/website-feedback-tools');
         await expect(main.getByRole('link', { name: 'MCP setup guide' })).toHaveAttribute('href', '/guides/mcp');
         await expect(main.getByRole('link', { name: 'REST API reference' })).toHaveAttribute('href', '/developers/api');
-        await main.getByRole('region', { name: 'Choose by the work you need to finish' }).screenshot({ path: testInfo.outputPath('workflow.png') });
+        const heading = pair.slug === 'usersnap' ? 'Can diners find the allergy filter?'
+            : pair.slug === 'userback' ? 'Can you reopen a report a month later?' : 'Choose by the work you need to finish';
+        const choice = main.getByRole('region', { name: heading });
+        if (pair.slug === 'usersnap' || pair.slug === 'userback') {
+            const link = pair.slug === 'usersnap' ? 'uier fix verification' : 'uier feedback retention';
+            await expect(choice.getByRole('link', { name: link })).toHaveAttribute('href', pair.slug === 'usersnap' ? '/features/fix-verification' : '/security');
+            await expect(choice.locator('time')).toHaveAttribute('datetime', '2026-12-28');
+        }
+        await choice.screenshot({ path: testInfo.outputPath('workflow.png') });
     });
 }
 

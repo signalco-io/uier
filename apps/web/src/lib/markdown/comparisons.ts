@@ -2,7 +2,7 @@ import {
     bugherdCheckout,
     comparisonMetadata, competitorSlugs, competitors, dimensions, hubMetadata, markerBooking, matrixPrompts, overviewReview,
     pastelEmail, pastelSites, pricingReview, ruttlBooking, ruttlSite, siteChoices,
-    reviewAnswer, reviewQuestion, sidebarDemo, uier, workflowChoices, type Product
+    reviewAnswer, reviewCases, reviewQuestion, sidebarDemo, uier, workflowChoices, type CompetitorSlug, type Product
 } from '../../components/marketing/comparisons/content';
 import { KnownPageLinks, KnownPages } from '../../knownPages';
 import { countSources } from '../guides/privateCommentCounts';
@@ -54,6 +54,21 @@ ${recording}
 ${review} A project admin can enable ${link('fix verification', KnownPages.FixVerification)} so a named reviewer can check the deployed change.
 
 We checked monthly plans, capture guides and ${link('uier recording limits', recordingGuide)} on ${reviewed.label}.`;
+}
+
+function reviewExample(slug: CompetitorSlug) {
+    const example = reviewCases[slug];
+    if (!example) return [];
+    const { heading, situation, review, alternative, vendorSource, uierSource, reviewed } = example;
+    return [`## ${heading}
+
+${situation}
+
+**In uier.** ${review}
+
+**In ${competitors[slug].name}.** ${alternative}
+
+We checked ${link(vendorSource.label, vendorSource.url)} and ${link(uierSource.label, uierSource.url)} on ${reviewed.label}.`];
 }
 
 function pastelExamples() {
@@ -166,6 +181,7 @@ ${competitorSlugs.map(slug => `- ${link(competitors[slug].name, KnownPageLinks.c
             ...(slug === 'marker-io' ? [markerExamples()] : []),
             ...(slug === 'pastel' ? [pastelExamples()] : []),
             ...(slug === 'ruttl' ? [ruttlExamples()] : []),
+            ...reviewExample(slug),
             ...[uier, competitors[slug]].map(product => productDetails(product, false, siteChoices[slug]?.reviewed ?? pricingReview))
         ].join('\n\n')
     }))

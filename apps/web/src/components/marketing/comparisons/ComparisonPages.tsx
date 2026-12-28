@@ -8,7 +8,7 @@ import { WorkflowPicture } from './WorkflowPicture';
 import {
     bugherdCheckout,
     competitors, competitorSlugs, dimensions, markerBooking, matrixPrompts, overviewReview, pairMetadata, pastelEmail, pastelSites,
-    pricingReview, reviewAnswer, reviewQuestion, ruttlBooking, ruttlSite, siteChoices,
+    pricingReview, reviewAnswer, reviewCases, reviewQuestion, ruttlBooking, ruttlSite, siteChoices,
     uier, uierHtmlGuestReview, uierProofFormats, uierProofSources, walkthroughs, workflowChoices,
     type CompetitorSlug, type Fact, type Product, type Support
 } from './content';
@@ -18,9 +18,9 @@ const statusLabels: Record<Support, string> = { yes: 'Available', limited: 'Has 
 const choiceTitles: Record<CompetitorSlug, string> = {
     bugherd: 'Choose BugHerd for custom task workflows',
     'marker-io': 'Choose Marker.io for bug reproduction',
-    usersnap: 'Choose Usersnap for product research',
+    usersnap: 'Survey diners in Usersnap',
     pastel: 'Share a website canvas in Pastel',
-    userback: 'Choose Userback for product-feedback evidence',
+    userback: 'Check the access window in Userback',
     ruttl: 'Check the page count in ruttl'
 };
 
@@ -205,14 +205,14 @@ const examples: Record<CompetitorSlug, { title: string; situation: string; alter
     'marker-io': markerBooking,
     usersnap: {
         title: 'Customers cannot find the menu filter',
-        situation: 'A survey flags a confusing menu. On a narrow screen, the allergy filter sits behind the opening hours.',
-        alternative: 'Collect survey responses and ask for an annotated screenshot. Use the reports to decide whether to change the filter for everyone.',
-        review: 'Pin the overlap on the mobile page. Assign the layout fix, then repeat the same menu search at the original width. Keep the survey in your research tool to measure whether customers can find the filter.'
+        situation: 'The filter now opens on the reviewer’s phone. Diners still say they cannot find it. What should the team check next?',
+        alternative: 'Read the follow-up answers. If diners looked beside the search box, try moving the filter there and repeat the same survey.',
+        review: 'Keep the confirmed overlap fix on its original thread. Pin a separate suggestion by the search box and ask the team to check the new placement. Use a survey tool to measure how many diners find it.'
     },
     pastel: pastelEmail,
     userback: {
         title: 'A checkout report needs reproduction evidence',
-        situation: 'On a fictional restaurant’s ordering app, a customer reports that changing the collection time clears the basket. A screenshot alone does not show the sequence.',
+        situation: 'A customer says changing the collection time clears the basket. The screenshot shows an empty basket. What happened just before it emptied?',
         alternative: 'With the appropriate Userback plan and widget settings, inspect the feedback replay and diagnostics, assign the item and use an MCP client to inspect context or propose a workflow update.',
         review: 'In uier, pin a report to the collection-time field, write the steps and expected result, and attach a short recording. Discuss it in the thread, assign the fix and request human verification if the project has enabled it. Keep a separate diagnostic tool if logs or replay are required.'
     },
@@ -225,7 +225,8 @@ export function PairComparisonPage({ slug }: { slug: CompetitorSlug }) {
     const example = examples[slug];
     const walkthrough = walkthroughs[slug];
     const isMarker = slug === 'marker-io';
-    const sites = siteChoices[slug];
+    const reviewCase = reviewCases[slug];
+    const sites = siteChoices[slug] ?? reviewCase;
     return <main className="flex min-w-0 flex-col pb-16">
         <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-16">
             <PageHeader title={`uier vs ${competitor.name}`} lead={pairMetadata[slug].description}>
@@ -235,11 +236,14 @@ export function PairComparisonPage({ slug }: { slug: CompetitorSlug }) {
             <ComparisonCover slug={slug} />
         </div>
 
-        <PageSection id="choose" title="Choose by the work you need to finish" lead={sites?.situation} wide>
+        <PageSection id="choose" title={reviewCase?.heading ?? 'Choose by the work you need to finish'} lead={sites?.situation} wide>
             <Panel className="md:grid-cols-2">
                 <ProductChoice product={uier} title={sites?.title ?? 'Choose uier for page and file review'} detail={sites?.review} />
                 <ProductChoice product={competitor} title={choiceTitles[slug]} detail={sites?.alternative} />
             </Panel>
+            {reviewCase && <p className="text-sm leading-relaxed text-muted-foreground">
+                We checked <InlineLink href={reviewCase.vendorSource.url}>{reviewCase.vendorSource.label}</InlineLink> and <InlineLink href={reviewCase.uierSource.url}>{reviewCase.uierSource.label}</InlineLink> on <time dateTime={reviewCase.reviewed.date}>{reviewCase.reviewed.label}</time>.
+            </p>}
             {sites === pastelSites && <>
                 <p className="text-sm leading-relaxed text-muted-foreground">
                     {sites.guests} We checked <InlineLink href={sites.plans}>Pastel plans</InlineLink> and the <InlineLink href={sites.faq}>Pastel FAQ</InlineLink> on <time dateTime={sites.reviewed.date}>{sites.reviewed.label}</time>.
@@ -259,7 +263,7 @@ export function PairComparisonPage({ slug }: { slug: CompetitorSlug }) {
             </p>}
         </PageSection>
 
-        <MonthlyPlans products={[uier, competitor]} review={sites?.reviewed} uierSummary={isMarker
+        <MonthlyPlans products={[uier, competitor]} review={siteChoices[slug]?.reviewed} uierSummary={isMarker
             ? 'Pin a report to the page, attach a screenshot or short recording and ask a reviewer to verify the fix. uier cannot replay events from before the report.'
             : undefined} />
 
