@@ -1,7 +1,8 @@
 # Directory tracker
 
 Reviewed 83 records on 2026-12-21. Rechecked seven and added three on 2026-12-22. Times are local to Zagreb.
-Review dates are reminders. Queue estimates can change. The next weekly check is due on 2026-12-28.
+Rechecked six listings on 2026-12-28. The next weekly check is due on 2027-01-04.
+Review dates are reminders. Queue estimates can change.
 Use the site links below to investigate a listing. When a directory has no individual listing URL, use the lookup in its evidence column.
 
 [Resources](#listing-resources) · [Prelaunch](#prelaunch) · [Public](#public) · [In review](#in-review) · [On hold](#on-hold) · [Skipped](#skipped) · [Disqualified](#disqualified)
@@ -34,8 +35,9 @@ Keep the most recent result and next action together. Date changes to the eviden
 On 2026-12-18 we confirmed Ignlab Launch, MCP Servers Atlas and MCP Server Hub in public catalogs.
 We also verified an existing mcptry import. Atlas declined the separate submission and shows a public listing with unverified ownership.
 On 2026-12-21 we confirmed TeaserTrack, Awesome MCP Servers, mcptools.si and HyzenPro in public catalogs.
-Of 86 sites, 23 are public, 5 are prelaunch, 23 are in review,
-15 are on hold, 1 was skipped and 19 are disqualified.
+On 2026-12-28 we confirmed LaunchNests, AI Testing Tools, Awesome Chrome and Awesome Linear in public lists.
+Of 86 sites, 27 are public, 4 are prelaunch, 21 are in review,
+14 are on hold, 1 was skipped and 19 are disqualified.
 
 ## Prelaunch
 
@@ -43,8 +45,7 @@ These pages are visible before the launch event. The current dates can move.
 
 | Site | Launch | Evidence | Listing | Maker |
 | --- | --- | --- | --- | --- |
-| [LaunchNests](https://www.launchnests.com/products/uier-b29958) | 2026-12-28 01:00 | Approved. The December 21 preview confirms the free slot, website and source. No badge required. | The 512 px logo and 2400 × 1500 Gredice review fill the available slots. No video field. Check homepage placement and voting at launch. | Verified the [maker](https://www.launchnests.com/makers/aleksandartople_3bf60f), bio, website and GitHub. The new FAQ about the technology stack is saved but absent from the public profile. Check again at launch. |
-| [QA3](https://www.qa3.io/testing-tools/uier) | 2026-12-30 01:00 | On 2026-12-21 the public card still showed the scheduled date, correct summary, categories and website. Public search had no match. | Only the site logo was visible. Recheck [search](https://www.qa3.io/testing-tools?q=uier), the product icon and any gallery when the scheduled label clears. | No separate maker link on the scheduled page. Check at launch. |
+| [QA3](https://www.qa3.io/testing-tools/uier) | 2026-12-30 01:00 | On December 28 the public card still showed the December 30 launch and linked to uier.io. Directory search returned no match. | Only the site logo was visible. Recheck [search](https://www.qa3.io/testing-tools?q=uier), the product icon and any gallery when the scheduled label clears. | No separate maker link on the scheduled page. Check at launch. |
 | [TinyLaunch](https://www.tinylaunch.com/launch/42873-uier) | 2027-01-25 09:00 | Approved on 2026-12-21 for the first available free slot at midnight Pacific time. The public preview links to uier.io and the repository. | On December 21 the signed-out preview showed the padded logo and Gredice review. The demo played to 0:33. Check homepage placement and playback at launch. | Saved and reopened the maker profile. The public byline reads “by Aleksandar”. |
 | [Uneed](https://www.uneed.best/tool/uier) | 2027-09-11 | The countdown links to uier.io. On December 21 the public maker card showed the new tagline and September 11 date. | Updated the description, tags, source and channel. Verified the video, original cover and new Gredice image in the saved preview. Check public playback at launch and retention on September 12. | Replaced the default [uier_io avatar](https://www.uneed.best/profile/uier_io) with the padded pin. Verified it signed out with the bio, website and GitHub. |
 | [DevHunt](https://devhunt.org/tool/uier) | 2031-12-09 | On December 21 the free queue had 10,674 tools ahead of uier, up 12 since December 18. The projected date is unchanged. | Verified the revised copy, video to 0:33, cover and new Gredice image signed out. Hid generated claims about expiry, automatic pull requests and competitors. Check the queue weekly. | Verified the [maker profile](https://devhunt.org/@AleksandarToplek_b22c7f), signalco credit, website, GitHub and YouTube. |
@@ -55,6 +56,10 @@ Includes existing stores and registry imports. A pending metadata change does no
 
 | Site | Next check | Evidence | Listing | Maker |
 | --- | --- | --- | --- | --- |
+| [LaunchNests](https://www.launchnests.com/products/uier-b29958) | 2026-12-30 | On December 28 uier appeared on the [homepage](https://www.launchnests.com/) and in [Week 53](https://www.launchnests.com/launches/2026/week-53). The detail page still says preview only. | Verified the website, repository, padded logo and Gredice review. Recheck voting and comments on the detail page. | The public [maker profile](https://www.launchnests.com/makers/aleksandartople_3bf60f) now shows the technology FAQ and product link. |
+| [AI Testing Tools](https://www.testingtools.ai/tools/uier/) | 2027-01-04 | Verified the public listing on December 28. Both Visit links lead to uier.io. | The padded logo and 33-second demo are visible. No separate screenshot gallery. | The editor saved the maker name. Recheck the public byline on January 4. |
+| [Awesome Chrome](https://github.com/xyNNN/awesome-chrome#developer-tools) | Weekly | [PR #364](https://github.com/xyNNN/awesome-chrome/pull/364) merged December 23. Verified the Developer Tools entry on December 28. | The README links to the extension guide, Chrome Web Store and source. Check links after store changes. | Maker affiliation disclosed in the proposal. No separate profile field. |
+| [Awesome Linear](https://github.com/dalys/awesome-linear#integrations) | Weekly | [PR #26](https://github.com/dalys/awesome-linear/pull/26) merged December 25. Verified the Integrations entry on December 28. | The README links to the [shared-thread workflow](https://uier.io/integrations/linear). Linear’s own directory remains on hold. | Maker affiliation disclosed in the proposal. No separate profile field. |
 | [Product Hunt](https://www.producthunt.com/products/uier) | 2026-12-27 | On 2026-12-21 the demo played to the end. The only comment was the maker's introduction. | Kept the original gallery. Check questions and compare the enlarged Gredice image across browsers again on December 27. | The [Team page](https://www.producthunt.com/products/uier/makers) credits Aleksandar Toplek. Verified the headline, bio, website, repository and video. |
 | [TeaserTrack](https://teasertrack.cc/tool/uier) | Weekly | Verified the free AGPL-3.0 listing, padded logo, video and Gredice cover on 2026-12-21. | Verified the website, source, docs, demo and pricing links. The signed-out player reached 0:33 on December 21. | The public byline credits [Aleksandar Toplek](https://teasertrack.cc/makers/maker_e9aa8e). Verified the bio, maker note and links to uier.io and the listing. |
 | [Awesome MCP Servers](https://mcpservers.org/servers/uier-io-mcp) | Weekly | On 2026-12-21 the directory search led to the hosted server with the correct install command. | Verified the endpoint, setup page and [guide](https://uier.io/guides/mcp). Recheck after releases. | The listing links to uier.io. No separate publisher credit or product icon was visible. |
@@ -110,7 +115,7 @@ first comment, website and repository links. The demo played in the first galler
 
 | Site | Next check | Evidence | Listing | Maker |
 | --- | --- | --- | --- | --- |
-| [AI Testing Tools](https://www.testingtools.ai/) | 2026-12-23 | The December 18 review receipt is the last confirmation. Public search returned no matching tool on December 21. | Added the demo. Verified the saved YouTube embed after reload. Check public playback and the screenshot after approval. | Added the maker name and verified it on reload. Check attribution at publication. |
+| [PulseMCP](https://www.pulsemcp.com/servers?q=uier) | 2027-01-04 | Search returned only two unrelated servers on December 28. Submitted the [public catalog](https://uier.io/.well-known/ai-catalog.json) once through the reopened [form](https://www.pulsemcp.com/submit). Review is pending. | Check for `io.uier/uier` and match the endpoint against the [server card](https://uier.io/api/mcp/server-card) before marking it public. | Check publisher attribution and domain verification when listed. |
 | [Tiny Tools Directory](https://tinytools.directory/) | 2026-12-25 | Manual approval is pending for the web design and productivity entry. | Check the website and web design category. | Check for maker credit on approval. |
 | [MCP.directory](https://mcp.directory/) | 2026-12-27 | The 24-hour estimate passed. Server search found no match on December 21. No decision confirmed. | Search the server catalog and verify the hosted URL. | Check publisher credit. |
 | [AgentNDX](https://agentndx.ai/) | 2026-12-27 | The 48-hour estimate passed. No matching entry in the public index on December 21. | Search for the repository and verify the setup link and icon. | Check the source owner on approval. |
@@ -121,8 +126,6 @@ first comment, website and repository links. The demo played in the first galler
 | [mcp.tc](https://mcp.tc/) | 2026-12-28 | Automated checks passed. The reserved page still returned 404 on December 22. | Verify the public endpoint after approval. | Check publisher credit after approval. |
 | [FindMCP](https://findmcp.app/) | 2026-12-28 | The hosted endpoint was received for review. The domain failed to resolve on December 22. Publication is unknown. | Check availability first, then verify the developer tools entry and installation instructions. | Check provider attribution. |
 | [Dodo Payments Index](https://index.dodopayments.com/) | 2026-12-28 | Still pending on December 22. No matching tool in the public index. | Verify the license, repository and homepage. | No profile editor in the dashboard. Verify attribution when the product becomes public. |
-| [Awesome Chrome](https://github.com/xyNNN/awesome-chrome/pull/364) | 2026-12-28 | Submitted December 22. The pull request is open. No uier entry in the public README. | After review, verify [Developer Tools](https://github.com/xyNNN/awesome-chrome#developer-tools) and the website, store and source links. | Maker affiliation disclosed in the proposal. No separate profile field. |
-| [Awesome Linear](https://github.com/dalys/awesome-linear/pull/26) | 2026-12-28 | Submitted December 22. The community list pull request is open. No public README entry. | Verify [Integrations](https://github.com/dalys/awesome-linear#integrations) and the [shared-thread workflow](https://uier.io/integrations/linear) after review. Linear’s own directory remains on hold. | Maker affiliation disclosed in the proposal. No separate profile field. |
 | [Software Testing Notes](https://softwaretestingnotes.com/submit-link/) | 2026-12-28 | Suggested the [bug report template](https://uier.io/guides/website-bug-report-template) on December 22. The latest public issue was [#241](https://softwaretestingnotes.substack.com/p/issue-241-software-testing-notes) on December 16. | Check [new issues](https://softwaretestingnotes.substack.com/archive) for a working link. The editor chooses what to include. | Disclosed affiliation. No maker profile editor. Verify any published credit. |
 | [FindOpenSources](https://findopensources.com/) | 2026-12-28 | Confirmed December 21. Automated checks passed and a draft awaits an editor. No public search result. | Verify the project page, repository and icon after publication. | Check the imported owner. |
 | [We Want Better](https://www.wewantbetter.com/compare/?kind=tool) | 2026-12-28 | The comparison selector still had no uier option on December 21. | Verify the comparison selector, website and icon. | Check attribution if offered. |
@@ -141,7 +144,6 @@ Review the condition before starting either task.
 | Site | Next check | Evidence | Listing | Maker |
 | --- | --- | --- | --- | --- |
 | [SaaSHub](https://www.saashub.com/) | Maker action | The maker must submit personally. | Review free terms before any maker submission. Verify publication separately. | Maker to review their own profile. |
-| [PulseMCP](https://www.pulsemcp.com/) | Weekly | The [submission notice](https://www.pulsemcp.com/submit) still said submissions and edits were paused on December 21. Neither search result matched uier. | Check for an automatic import before applying. | Verify the imported publisher if listed. |
 | [OpenAlternative.co](https://openalternative.co/) | On eligibility change | The threshold was 250 stars before six months and 50 thereafter. The repository was created on 2026-10-24 and has one star. | Recheck on 2027-04-24 or at 250 stars. Verify activity. | Check the project owner if eligible. |
 | [OpenSrc](https://opensrc.studio/) | On eligibility change | The [criteria](https://opensrc.studio/submit) allow curated exceptions to the 30-star minimum. On December 21 the repository had one star and no open issues labeled good first issue or help wanted. | Check for at least two open issues suitable for newcomers before submitting. | Check the maintainer if eligible. |
 | [FindOpenSource](https://findopensource.dev/) | On eligibility change | The minimum was 100 stars. One star at the latest check. | Recheck the threshold and repository details. | Check the owner if eligible. |
