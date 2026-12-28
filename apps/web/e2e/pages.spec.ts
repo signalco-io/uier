@@ -53,10 +53,8 @@ test('open source page links the repository, licenses and contribution guide', a
     await expect(page.getByRole('heading', { level: 1, name: 'Open source' })).toBeVisible();
     const main = page.getByRole('main');
     await expect(main.getByRole('link', { name: 'pin a comment', exact: true })).toHaveAttribute('href', '/features/pinned-comments');
-    await expect(main.getByRole('link', { name: 'local sandbox', exact: true })).toHaveAttribute('href', '/developers#sandbox');
-    await expect(main).toContainText('Restarting the server clears them.');
-    await expect(page.getByRole('link', { name: 'View on GitHub' })).toHaveAttribute('href', brand.repository);
-    await expect(page.getByRole('link', { name: 'How to contribute' })).toHaveAttribute('href', `${brand.repository}/blob/main/CONTRIBUTING.md`);
+    const contribute = main.getByRole('region', { name: 'Contribute' });
+    await expect(contribute.getByRole('link', { name: 'contributing guide' })).toHaveAttribute('href', `${brand.repository}/blob/main/CONTRIBUTING.md`);
 
     // Each package shows the license its package.json declares
     const licenses = page.getByRole('region', { name: 'Licenses' });
@@ -71,6 +69,35 @@ test('open source page links the repository, licenses and contribution guide', a
     const notices = page.getByRole('region', { name: 'Third-party notices' });
     for (const name of kitPackages) await expect(notices).toContainText(name);
     await expect(notices.locator('pre')).toHaveText(kitLicense.trim(), { useInnerText: true });
+});
+
+test.describe('open source without page scripts', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('a visitor can choose a draft or local setup before reading the licenses', async ({ page }) => {
+        await page.goto('/open-source');
+        const description = 'Pin comments to a live website with uier. Try a draft without an account, inspect the code on GitHub or run the open-source app locally.';
+        for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]'])
+            await expect(page.locator(selector)).toHaveAttribute('content', description);
+        const main = page.getByRole('main');
+        const header = main.locator('header');
+        await expect(header.getByRole('link', { name: 'View on GitHub' })).toHaveAttribute('href', brand.repository);
+        await expect(header).toContainText('Choose Discard to close it without posting. Guest comments posted on the demo page are public.');
+        await expect(main.getByRole('heading', { level: 2 })).toHaveText(['Run it locally', 'Licenses', 'Third-party notices', 'Contribute']);
+        const local = main.getByRole('region', { name: 'Run it locally' });
+        await expect(local.getByRole('link', { name: 'local sandbox' })).toHaveAttribute('href', '/developers#sandbox');
+        await expect(local.getByRole('link', { name: 'setup commands' })).toHaveAttribute('href', `${brand.repository}#run-locally`);
+        await expect(local.getByRole('link', { name: '.nvmrc' })).toHaveAttribute('href', `${brand.repository}/blob/main/.nvmrc`);
+        for (const text of ['without database or email credentials', 'pnpm through Corepack', 'pnpm install', 'pnpm dev', 'Restarting the server clears them.', 'Cosmos DB in production'])
+            await expect(local).toContainText(text);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+        await header.getByRole('link', { name: 'Try a draft' }).click();
+        await expect(page).toHaveURL(/\/features\/pinned-comments#try-it$/);
+        const exercise = page.getByRole('region', { name: 'Try it', exact: true });
+        await expect(exercise).toContainText('Guest comments on this page are public.');
+        await expect(exercise).toContainText('Choose Discard to close the draft without posting.');
+    });
 });
 
 test('security page is accessible', ({ page }) => assertAccessibility(page, '/security'));
