@@ -77,6 +77,18 @@ for (const pair of pairs) {
             await expect(decision.getByRole('link', { name: 'See the Gredice website review' })).toHaveAttribute('href', '/guides/gredice-website-review');
             await expect(decision).toContainText('Restore it later or use Pro to keep both active.');
             await expect(decision).toContainText('The reply and checks are proposals.');
+        } else if (pair.slug === 'ruttl') {
+            await expect(main.locator('header').getByRole('link', { name: 'Compare all seven tools' })).toBeVisible();
+            const decision = main.locator('#choose');
+            await expect(decision).toContainText('Can they review all six pages for free?');
+            await expect(decision.getByRole('link', { name: 'ruttl website review' })).toHaveAttribute('href', 'https://www.ruttl.com/features/comment-on-website');
+            await expect(decision.getByRole('link', { name: 'web app review' })).toHaveAttribute('href', 'https://www.ruttl.com/features/review-web-applications');
+            await expect(main.locator('#example').getByRole('link', { name: 'Preview a change' })).toHaveAttribute('href', '/features/pinned-comments#preview-a-change');
+            await expect(main.locator('#example').getByRole('link', { name: 'Verify a fix' })).toHaveAttribute('href', '/features/fix-verification');
+            await main.getByRole('link', { name: 'Compare pricing' }).click();
+            await expect(page).toHaveURL(/#pricing$/);
+            await expect(pricing).toBeInViewport();
+            await expect(pricing).toContainText('Basic allows five pages. Check user and guest limits before inviting clients.');
         }
         await expect(table.getByRole('link', { name: new RegExp(`^${pair.name.replace('.', '\\.')}: source`) }).first()).toHaveAttribute('href', /^https:\/\//);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

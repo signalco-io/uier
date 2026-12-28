@@ -1,6 +1,6 @@
 import {
     comparisonMetadata, competitorSlugs, competitors, dimensions, hubMetadata, markerBooking, matrixPrompts, overviewReview,
-    pastelEmail, pastelSites, pricingReview,
+    pastelEmail, pastelSites, pricingReview, ruttlBooking, ruttlSite, siteChoices,
     reviewAnswer, reviewQuestion, sidebarDemo, uier, workflowChoices, type Product
 } from '../../components/marketing/comparisons/content';
 import { KnownPageLinks, KnownPages } from '../../knownPages';
@@ -10,6 +10,7 @@ import { link, type DocumentPage } from './document';
 function productDetails(product: Product, overview = false, review = overview ? overviewReview : pricingReview) {
     const { label, detail, source } = product.access;
     const limits = overview ? ` ${detail}${source ? ' ' + link(source.label, source.url) + '.' : ''}` : '';
+    const planDetails = !overview && product === competitors.ruttl ? detail : product.pricing;
     const facts = dimensions.map(({ id, name }) => {
         const fact = product.facts[id];
         const label = fact.source ? link(fact.label, fact.source) : fact.label;
@@ -22,7 +23,7 @@ ${product.bestFor}
 
 ${product.setup}
 
-${overview ? '**' + label + '** · ' : ''}${link('Monthly pricing', product.pricingUrl)} checked on ${review.label}. ${product.monthlyPlan}${limits} ${product.pricing}
+${overview ? '**' + label + '** · ' : ''}${link('Monthly pricing', product.pricingUrl)} checked on ${review.label}. ${product.monthlyPlan}${limits} ${planDetails}
 
 ${link('Integrations', product.integrationUrl)}. ${product.integrations}
 
@@ -53,6 +54,28 @@ A fictional example based on published capabilities. ${pastelEmail.situation}
 **In Pastel.** ${pastelEmail.alternative}
 
 **In uier.** ${pastelEmail.review}`;
+}
+
+function ruttlExamples() {
+    return `## Reviewing six pages with a client
+
+${ruttlSite.situation}
+
+**In uier.** ${ruttlSite.review}
+
+**In ruttl.** ${ruttlSite.alternative}
+
+Start a ${link('ruttl website review', ruttlSite.website)} with a URL and share a guest link. For a ${link('web app review', ruttlSite.webApp)}, install the script.
+
+## ${ruttlBooking.title}
+
+A fictional example based on published capabilities. ${ruttlBooking.situation}
+
+**In ruttl.** ${ruttlBooking.alternative}
+
+**In uier.** ${ruttlBooking.review}
+
+${link('Preview a change', KnownPages.PinnedComments + '#preview-a-change')} · ${link('Verify a fix', KnownPages.FixVerification)}`;
 }
 
 function markerExamples() {
@@ -119,7 +142,8 @@ ${competitorSlugs.map(slug => `- ${link(competitors[slug].name, KnownPageLinks.c
             ...(matrixPrompts[slug] ? [link('Compare all seven tools', KnownPageLinks.comparison(overview))] : []),
             ...(slug === 'marker-io' ? [markerExamples()] : []),
             ...(slug === 'pastel' ? [pastelExamples()] : []),
-            ...[uier, competitors[slug]].map(product => productDetails(product, false, slug === 'pastel' ? pastelSites.reviewed : pricingReview))
+            ...(slug === 'ruttl' ? [ruttlExamples()] : []),
+            ...[uier, competitors[slug]].map(product => productDetails(product, false, siteChoices[slug]?.reviewed ?? pricingReview))
         ].join('\n\n')
     }))
 ];

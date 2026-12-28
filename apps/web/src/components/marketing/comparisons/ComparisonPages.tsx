@@ -7,7 +7,7 @@ import { MarkerSidebarExample } from './MarkerSidebarExample';
 import { WorkflowPicture } from './WorkflowPicture';
 import {
     competitors, competitorSlugs, dimensions, markerBooking, matrixPrompts, overviewReview, pairMetadata, pastelEmail, pastelSites,
-    pricingReview, reviewAnswer, reviewQuestion,
+    pricingReview, reviewAnswer, reviewQuestion, ruttlBooking, ruttlSite, siteChoices,
     uier, uierHtmlGuestReview, uierProofFormats, uierProofSources, walkthroughs, workflowChoices,
     type CompetitorSlug, type Fact, type Product, type Support
 } from './content';
@@ -20,7 +20,7 @@ const choiceTitles: Record<CompetitorSlug, string> = {
     usersnap: 'Choose Usersnap for product research',
     pastel: 'Share a website canvas in Pastel',
     userback: 'Choose Userback for product-feedback evidence',
-    ruttl: 'Choose ruttl for website projects and file review'
+    ruttl: 'Check the page count in ruttl'
 };
 
 function SupportIcon({ support }: { support: Support }) {
@@ -96,7 +96,7 @@ function MonthlyPlans({ products, overview, uierSummary, review = overview ? ove
                 <dd className="text-sm leading-relaxed tabular-nums text-muted-foreground">
                     {product === uier && uierSummary && <p className="mb-2">{uierSummary}</p>}
                     {product.monthlyPlan}{' '}
-                    {overview && <p className="my-2">{product.access.detail}{product.access.source && <> <InlineLink href={product.access.source.url}>{product.access.source.label}</InlineLink></>}</p>}
+                    {(overview || product === competitors.ruttl) && <p className="my-2">{product.access.detail}{product.access.source && <> <InlineLink href={product.access.source.url}>{product.access.source.label}</InlineLink></>}</p>}
                     <InlineLink href={product.pricingUrl}>Current {product.name} pricing</InlineLink>
                     {overview && product === uier && (
                         <p className="mt-2">Before self-hosting, check <InlineLink href={KnownPages.OpenSource}>uier’s licenses and local sandbox limits</InlineLink>.</p>
@@ -195,12 +195,7 @@ const examples: Record<CompetitorSlug, { title: string; situation: string; alter
         alternative: 'With the appropriate Userback plan and widget settings, inspect the feedback replay and diagnostics, assign the item and use an MCP client to inspect context or propose a workflow update.',
         review: 'In uier, pin a report to the collection-time field, write the steps and expected result, and attach a short recording. Discuss it in the thread, assign the fix and request human verification if the project has enabled it. Keep a separate diagnostic tool if logs or replay are required.'
     },
-    ruttl: {
-        title: 'A client wants to show a layout change',
-        situation: 'For a fictional restaurant’s launch, the client wants a shorter booking button label and more padding on its sides. The team also needs feedback on a separate PDF menu.',
-        alternative: 'In a ruttl website project, demonstrate the button changes on the page and assign the task to a developer. Collect PDF comments in a separate file review.',
-        review: 'In uier, point at the booking button and choose Suggest a change. Enter the shorter label and the side padding, then preview both on the page. Post the suggestion so the developer can copy the exact values and implement them in source. Once PDF review is enabled, upload the menu and collect feedback in the file viewer.'
-    }
+    ruttl: ruttlBooking
 };
 
 export function PairComparisonPage({ slug }: { slug: CompetitorSlug }) {
@@ -209,7 +204,7 @@ export function PairComparisonPage({ slug }: { slug: CompetitorSlug }) {
     const example = examples[slug];
     const walkthrough = walkthroughs[slug];
     const isMarker = slug === 'marker-io';
-    const sites = slug === 'pastel' ? pastelSites : undefined;
+    const sites = siteChoices[slug];
     return <main className="flex min-w-0 flex-col pb-16">
         <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-16">
             <PageHeader title={`uier vs ${competitor.name}`} lead={pairMetadata[slug].description}>
@@ -221,10 +216,10 @@ export function PairComparisonPage({ slug }: { slug: CompetitorSlug }) {
 
         <PageSection id="choose" title="Choose by the work you need to finish" lead={sites?.situation} wide>
             <Panel className="md:grid-cols-2">
-                <ProductChoice product={uier} title={sites ? 'Keep both sites open in uier' : 'Choose uier for page and file review'} detail={sites?.review} />
+                <ProductChoice product={uier} title={sites?.title ?? 'Choose uier for page and file review'} detail={sites?.review} />
                 <ProductChoice product={competitor} title={choiceTitles[slug]} detail={sites?.alternative} />
             </Panel>
-            {sites && <>
+            {sites === pastelSites && <>
                 <p className="text-sm leading-relaxed text-muted-foreground">
                     {sites.guests} We checked <InlineLink href={sites.plans}>Pastel plans</InlineLink> and the <InlineLink href={sites.faq}>Pastel FAQ</InlineLink> on <time dateTime={sites.reviewed.date}>{sites.reviewed.label}</time>.
                 </p>
@@ -232,6 +227,9 @@ export function PairComparisonPage({ slug }: { slug: CompetitorSlug }) {
                     <InlineLink href={KnownPages.GrediceReviewGuide}>See the Gredice website review</InlineLink>. {sites.garden}
                 </p>
             </>}
+            {slug === 'ruttl' && <p className="max-w-3xl leading-relaxed text-muted-foreground">
+                Start a <InlineLink href={ruttlSite.website}>ruttl website review</InlineLink> with a URL and share a guest link. For a <InlineLink href={ruttlSite.webApp}>web app review</InlineLink>, install the script.
+            </p>}
             {isMarker && <p className="max-w-3xl leading-relaxed text-muted-foreground">
                 A reviewer pinned a request to the uier sidebar. Could each project show its open comment count? <InlineLink href="#sidebar-example">Watch the 35-second demo</InlineLink> or see <InlineLink href={KnownPages.PrivateCommentCountsGuide}>how we tested the sidebar change</InlineLink>.
             </p>}
@@ -253,6 +251,10 @@ export function PairComparisonPage({ slug }: { slug: CompetitorSlug }) {
                 </Tile>
                 <Tile title="In uier">
                     <p>{example.review}</p>
+                    {slug === 'ruttl' && <div className="flex flex-wrap gap-x-4 gap-y-2">
+                        <InlineLink href={KnownPages.PinnedComments + '#preview-a-change'}>Preview a change</InlineLink>
+                        <InlineLink href={KnownPages.FixVerification}>Verify a fix</InlineLink>
+                    </div>}
                     {isMarker && <>
                         <p>{markerBooking.limits}</p>
                         <p><InlineLink href={markerBooking.recordingGuide}>Screen recording limits</InlineLink></p>

@@ -229,6 +229,29 @@ test('each alternative publishes specific metadata, a worked example and dated m
                     '/compare/website-feedback-tools', 'https://usepastel.com/faq', url
                 ]) expect(decision).toContain(text);
             }
+        } else if (slug === 'ruttl') {
+            const title = 'Free ruttl alternative for client website feedback · uier';
+            expect(html).toContain(`<title>${title}</title>`);
+            expect(html).toContain(`property="og:title" content="${title}"`);
+            expect(description).toContain('ruttl Basic’s five-page limit');
+            const response = await request.get('/compare/ruttl', { headers: { Accept: 'text/markdown' } });
+            expect(response.headers()['content-type']).toContain('text/markdown');
+            const markdown = await response.text();
+            expect(markdown.match(/checked on 28 December 2026/g)).toHaveLength(2);
+            for (const page of [html, markdown]) {
+                expect(page).toContain(example);
+                const decision = page.split(example)[0];
+                for (const text of [
+                    'Home, Menu, Booking, Events, About and Contact', 'pin comments on all six pages',
+                    'Basic covers one project with five pages', 'Contact as the sixth page',
+                    '/compare/website-feedback-tools', 'https://www.ruttl.com/features/comment-on-website',
+                    'https://www.ruttl.com/features/review-web-applications'
+                ]) expect(decision).toContain(text);
+                for (const text of [
+                    'Basic allows five pages', 'The pricing card and table disagree.', 'Book now',
+                    '/features/pinned-comments#preview-a-change', '/features/fix-verification'
+                ]) expect(page).toContain(text);
+            }
         } else {
             expect(html).toContain(`<title>Free ${name} alternative for `);
         }
@@ -241,7 +264,8 @@ test('each alternative publishes specific metadata, a worked example and dated m
         else expect(html).not.toContain('In the public tour');
         for (const page of [html, matrix]) {
             const pricing = page.match(/<section id="pricing"[\s\S]*?<\/section>/)?.[0];
-            expect(pricing).toMatch(page === matrix || slug === 'pastel' ? /<time\b[^>]*datetime="2026-12-27"/i : /<time\b[^>]*datetime="2026-12-17"/i);
+            const checked = page === matrix || slug === 'pastel' ? '2026-12-27' : slug === 'ruttl' ? '2026-12-28' : '2026-12-17';
+            expect(pricing?.match(/<time\b[^>]*datetime="([^"]+)"/i)?.[1]).toBe(checked);
             expect(pricing).toContain(brand.pricing);
             expect(pricing).toContain(plan);
             expect(pricing).toContain(`href="${url}"`);
