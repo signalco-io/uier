@@ -12,7 +12,7 @@ const pages = [
     {
         ...useCases.copyReview,
         heading: 'Review website copy in context',
-        sections: ['Show the shorter version in place', 'Give the editor an exact replacement', 'Publish from your own editor', 'Read the published sentence again']
+        sections: ['Show the shorter version in place', 'Check one sentence before publishing', 'Give the editor an exact replacement', 'Publish from your own editor', 'Read the published sentence again']
     },
     {
         ...useCases.clientFeedback,
@@ -101,6 +101,29 @@ test('bug reporting distinguishes chosen clips from automatic diagnostics', asyn
     await evidence.getByRole('link', { name: 'compare bug reports in uier and Marker.io' }).click();
     await expect(page).toHaveURL('/compare/marker-io');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('uier vs Marker.io');
+});
+
+test.describe('copy review without page scripts', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('the general checklist links directly to four checks for a sentence', async ({ page }) => {
+        await page.goto('/guides/website-review-checklist');
+        const checks = page.getByRole('region', { name: 'Work through the page' });
+        await checks.getByRole('link', { name: 'review a sentence with a client' }).click();
+        await expect(page).toHaveURL('/use-cases/website-copy-review#check-one-sentence');
+        await expect(page).toHaveTitle('Website copy review and editing suggestions · uier');
+        const review = page.getByRole('region', { name: 'Check one sentence before publishing' });
+        await expect(review).toBeInViewport();
+        await expect(review.getByRole('listitem')).toContainText([
+            'replace “every night” with “Tuesday to Sunday”', 'Original and Proposed on a phone',
+            'the exact sentence, its replacement and who confirmed the hours', 'reload at the same width and check each language'
+        ]);
+        const editor = page.getByRole('region', { name: 'Give the editor an exact replacement' });
+        await expect(editor).toContainText('access to Text rewrites');
+        await expect(editor).toContainText('to Anthropic');
+        await expect(page.getByRole('region', { name: 'Publish from your own editor' })).toContainText('temporary preview');
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    });
 });
 
 test('a client wording change leads to a copy preview and a visual editing comparison', async ({ page }) => {

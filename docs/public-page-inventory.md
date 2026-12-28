@@ -59,7 +59,7 @@ above and the inventory review date above; the last column records additional cl
 | `/compare/ruttl` | Client review of six pages and a booking button change | P2 | `KnownPageLinks.comparison('ruttl')` and comparison ledger | Show Basic’s five-page limit and flag conflicting user and guest counts |
 | `/use-cases/client-feedback` | Plan agency reviews and choose guest or invited access | P1 | `ClientFeedback`, use-case catalog and review brief | Keep project grants, script and extension requirements accurate |
 | `/use-cases/staging-feedback` | Review staging and production addresses | P1 | `StagingFeedback`, [environments](../apps/web/docs/environments.md) | Filters and site access stay separate |
-| `/use-cases/website-copy-review` | Preview wording and hand off to an editor | P1 | `WebsiteCopyReview`, [copy review](../apps/web/docs/use-case-pages.md) | Temporary preview only |
+| `/use-cases/website-copy-review` | Check a sentence with a client and hand off the agreed wording | P1 | `WebsiteCopyReview`, [copy review](../apps/web/docs/use-case-pages.md) | Temporary preview. The editor publishes in the CMS or source. |
 | `/use-cases/bug-reporting` | Choose screenshot and recording evidence for a reproducible report | P1 | `BugReporting`, use-case catalog and capture contracts | Explicit recording differs from automatic replay |
 | `/use-cases/user-acceptance-testing` | Run a manual UAT checklist and record gaps | P2 | `UserAcceptanceTesting`; use-case catalog, project opt-in and verification rules | No automated testing or release approval |
 | `/features/pinned-comments` | Try live annotation and learn how to recover a pin | P1 | `PinnedComments`, feature page and toolbar anchor notes | Keep the guest warning and a way to practice without posting |

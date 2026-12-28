@@ -137,7 +137,9 @@ ${proposedChecks.map(check => `- **${check.title}.** ${check.text}`).join('\n')}
 If a change goes live, repeat the checks on the same page. Record the device, browser, when the hint appeared and what happened on the first drag. Mark gaps in the ${link('website review checklist', KnownPages.ReviewChecklist + '#tool')} and ask a reviewer to ${link('verify the change', KnownPages.FixVerification)}.
 
 ${link('Try a pinned comment', KnownPages.PinnedComments + '#try-it')}`,
-    reviewChecklist: () => code('text', websiteReviewChecklist),
+    reviewChecklist: () => `${code('text', websiteReviewChecklist)}
+
+For a wording change, ${link('review a sentence with a client', KnownPages.WebsiteCopyReview + '#check-one-sentence')}.`,
     bugReport: () => code('text', bugReportTemplate)
 };
 
