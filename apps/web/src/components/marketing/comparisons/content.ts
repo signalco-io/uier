@@ -116,6 +116,40 @@ const bugherdSources = {
     replay: 'https://support.bugherd.com/en/articles/18485901-session-replay',
     replayFeature: 'https://bugherd.com/feature/session-replay'
 };
+const bugherdStandardMonthly = '$50';
+const bugherdPremiumMonthly = '$150';
+const bugherdReplayLimits = 'BugHerd keeps replays for 30 days. Its help guide says up to 20 seconds per replay. Its feature page says up to 40 seconds before a report.';
+export const bugherdCheckout = {
+    title: 'BugHerd vs Ybug for a checkout failure',
+    situation: 'Imagine three teammates reviewing two client sites. A client clicks “Place order” in a test shop. Nothing happens, but the next attempt works.',
+    reviewed: { date: '2026-12-28', label: '28 December 2026' },
+    questions: [
+        {
+            title: 'What did the client click?',
+            plan: `BugHerd Standard covers five members and unlimited projects for ${bugherdStandardMonthly} a month. Automatic replay and console logs start on Premium at ${bugherdPremiumMonthly} a month for 25 members.`,
+            evidence: `A replay can show the clicks before the report. ${bugherdReplayLimits} Network request capture remains unverified.`,
+            sources: [
+                { label: 'BugHerd plans', url: bugherdSources.pricing },
+                { label: 'Replay help', url: bugherdSources.replay },
+                { label: 'Replay features', url: bugherdSources.replayFeature }
+            ]
+        },
+        {
+            title: 'Did the order request fail?',
+            plan: 'Ybug Basic covers three members and three projects for €13 a month with limited console logs. Network logs and video start on Startup at €29 a month for seven members and seven projects.',
+            evidence: 'Enable logging in Ybug’s Chrome extension before loading the shop. A screenshot can then include the recent order request and its status code. Automatic visual replay remains unverified.',
+            sources: [
+                { label: 'Ybug plans', url: 'https://ybug.io/pricing' },
+                { label: 'Extension logs', url: 'https://ybug.io/docs/extensions/logs' },
+                { label: 'Extension video', url: 'https://ybug.io/docs/extensions/video' }
+            ]
+        }
+    ],
+    recording: 'If you can repeat the failure, Ybug’s Chrome extension on Startup can record up to a minute across pages in one tab. Its Edge and Firefox extensions only take screenshots.',
+    review: 'In uier, pin the button and list the steps. Built-in recording lasts up to 60 seconds without audio and ends on full-page navigation. uier cannot retrieve an earlier session or network log.',
+    recordingGuide
+};
+
 const markerSources = {
     pricing: 'https://marker.io/pricing', integrations: 'https://marker.io/integrations',
     annotation: 'https://marker.io/website-design-feedback',
@@ -174,7 +208,7 @@ export const competitors = {
             context: fact('yes', 'Screenshot and metadata', 'Browser, OS, resolution and element context.', bugherdSources.features),
             recording: fact('yes', 'Video with audio', 'Short screen recordings; the video guide describes a one-minute timer.', bugherdSources.video),
             replay: {
-                ...fact('limited', 'Replay on Premium and above', 'The snippet or extension captures activity automatically. BugHerd keeps replays for 30 days. Its help guide says up to 20 seconds per replay. Its feature page says up to 40 seconds before a report.', bugherdSources.replay),
+                ...fact('limited', 'Replay on Premium and above', `The snippet or extension captures activity automatically. ${bugherdReplayLimits}`, bugherdSources.replay),
                 additionalSource: { label: 'Replay feature page', url: bugherdSources.replayFeature }
             },
             diagnostics: fact('limited', 'Console logs on Premium and above', 'BugHerd documents console logs for Premium and higher plans. Network request capture remains unverified.', bugherdSources.pricing),
@@ -195,7 +229,7 @@ export const competitors = {
             label: 'Free trial', detail: 'The trial lasts seven days. Standard includes unlimited clients and projects. Premium includes 25 members.',
             source: { label: 'BugHerd trial FAQ', url: 'https://bugherd.com/' }
         },
-        monthlyPlan: 'Standard costs $50 a month for five members. Premium costs $150 a month and includes session replay.',
+        monthlyPlan: `Standard costs ${bugherdStandardMonthly} a month for five members. Premium costs ${bugherdPremiumMonthly} a month and includes session replay.`,
         pricingUrl: bugherdSources.pricing,
         integrations: 'Slack, Trello and GitHub on Standard. Jira, Asana, Linear, ClickUp and Monday.com are listed as Premium integrations.',
         integrationUrl: bugherdSources.pricing,

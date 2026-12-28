@@ -194,6 +194,8 @@ test('public Markdown keeps capabilities, limitations, sources and setup example
         ['/integrations/slack', 'uploads to Slack are currently unavailable', 'Hosted verification of imported replies'],
         ['/integrations/azure-devops', 'pending verification', 'Setup'],
         ['/integrations/%67ithub', 'GitHub App', 'https://uier.io/integrations/github'],
+        ['/compare/bugherd', 'BugHerd vs Ybug', '€13 a month', '€29 a month', 'https://ybug.io/docs/extensions/video',
+            'https://ybug.io/docs/extensions/logs', 'https://uier.io/features/fix-verification', '28 December 2026'],
         ['/compare/pastel', 'Monthly pricing', 'usepastel.com', 'in preview'],
         ['/compare/marker-io', 'https://uier.io/compare/website-feedback-tools', 'https://uier.io/guides/private-comment-counts', 'content errors and broken links'],
         ['/compare/website-feedback-tools', 'https://uier.io/open-source'],

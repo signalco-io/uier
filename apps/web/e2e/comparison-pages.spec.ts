@@ -12,6 +12,30 @@ const pairs = [
     { slug: 'ruttl', name: 'ruttl', advantage: 'Custom Kanban lists', logo: '/compare/ruttl.png' }
 ];
 
+test('BugHerd and Ybug distinguish replay from request logs without page scripts', async ({ browser, baseURL }, testInfo) => {
+    const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: testInfo.project.use.viewport });
+    try {
+        const page = await context.newPage();
+        await page.goto('/compare/bugherd');
+        await page.getByRole('link', { name: 'Compare checkout reports in BugHerd and Ybug' }).click();
+        await expect(page).toHaveURL(/#bugherd-vs-ybug$/);
+        const report = page.getByRole('region', { name: 'BugHerd vs Ybug for a checkout failure' });
+        await expect(report).toBeInViewport();
+        await expect(report.locator('time')).toHaveAttribute('datetime', '2026-12-28');
+        await expect(report).toContainText('Premium at $150 a month for 25 members');
+        await expect(report).toContainText(/20 seconds per replay.*40 seconds before a report.*Network request capture remains unverified/);
+        await expect(report).toContainText('Startup at €29 a month for seven members and seven projects');
+        await expect(report).toContainText('before loading the shop');
+        await expect(report).toContainText('Automatic visual replay remains unverified');
+        await expect(report).toContainText('Edge and Firefox extensions only take screenshots');
+        await expect(report.getByRole('link', { name: 'Extension logs' })).toHaveAttribute('href', 'https://ybug.io/docs/extensions/logs');
+        await expect(report.getByRole('link', { name: 'fix verification' })).toHaveAttribute('href', '/features/fix-verification');
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    } finally {
+        await context.close();
+    }
+});
+
 for (const pair of pairs) {
     test(`${pair.name} comparison exposes tradeoffs, source links and a contained table`, async ({ page }, testInfo) => {
         const response = await page.goto(`/compare/${pair.slug}`);

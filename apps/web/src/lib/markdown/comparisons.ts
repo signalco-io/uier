@@ -1,4 +1,5 @@
 import {
+    bugherdCheckout,
     comparisonMetadata, competitorSlugs, competitors, dimensions, hubMetadata, markerBooking, matrixPrompts, overviewReview,
     pastelEmail, pastelSites, pricingReview, ruttlBooking, ruttlSite, siteChoices,
     reviewAnswer, reviewQuestion, sidebarDemo, uier, workflowChoices, type Product
@@ -32,6 +33,27 @@ ${facts.join('\n')}
 ### Sources checked on ${product.reviewed.label} unless dated separately
 
 ${product.sources.map(source => `- ${link(source.label, source.url)}${source.reviewed ? ' (' + source.reviewed.label + ')' : ''}`).join('\n')}`;
+}
+
+function checkoutReport() {
+    const { title, situation, reviewed, questions, recording, review, recordingGuide } = bugherdCheckout;
+    return `## ${title}
+
+${situation}
+
+${questions.map(question => `### ${question.title}
+
+${question.plan}
+
+${question.evidence}
+
+${question.sources.map(source => link(source.label, source.url)).join(' · ')}`).join('\n\n')}
+
+${recording}
+
+${review} A project admin can enable ${link('fix verification', KnownPages.FixVerification)} so a named reviewer can check the deployed change.
+
+We checked monthly plans, capture guides and ${link('uier recording limits', recordingGuide)} on ${reviewed.label}.`;
 }
 
 function pastelExamples() {
@@ -140,6 +162,7 @@ ${competitorSlugs.map(slug => `- ${link(competitors[slug].name, KnownPageLinks.c
         body: () => [
             scope,
             ...(matrixPrompts[slug] ? [link('Compare all seven tools', KnownPageLinks.comparison(overview))] : []),
+            ...(slug === 'bugherd' ? [checkoutReport()] : []),
             ...(slug === 'marker-io' ? [markerExamples()] : []),
             ...(slug === 'pastel' ? [pastelExamples()] : []),
             ...(slug === 'ruttl' ? [ruttlExamples()] : []),

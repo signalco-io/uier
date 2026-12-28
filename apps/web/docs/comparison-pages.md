@@ -20,6 +20,24 @@ features from documentation silence or turn an unverified entry into a negative.
 browser and capture-mode caveats. Do not count coming-soon features as available or claim MCP
 is exclusive to uier.
 
+## BugHerd and Ybug checkout example
+
+The [checkout example](https://uier.io/compare/bugherd#bugherd-vs-ybug) compares a single
+intermittent failure on two client sites with three staff members. Keep `bugherdCheckout`
+on the BugHerd page, in HTML and Markdown. It has its own source date and shares the
+BugHerd monthly amounts and replay limits with the matrix. The example uses published
+capabilities. No vendor account or real order was involved.
+
+On 28 December 2026 we checked [BugHerd pricing](https://bugherd.com/pricing),
+[replay help](https://support.bugherd.com/en/articles/18485901-session-replay),
+[replay features](https://bugherd.com/feature/session-replay), [Ybug pricing](https://ybug.io/pricing),
+[extension logs](https://ybug.io/docs/extensions/logs) and [extension video](https://ybug.io/docs/extensions/video).
+Preserve the different replay durations below. BugHerd network capture and Ybug automatic
+visual replay remain unverified. Ybug’s Chrome extension needs logging enabled before page
+load. The screenshot-only limit applies to the Edge and Firefox extensions. Keep the
+[uier recording limits](../../../docs/recordings.md) and [verification opt-in](fix-verification.md#project-opt-in)
+in the example.
+
 ## Comparing monthly costs
 
 The hub links directly to the seven-tool matrix’s `#pricing` section. Each pair includes the
