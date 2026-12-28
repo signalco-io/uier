@@ -11,7 +11,7 @@ export const useCases = {
     },
     copyReview: {
         title: 'Website copy review and editing suggestions',
-        description: 'Suggest wording on a live website, compare the original and proposed text in place and send the exact change to an editor.',
+        description: 'Review website copy with a client. Preview a rewrite on the live page, check the facts and line breaks, then copy the agreed wording into your CMS.',
         path: KnownPages.WebsiteCopyReview,
         section: 'Use cases'
     },

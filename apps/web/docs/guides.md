@@ -60,6 +60,9 @@ Shorten rather than add. A step is a title and one or two short sentences.
 
 The checklist scopes a human review, includes content/layout/responsive/interaction/accessibility
 checks and a fictional filled example, and separates Pass/Finding/Not checked from certification.
+The content and layout step and the guide’s Markdown link to
+`/use-cases/website-copy-review#check-one-sentence` for a detailed edit with a client.
+Keep that link outside the copyable checklist text.
 The report template records expected/actual behavior, steps, page/environment, available context and
 checked evidence; it promises no replay/console/network diagnostics. The client guide's added brief
 and review-round sections retain earlier anchor ids and distinguish team practice from mandatory

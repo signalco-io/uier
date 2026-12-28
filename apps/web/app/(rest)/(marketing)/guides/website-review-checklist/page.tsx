@@ -38,7 +38,7 @@ export default function ReviewChecklistPage() {
             </GuideStep>
             <GuideStep {...sections.check} lead="Check the content, then the layout and the actions people need to finish.">
                 <Panel className="md:grid-cols-2">
-                    <Tile title="Content and layout"><p>Check copy, links, meaningful image descriptions, long text, empty states and hierarchy. Compare the page with the agreed content.</p></Tile>
+                    <Tile title="Content and layout"><p>Check the agreed copy, links, meaningful image descriptions, long text, empty states and hierarchy. For a wording change, <InlineLink href={`${KnownPages.WebsiteCopyReview}#check-one-sentence`}>review a sentence with a client</InlineLink>.</p></Tile>
                     <Tile title="Responsive behavior"><p>Use narrow and wide viewports, zoom and touch where available. Open menus and dialogs; look for clipped controls and unintended horizontal scrolling.</p></Tile>
                     <Tile title="Interactions"><p>Follow navigation and forms through success, validation errors and recovery. Use test data and a safe environment.</p></Tile>
                     <Tile title="Accessibility"><p>Try keyboard navigation, visible focus, labels and readable content. Use agreed assistive-technology checks and record what you did not check.</p></Tile>

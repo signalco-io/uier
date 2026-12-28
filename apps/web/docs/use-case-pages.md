@@ -5,7 +5,11 @@ The public acquisition pages explain five distinct situations:
 - `/use-cases/staging-feedback` shows when to share feedback across addresses, separate audiences,
   switch environments and retest a path. Keep this with [environments](environments.md).
 - `/use-cases/website-copy-review` covers the selection, edit, temporary preview, drift and
-  CMS handoff. Use the toolbar’s [selection](../../../packages/toolbar/docs/point-mode.md#selected-text)
+  CMS handoff. Keep the four steps at `#check-one-sentence` in the initial HTML after the
+  fictional restaurant example. They cover checking hours, line breaks on a phone, the
+  precise wording and the CMS entry before publishing and rechecking each changed language.
+  Keep access to Text rewrites and the optional AI disclosure visible.
+  Use the toolbar’s [selection](../../../packages/toolbar/docs/point-mode.md#selected-text)
   and [review](../../../packages/toolbar/docs/comment-thread.md#reviewing-a-saved-suggestion)
   contracts and the privacy policy’s AI disclosure.
 
